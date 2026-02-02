@@ -1,0 +1,385 @@
+/* Custom AG Grid Pagination Styling for Dark/Light Theme */
+
+/* Pagination Panel Container */
+.ag-paging-panel {
+  background: hsl(var(--background)) !important;
+  border-top: 1px solid hsl(var(--border)) !important;
+  padding: 12px 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  min-height: 60px !important;
+}
+
+/* Page Size Selector */
+.ag-paging-page-size {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+
+.ag-paging-page-size-label {
+  color: hsl(var(--foreground)) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+
+.ag-paging-page-size-select {
+  background: hsl(var(--input)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-radius: 6px !important;
+  padding: 6px 12px !important;
+  font-size: 14px !important;
+  min-width: 60px !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+}
+
+.ag-paging-page-size-select:hover {
+  border-color: hsl(var(--primary)) !important;
+  background: hsl(var(--accent)) !important;
+}
+
+.ag-paging-page-size-select:focus {
+  outline: none !important;
+  border-color: hsl(var(--primary)) !important;
+  box-shadow: 0 0 0 2px hsl(var(--primary) / 0.2) !important;
+}
+
+/* Page Size Dropdown Options */
+.ag-paging-page-size-select option {
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  padding: 8px 12px !important;
+  font-weight: 500 !important;
+}
+
+/* Ensure dropdown options are visible in both themes */
+.ag-paging-page-size-select option:hover {
+  background: hsl(var(--accent)) !important;
+  color: hsl(var(--accent-foreground)) !important;
+}
+
+/* Force dropdown text visibility */
+.ag-paging-page-size-select {
+  color: hsl(var(--foreground)) !important;
+  font-weight: 600 !important;
+}
+
+/* Ensure dropdown text is always visible */
+.ag-paging-page-size-select:focus {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--input)) !important;
+}
+
+/* Row Count Display - Show with custom styling */
+.ag-paging-row-summary-panel {
+  display: block !important;
+  color: hsl(var(--foreground)) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  margin-right: 16px !important;
+}
+
+/* Navigation Controls */
+.ag-paging-button-panel {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+
+/* Navigation Buttons */
+.ag-paging-button {
+  background: hsl(var(--muted)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+  border-radius: 6px !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  transition: all 0.2s ease !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ag-paging-button:hover {
+  background: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ag-paging-button:active {
+  transform: translateY(0) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ag-paging-button:disabled {
+  background: hsl(var(--muted)) !important;
+  border-color: hsl(var(--muted)) !important;
+  color: hsl(var(--muted-foreground)) !important;
+  cursor: not-allowed !important;
+  transform: none !important;
+  box-shadow: none !important;
+}
+
+/* Page Number Display */
+.ag-paging-description-panel {
+  color: hsl(var(--foreground)) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+  margin: 0 8px !important;
+}
+
+/* Custom Pagination Info */
+.custom-pagination-info {
+  display: flex !important;
+  align-items: center !important;
+  gap: 16px !important;
+  color: hsl(var(--foreground)) !important;
+  font-size: 13px !important;
+  flex-wrap: wrap !important;
+}
+
+.custom-pagination-info strong {
+  color: hsl(var(--primary)) !important;
+  font-weight: 600 !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .ag-paging-panel {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  .ag-paging-page-size {
+    justify-content: center !important;
+  }
+
+  .ag-paging-button-panel {
+    justify-content: center !important;
+  }
+
+  .ag-paging-row-summary-panel {
+    text-align: center !important;
+  }
+}
+
+/* Additional AG Grid Theme Overrides */
+.ag-theme-alpine .ag-paging-panel {
+  background: hsl(var(--background)) !important;
+  border-top: 1px solid hsl(var(--border)) !important;
+}
+
+.ag-theme-alpine-dark .ag-paging-panel {
+  background: hsl(var(--background)) !important;
+  border-top: 1px solid hsl(var(--border)) !important;
+}
+
+/* Ensure proper button styling */
+.ag-paging-button:not(:disabled):hover {
+  background: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+  transform: translateY(-1px) !important;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Better button icons with high contrast */
+.ag-paging-button[title*="First"] {
+  font-family: monospace !important;
+  color: hsl(var(--foreground)) !important;
+  font-weight: 700 !important;
+}
+
+.ag-paging-button[title*="Last"] {
+  font-family: monospace !important;
+  color: hsl(var(--foreground)) !important;
+  font-weight: 700 !important;
+}
+
+.ag-paging-button[title*="Previous"] {
+  font-family: monospace !important;
+  color: hsl(var(--foreground)) !important;
+  font-weight: 700 !important;
+}
+
+.ag-paging-button[title*="Next"] {
+  font-family: monospace !important;
+  color: hsl(var(--foreground)) !important;
+  font-weight: 700 !important;
+}
+
+/* Ensure button content is always visible */
+.ag-paging-button * {
+  color: inherit !important;
+  font-weight: inherit !important;
+}
+
+/* Ensure dropdown styling */
+.ag-paging-page-size-select {
+  appearance: none !important;
+  background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6,9 12,15 18,9'%3e%3c/polyline%3e%3c/svg%3e") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 8px center !important;
+  background-size: 16px !important;
+  padding-right: 32px !important;
+}
+
+/* Override AG Grid's default pagination styles */
+.ag-theme-alpine .ag-paging-panel,
+.ag-theme-alpine-dark .ag-paging-panel {
+  background: hsl(var(--background)) !important;
+  border-top: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+.ag-theme-alpine .ag-paging-button,
+.ag-theme-alpine-dark .ag-paging-button {
+  background: hsl(var(--muted)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+  font-weight: 600 !important;
+}
+
+.ag-theme-alpine .ag-paging-button:hover,
+.ag-theme-alpine-dark .ag-paging-button:hover {
+  background: hsl(var(--primary)) !important;
+  border-color: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.ag-theme-alpine .ag-paging-page-size-select,
+.ag-theme-alpine-dark .ag-paging-page-size-select {
+  background: hsl(var(--input)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  color: hsl(var(--foreground)) !important;
+}
+
+/* Force visibility of button content */
+.ag-theme-alpine .ag-paging-button span,
+.ag-theme-alpine-dark .ag-paging-button span,
+.ag-theme-alpine .ag-paging-button div,
+.ag-theme-alpine-dark .ag-paging-button div {
+  color: hsl(var(--foreground)) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+.ag-theme-alpine .ag-paging-button:hover span,
+.ag-theme-alpine-dark .ag-paging-button:hover span,
+.ag-theme-alpine .ag-paging-button:hover div,
+.ag-theme-alpine-dark .ag-paging-button:hover div {
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+/* Force visibility of dropdown options */
+.ag-theme-alpine .ag-paging-page-size-select option,
+.ag-theme-alpine-dark .ag-paging-page-size-select option {
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  font-weight: 500 !important;
+}
+
+/* Force dropdown text visibility in AG Grid themes */
+.ag-theme-alpine .ag-paging-page-size-select,
+.ag-theme-alpine-dark .ag-paging-page-size-select {
+  color: hsl(var(--foreground)) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+/* Additional visibility fixes for dark theme */
+.dark .ag-paging-button {
+  background: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+}
+
+.dark .ag-paging-button:hover {
+  background: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+.dark .ag-paging-page-size-select {
+  background: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.3) !important;
+}
+
+.dark .ag-paging-page-size-select option {
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  font-weight: 500 !important;
+}
+
+/* Light theme specific fixes */
+:root:not(.dark) .ag-paging-button {
+  background: hsl(var(--muted)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+}
+
+:root:not(.dark) .ag-paging-button:hover {
+  background: hsl(var(--primary)) !important;
+  color: hsl(var(--primary-foreground)) !important;
+}
+
+:root:not(.dark) .ag-paging-page-size-select {
+  background: hsl(var(--input)) !important;
+  color: hsl(var(--foreground)) !important;
+  border: 1px solid hsl(var(--border)) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1) !important;
+}
+
+:root:not(.dark) .ag-paging-page-size-select option {
+  background: hsl(var(--popover)) !important;
+  color: hsl(var(--popover-foreground)) !important;
+  font-weight: 500 !important;
+}
+
+/* Additional fixes for dropdown text visibility */
+.ag-paging-page-size-select::-webkit-input-placeholder {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+.ag-paging-page-size-select::-moz-placeholder {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+.ag-paging-page-size-select:-ms-input-placeholder {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+.ag-paging-page-size-select::placeholder {
+  color: hsl(var(--foreground)) !important;
+  opacity: 1 !important;
+}
+
+/* Force text visibility in all states */
+.ag-paging-page-size-select:not(:focus) {
+  color: hsl(var(--foreground)) !important;
+}
+
+.ag-paging-page-size-select:focus {
+  color: hsl(var(--foreground)) !important;
+  background: hsl(var(--input)) !important;
+}

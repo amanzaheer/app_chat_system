@@ -1,0 +1,130 @@
+stages:
+  - install
+  - build
+  - deploy
+
+# Main branch pipeline
+install_main:
+  stage: install
+  tags:
+    - dcrunner
+  only:
+    - main
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+  script:
+    - yarn
+
+build_main:
+  stage: build
+  tags:
+    - dcrunner
+  only:
+    - main
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+    policy: pull
+  before_script:
+    - export NODE_OPTIONS="--max-old-space-size=3072"
+  script:
+    - echo "Building deploy package for main branch"
+    - CI=false npm install --legacy-peer-deps
+    - CI=false yarn run build
+    - echo "Build successful"
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - dist
+
+deploy_main:
+  stage: deploy
+  tags:
+    - dcrunner
+  only:
+    - main
+  environment:
+    name: production
+  before_script:
+    - apt-get update -qy
+    - apt-get install -y openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $SERVERIP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh $SSH_USER@$SERVERIP "sudo rm -rf $DEST_DIR/*"
+    - scp -r dist/* $SSH_USER@$SERVERIP:$DEST_DIR/
+    - ssh $SSH_USER@$SERVERIP "sudo chown -R www-data:www-data $DEST_DIR/; sudo chmod -R 775 $DEST_DIR"
+    - ssh $SSH_USER@$SERVERIP "sudo systemctl restart nginx"
+    - echo "Deployed to main branch"
+  after_script:
+    - rm -rf $CI_PROJECT_DIR/*
+
+# Development branch pipeline
+install_dev:
+  stage: install
+  tags:
+    - dcrunner
+  only:
+    - development
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+  script:
+    - yarn
+
+build_dev:
+  stage: build
+  tags:
+    - dcrunner
+  only:
+    - development
+  cache:
+    key: $CI_COMMIT_REF_SLUG
+    paths:
+      - node_modules/
+    policy: pull
+  before_script:
+    - export NODE_OPTIONS="--max-old-space-size=3072"
+  script:
+    - echo "Building deploy package for development branch"
+    - CI=false npm install --legacy-peer-deps
+    - CI=false yarn run build
+    - echo "Build successful"
+  artifacts:
+    expire_in: 1 hour
+    paths:
+      - dist
+
+deploy_dev:
+  stage: deploy
+  tags:
+    - dcrunner
+  only:
+    - development
+  environment:
+    name: development
+  before_script:
+    - apt-get update -qy
+    - apt-get install -y openssh-client
+    - eval $(ssh-agent -s)
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add -
+    - mkdir ~/.ssh
+    - chmod 700 ~/.ssh
+    - ssh-keyscan $SERVERIP >> ~/.ssh/known_hosts
+    - chmod 644 ~/.ssh/known_hosts
+  script:
+    - ssh $SSH_USER@$SERVERIP "sudo rm -rf $DEV_DEST_DIR/*"
+    - scp -r dist/* $SSH_USER@$SERVERIP:$DEV_DEST_DIR/
+    - ssh $SSH_USER@$SERVERIP "sudo chown -R www-data:www-data $DEV_DEST_DIR/; sudo chmod -R 775 $DEV_DEST_DIR"
+    - ssh $SSH_USER@$SERVERIP "sudo systemctl restart nginx"
+    - echo "Deployed to development branch"
+  after_script:
+    - rm -rf $CI_PROJECT_DIR/*

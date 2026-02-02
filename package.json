@@ -1,0 +1,139 @@
+{
+  "name": "electron2",
+  "version": "1.0.0",
+  "description": "Electron app with React and Tailwind CSS",
+  "main": "electron/main.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:vite\" \"npm run dev:electron\"",
+    "dev:vite": "vite",
+    "dev:electron": "wait-on tcp:5173 && cross-env NODE_ENV=development electron .",
+    "build": "vite build",
+    "preview": "vite preview",
+    "electron:build": "npm run build && electron-builder",
+    "electron:build:win": "npm run build && electron-builder --win && node build-optimizer.js",
+    "electron:build:win:portable": "npm run build && electron-builder --win portable && node build-optimizer.js",
+    "electron:build:win:small": "npm run build && electron-builder --win portable --config.compression=maximum",
+    "electron:build:win:minimal": "npm run build && electron-builder --win portable --config.compression=maximum --config.asar=true",
+    "electron:build:win:ultra": "npm run build && electron-builder --win portable --config.compression=maximum --config.asar=true --config.removePackageScripts=true --config.removePackageKeywords=true",
+    "electron:build:mac": "npm run build && electron-builder --mac",
+    "electron:build:mac:dmg": "npm run build && electron-builder --mac dmg",
+    "electron:build:mac:zip": "npm run build && electron-builder --mac zip",
+    "electron:build:linux": "npm run build && electron-builder --linux",
+    "electron:build:linux:appimage": "npm run build && electron-builder --linux AppImage",
+    "electron:build:linux:deb": "npm run build && electron-builder --linux deb"
+  },
+  "keywords": [
+    "electron",
+    "react",
+    "vite",
+    "tailwind"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^9.29.0",
+    "@types/react": "^19.1.8",
+    "@types/react-dom": "^19.1.6",
+    "@vitejs/plugin-react": "^4.5.2",
+    "autoprefixer": "^10.4.21",
+    "concurrently": "^8.2.2",
+    "cross-env": "^7.0.3",
+    "electron": "^28.3.3",
+    "electron-builder": "^26.0.12",
+    "eslint": "^9.29.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.2.0",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.4.0",
+    "vite": "^6.0.0",
+    "wait-on": "^7.2.0"
+  },
+  "dependencies": {
+    "@giphy/js-fetch-api": "^5.7.0",
+    "@giphy/react-components": "^10.1.1",
+    "@livekit/components-react": "^2.9.14",
+    "@livekit/components-styles": "^1.1.6",
+    "@radix-ui/react-slot": "^1.2.3",
+    "@reduxjs/toolkit": "^2.8.2",
+    "ag-grid-react": "^34.0.2",
+    "axios": "^1.11.0",
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "emoji-picker-react": "^4.13.1",
+    "formik": "^2.4.6",
+    "livekit-client": "^2.15.7",
+    "lucide-react": "^0.525.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-draggable": "^4.5.0",
+    "react-markdown": "^10.1.0",
+    "react-redux": "^9.2.0",
+    "react-router-dom": "^7.6.3",
+    "react-toastify": "^11.0.5",
+    "react-tooltip": "^5.29.1",
+    "socket.io-client": "^4.8.1",
+    "tailwind-merge": "^3.3.1",
+    "yup": "^1.7.0"
+  },
+  "build": {
+    "appId": "com.electron2.app",
+    "productName": "Electron2",
+    "directories": {
+      "output": "dist-electron"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/**/*"
+    ],
+    "extraResources": [
+      {
+        "from": "node_modules/",
+        "to": "node_modules/",
+        "filter": [
+          "emoji-picker-react/**/*",
+          "lucide-react/**/*",
+          "react/**/*",
+          "react-dom/**/*",
+          "react-markdown/**/*",
+          "react-router-dom/**/*",
+          "react-tooltip/**/*",
+          "!**/*.map",
+          "!**/*.ts",
+          "!**/*.d.ts",
+          "!**/test/**/*",
+          "!**/tests/**/*",
+          "!**/docs/**/*",
+          "!**/examples/**/*",
+          "!**/demo/**/*",
+          "!**/LICENSE*",
+          "!**/README*",
+          "!**/CHANGELOG*",
+          "!**/*.md"
+        ]
+      }
+    ],
+    "win": {
+      "target": "portable",
+      "icon": "electron/assets/icon.ico"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "electron/assets/icon.icns",
+      "category": "public.app-category.productivity"
+    },
+    "linux": {
+      "target": "AppImage",
+      "icon": "electron/assets/icon.png",
+      "category": "Utility"
+    },
+    "compression": "maximum",
+    "removePackageScripts": true,
+    "removePackageKeywords": true,
+    "asar": true,
+    "npmRebuild": false,
+    "electronVersion": "28.3.3",
+    "forceCodeSigning": false,
+    "publish": null
+  }
+}
