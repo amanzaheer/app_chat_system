@@ -5,25 +5,19 @@ import { useAuth } from "../../services";
 import { validatePassword } from "../../services";
 import { useTheme } from "../../store/useTheme";
 import { Eye, EyeOff } from "lucide-react";
-
 const OtpVerification = () => {
   const { darkMode } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { verifyOtp, resetPassword, resendOtp, loading } = useAuth();
-
-  // Get email and flow type from location state
   const email = location.state?.email || "example@mail.com";
-  const flowType = location.state?.type || "password-reset"; // 'signup', 'login', or 'password-reset'
-
+  const flowType = location.state?.type || "password-reset";
   const [otp, setOtp] = useState("");
   const [isOtpVerified, setIsOtpVerified] = useState(false);
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
-  // Derived validations for password reset inputs
   const passwordValidation = useMemo(
     () => validatePassword(newPassword),
     [newPassword]
@@ -43,21 +37,12 @@ const OtpVerification = () => {
     if (otp.length !== 6) {
       return;
     }
-
-    // Determine type based on flowType
-    // For password reset flow, use "forgot_password", otherwise use "verify"
     const type = flowType === "password-reset" ? "forgot_password" : "verify";
     const result = await verifyOtp(email, otp, type);
-
-    // Only redirect if status code is 200
-    // If statusCode is undefined or not 200, stay on the OTP verification page
     if (result?.statusCode === 200) {
-      // If type is "verify" and token is available, redirect to dashboard
       if (type === "verify" && result.token) {
-        // OTP verified successfully with token - redirect to dashboard/home
         navigate("/", { replace: true });
       } else if (type === "verify" && !result.token) {
-        // OTP verified but no token - redirect to login page
         navigate("/login", {
           replace: true,
           state: {
@@ -66,11 +51,9 @@ const OtpVerification = () => {
           },
         });
       } else if (type === "forgot_password") {
-        // For forgot_password flow, show password reset form (don't redirect)
         setIsOtpVerified(true);
       }
     }
-    // If status code is not 200, stay on the OTP verification page (don't redirect)
   };
 
   const handlePasswordReset = async (e) => {
@@ -78,8 +61,6 @@ const OtpVerification = () => {
 
     if (!passwordIsValid || newPassword !== confirmPassword) return;
 
-    // Use resetPassword API with the correct parameters
-    // Navigation is handled in resetPasswordHandler based on token availability
     await resetPassword(email, newPassword, confirmPassword);
   };
 
@@ -108,7 +89,6 @@ const OtpVerification = () => {
           )}
         </div>
 
-        {/* Email Display */}
         <div className="w-full mb-6">
           <label className="sidebar-auth-text">Email</label>
           <input
@@ -120,7 +100,6 @@ const OtpVerification = () => {
         </div>
 
         {!isOtpVerified ? (
-          // OTP Verification Form
           <form onSubmit={handleOtpSubmit} className="mt-6 w-full">
             <div className="flex flex-col mb-6">
               <label className="sidebar-auth-text mb-3">Enter OTP</label>
@@ -140,7 +119,6 @@ const OtpVerification = () => {
               {loading ? "Verifying..." : "Verify OTP"}
             </button>
 
-            {/* Resend OTP Button */}
             <div className="mt-4 text-center">
               <button
                 type="button"
@@ -153,7 +131,6 @@ const OtpVerification = () => {
             </div>
           </form>
         ) : flowType === "password-reset" ? (
-          // Password Reset Form (only for password reset flow)
           <form onSubmit={handlePasswordReset} className="mt-6 w-full">
             <div className="flex flex-col mb-6">
               <label className="sidebar-auth-text">New Password</label>
@@ -174,7 +151,6 @@ const OtpVerification = () => {
                   {showNewPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                 </button>
               </div>
-              {/* Inline password validation */}
               {newPassword ? (
                 passwordIsValid ? (
                   <p className="text-sm text-green-600 mt-2">
@@ -241,7 +217,6 @@ const OtpVerification = () => {
             </button>
           </form>
         ) : (
-          // Signup flow - OTP already verified, should redirect to login
           <div className="mt-6 w-full text-center">
             <p className="text-green-600 mb-4">
               Account verified successfully! Redirecting to login...

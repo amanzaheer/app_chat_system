@@ -18,28 +18,23 @@ export default function EditMessageModal({
   const containerRef = useRef(null);
   const textareaRef = useRef(null);
 
-  // Initialize with message content when modal opens
   useEffect(() => {
     if (open && message) {
       const messageText = message.text || message.message || "";
       setEditText(messageText);
-      // Initialize mentions from message tags if available
       if (message.tags && Array.isArray(message.tags)) {
         setEditMentions(message.tags);
       } else {
         setEditMentions([]);
       }
-      // Focus textarea after a short delay
       setTimeout(() => {
         textareaRef.current?.focus();
-        // Move cursor to end
         if (textareaRef.current) {
           const len = messageText.length;
           textareaRef.current.setSelectionRange(len, len);
         }
       }, 100);
     } else if (!open) {
-      // Reset when closing
       setEditText("");
       setEditMentions([]);
     }
@@ -57,18 +52,14 @@ export default function EditMessageModal({
       return;
     }
 
-    // Use mentions extracted by MentionInput component (already in editMentions state)
-    // The MentionInput component handles mention extraction automatically via its onChange callback
     onEdit(trimmedText, editMentions || []);
   };
 
   const handleKeyDown = (e) => {
-    // Allow Ctrl+Enter or Cmd+Enter to save
     if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
       e.preventDefault();
       handleSave();
     }
-    // Escape to close
     if (e.key === "Escape") {
       e.preventDefault();
       onClose();
@@ -76,7 +67,6 @@ export default function EditMessageModal({
   };
 
   if (!open) return null;
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/40" onClick={onClose} />

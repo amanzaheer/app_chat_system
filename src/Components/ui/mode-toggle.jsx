@@ -12,7 +12,6 @@ export function ModeToggle() {
       setTheme("light");
     }
   };
-
   return (
     <button
       onClick={toggleTheme}

@@ -6,15 +6,12 @@ import { Eye, EyeOff } from "lucide-react";
 import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
 import { EMAIL_REGEX } from "../../utils/emailRegex";
-
 const Login = () => {
   const { darkMode } = useTheme();
   const location = useLocation();
   const navigate = useNavigate();
   const { login, loading, isAuthenticated } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
-
-  // Validation schema
   const LoginSchema = Yup.object().shape({
     email: Yup.string()
       .matches(EMAIL_REGEX, "Please enter a valid email address")
@@ -23,27 +20,19 @@ const Login = () => {
       .min(6, "Password must be at least 6 characters")
       .required("Password is required"),
   });
-
   useEffect(() => {
-    // Check if user is already logged in
     if (isAuthenticated) {
       navigate("/", { replace: true });
       return;
     }
-
-    // Check for success message from OTP verification
     if (location.state?.message) {
-      // You can add a toast notification here if needed
     }
   }, [navigate, isAuthenticated, location.state]);
 
   const handleSubmit = async (values, { setSubmitting }) => {
     const result = await login(values);
     setSubmitting(false);
-    // The login function will handle navigation automatically
-    // No need to do anything here as the useAuth hook manages the flow
   };
-
   return (
     <div className="p-6 max-md:m-6 border shadow-xl rounded-lg sidebar-auth-bg sidebar-auth-border sidebar-auth-text">
       <div className="flex flex-col items-center justify-center">
@@ -55,7 +44,6 @@ const Login = () => {
             Enter your credentials to Login
           </p>
         </div>
-
         <Formik
           initialValues={{ email: "", password: "" }}
           validationSchema={LoginSchema}
@@ -101,7 +89,6 @@ const Login = () => {
                   </div>
                 )}
               </div>
-
               <div className="flex flex-col mb-6">
                 <label className="sidebar-auth-text">Password</label>
                 <div className="relative">
@@ -141,7 +128,6 @@ const Login = () => {
                   </div>
                 )}
               </div>
-
               <div className="flex items-center justify-between text-sm mb-4">
                 <span></span>
                 <Link
@@ -151,7 +137,6 @@ const Login = () => {
                   Forgot Password?
                 </Link>
               </div>
-
               <button
                 type="submit"
                 disabled={loading || isSubmitting}
@@ -159,7 +144,6 @@ const Login = () => {
               >
                 {loading ? "Logging in..." : "Login"}
               </button>
-
               <p className="text-center text-sm mt-6 sidebar-secondary-text">
                 Don't have an account?{" "}
                 <Link
@@ -176,5 +160,4 @@ const Login = () => {
     </div>
   );
 };
-
 export default Login;

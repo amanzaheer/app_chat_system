@@ -19,14 +19,13 @@ export default function NewChatPopover({
   groupIconInputRef,
   showGroupCancelModal,
   setShowGroupCancelModal,
-  userDataChats, // This will now contain allUsers from the application
+  userDataChats,
   handleCreateGroup,
   darkMode,
   filteredModalUsers,
   handleContactClick,
   loadingUsers,
   isCreatingGroup = false,
-  /* New props */
   disableBack = false,
   onCloseReset,
 }) {
@@ -42,7 +41,6 @@ export default function NewChatPopover({
         padding: 0,
       }}
     >
-      {/* Close button */}
       <button
         className="absolute top-4 right-4 p-2 rounded-full sidebar-hover sidebar-secondary-text"
         onClick={() => {
@@ -58,7 +56,6 @@ export default function NewChatPopover({
       >
         <X className="h-5 w-5" />
       </button>
-      {/* Title */}
       <div className="px-6 pt-6 pb-2 flex items-center gap-2 flex-shrink-0">
         {groupMode && !disableBack && (
           <button
@@ -80,7 +77,6 @@ export default function NewChatPopover({
           {groupMode ? "New group" : "New chat"}
         </h3>
       </div>
-      {/* Search bar */}
       <div className="px-6 pb-2 flex-shrink-0">
         <div className="relative">
           <Search className="absolute left-3 top-3 h-4 w-4 sidebar-secondary-text" />
@@ -95,7 +91,6 @@ export default function NewChatPopover({
           />
         </div>
       </div>
-      {/* New group button (no bg) */}
       {!groupMode && (
         <div className="px-6 pb-2 flex-shrink-0">
           <button
@@ -107,7 +102,6 @@ export default function NewChatPopover({
           </button>
         </div>
       )}
-      {/* Tag input for selected group users and Next/Cancel */}
       {groupMode && groupStep === 1 && (
         <div className="px-6 pb-2 flex-shrink-0">
           <div
@@ -164,10 +158,8 @@ export default function NewChatPopover({
           </div>
         </div>
       )}
-      {/* Group details step: add icon, name, create/cancel */}
       {groupMode && groupStep === 2 && (
         <div className="px-6 pb-2 flex flex-col gap-6 flex-shrink-0">
-          {/* Tag input preview (vertical scroll if needed) */}
           <div
             className="flex flex-wrap items-center gap-2 min-h-[44px] max-h-32 p-2 rounded-lg border sidebar-border bg-sidebar-input overflow-y-auto"
             style={{ minWidth: 40 }}
@@ -229,7 +221,6 @@ export default function NewChatPopover({
               Add group icon <span className="text-xs">(optional)</span>
             </span>
           </div>
-          {/* Group name input */}
           <div>
             <label className="block sidebar-secondary-text mb-1 text-sm">
               Provide a group name
@@ -246,7 +237,6 @@ export default function NewChatPopover({
               }}
             />
           </div>
-          {/* Create/Cancel buttons */}
           <div className="flex gap-2 mt-3">
             <button
               className="flex-1 px-4 py-2 rounded bg-blue-600 text-white font-semibold hover:bg-blue-700 transition disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
@@ -272,19 +262,18 @@ export default function NewChatPopover({
           </div>
         </div>
       )}
-      {/* Contact list for group mode */}
       {!(groupMode && groupStep === 2) && (
         <div
           className="flex-1 px-6 pb-6 overflow-y-auto overflow-x-hidden"
           style={{
-            minHeight: 0, // Important for flex children to allow scrolling
+            minHeight: 0, 
           }}
         >
           <div className="text-xs sidebar-secondary-text uppercase mb-2 mt-2">
             All contacts
           </div>
           {loadingUsers ? (
-            // Show skeleton loaders while loading users
+        
             <div className="space-y-2">
               {[1, 2, 3, 4, 5].map((index) => (
                 <div
@@ -354,7 +343,6 @@ export default function NewChatPopover({
           )}
         </div>
       )}
-      {/* Group cancel confirmation modal */}
       {showGroupCancelModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
           <div className="sidebar-bg rounded-xl shadow-2xl p-8 w-full max-w-md flex flex-col items-center border sidebar-border">

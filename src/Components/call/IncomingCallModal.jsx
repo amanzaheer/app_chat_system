@@ -15,7 +15,6 @@ const IncomingCallModal = ({
 }) => {
   const { darkMode } = useTheme();
  
-  // Prevent body scroll when modal is open
   useEffect(() => {
     if (open) {
       document.body.style.overflow = "hidden";
@@ -29,7 +28,6 @@ const IncomingCallModal = ({
  
   if (!open) return null;
  
-  // Get caller initials for avatar fallback
   const getInitials = (name) => {
     if (!name) return "U";
     const parts = name.trim().split(/\s+/);
@@ -44,20 +42,17 @@ const IncomingCallModal = ({
  
   const initials = getInitials(callerName);
  
-  // Determine call message text
   const callMessage = isGroupCall
     ? `${callerName} is calling you from a group`
     : `${callerName} is calling you`;
  
   return (
     <>
-      {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/20 dark:bg-black/40 z-[9998] transition-opacity"
         onClick={onDecline}
       />
  
-      {/* Modal - Compact box that slides in from right */}
       <div
         className={`fixed right-6 top-[35%] -translate-y-0 z-[9999] w-[400px] max-w-[calc(100vw-3rem)] bg-white dark:bg-[#1b1e22] shadow-2xl border border-gray-200 dark:border-gray-700 transform transition-all duration-300 ease-out ${
           open ? "translate-x-0 opacity-100" : "translate-x-full opacity-0"
@@ -115,7 +110,6 @@ const IncomingCallModal = ({
             {callMessage}
           </p>
  
-          {/* Action Buttons - Icon and text side by side */}
           <div className="flex items-center gap-3 w-full">
             {/* Accept Button */}
             <button

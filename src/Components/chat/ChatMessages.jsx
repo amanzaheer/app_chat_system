@@ -49,7 +49,7 @@ const isEmojiOnly = (text) => {
   return emojiPattern.test(trimmed);
 };
 
-// Context menu options
+
 const contextMenuOptions = [
   { icon: Forward, label: "Forward", action: "forward" },
   { icon: Copy, label: "Copy text", action: "copy-text" },
@@ -57,11 +57,10 @@ const contextMenuOptions = [
   { icon: Trash2, label: "Delete message", action: "delete-message" },
 ];
 
-// New Conversation Component
+
 const NewConversationMessage = ({ selectedUser }) => {
   return (
     <div className="flex-1 flex flex-col items-center justify-center px-6 py-8 min-h-[60vh]">
-      {/* Teams-style graphic */}
       <div className="mb-6">
         <div className="relative">
           <div className="w-32 h-32 rounded-full bg-gradient-to-br from-purple-500/20 to-blue-500/20 flex items-center justify-center">
@@ -74,14 +73,12 @@ const NewConversationMessage = ({ selectedUser }) => {
               </div>
             </div>
           </div>
-          {/* Floating dots */}
           <div className="absolute top-2 left-2 w-3 h-3 rounded-full bg-purple-400 animate-pulse"></div>
           <div className="absolute top-4 right-3 w-2 h-2 rounded-full bg-green-400 animate-pulse delay-100"></div>
           <div className="absolute bottom-3 left-4 w-2.5 h-2.5 rounded-full bg-yellow-400 animate-pulse delay-200"></div>
         </div>
       </div>
 
-      {/* New conversation message */}
       <div className="text-center">
         <h2 className="text-xl font-semibold sidebar-text mb-2">
           You're starting a new conversation
@@ -121,22 +118,22 @@ export default function ChatMessages({
   handleContextMenuAction,
   handleReply,
   typingUser,
-  selectedUser, // Add selectedUser prop for new conversation message
-  isLeft = false, // User has left the group
-  highlightMessageId = null, // Message ID to highlight (from notification click)
-  // Inline editing props
+  selectedUser,
+  isLeft = false,
+  highlightMessageId = null,
+
   users = [],
   isGroupChat = false,
   currentUserId = null,
   chatHeadId = null,
   onEditMessage = null,
   onShowDiscardModal = null,
-  // Delete message props
+
   onDeleteMessage = null,
-  // Thread props
+
   onReplyInThread = null,
 }) {
-  // Format thread timestamp (e.g., "Last reply today at 4:34 PM")
+
   const formatThreadTimestamp = (timestamp) => {
     if (!timestamp) return "";
     try {
@@ -173,7 +170,7 @@ export default function ChatMessages({
     }
   };
 
-  // Format file size for display
+
   const formatFileSize = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -184,8 +181,6 @@ export default function ChatMessages({
   const [openReactionInfoFor, setOpenReactionInfoFor] = React.useState(null);
   const [reactionInfoAnchor, setReactionInfoAnchor] = React.useState(null); // {left, right, top, bottom, isSelf}
   const [highlightedMessageId, setHighlightedMessageId] = React.useState(null);
-
-  // Inline editing state
   const [editingMessageId, setEditingMessageId] = React.useState(null);
   const [editText, setEditText] = React.useState("");
   const [editMentions, setEditMentions] = React.useState([]);
@@ -193,15 +188,9 @@ export default function ChatMessages({
   const [isSavingEdit, setIsSavingEdit] = React.useState(false);
   const editInputRef = React.useRef(null);
   const editContainerRef = React.useRef(null);
-
-  // Delete message state
   const [deletingMessageId, setDeletingMessageId] = React.useState(null);
   const [undoingMessageId, setUndoingMessageId] = React.useState(null);
-
-  // Profile card hook
   const { profileCard, showProfileCard, hideProfileCard } = useProfileCard();
-
-  // Handle start editing
   const handleStartEdit = React.useCallback(
     (messageId) => {
       const message = messages.find(
@@ -216,7 +205,6 @@ export default function ChatMessages({
         setEditText(messageText);
         setOriginalEditText(messageText);
         setEditMentions(message.tags || []);
-        // Focus input after a short delay
         setTimeout(() => {
           editInputRef.current?.focus();
           if (editInputRef.current) {
@@ -228,10 +216,7 @@ export default function ChatMessages({
     },
     [messages],
   );
-
-  // Handle cancel editing - Always show discard modal when clicking cross
   const handleCancelEdit = React.useCallback(() => {
-    // Always show discard modal when clicking cross button
     if (onShowDiscardModal) {
       onShowDiscardModal(() => {
         setEditingMessageId(null);
@@ -240,23 +225,20 @@ export default function ChatMessages({
         setOriginalEditText("");
       });
     } else {
-      // Fallback if modal handler not provided
+
       setEditingMessageId(null);
       setEditText("");
       setEditMentions([]);
       setOriginalEditText("");
     }
   }, [onShowDiscardModal]);
-
-  // Handle save edit
   const handleSaveEdit = React.useCallback(async () => {
     if (!editingMessageId || !onEditMessage || isSavingEdit) return;
 
     const trimmedText = editText.trim();
     if (!trimmedText) {
-      return; // Don't save empty messages
+      return;
     }
-
     setIsSavingEdit(true);
     try {
       await onEditMessage(editingMessageId, trimmedText, editMentions || []);
@@ -266,13 +248,11 @@ export default function ChatMessages({
       setOriginalEditText("");
     } catch (error) {
       console.error("Failed to save edit:", error);
-      // Keep editing state on error so user can retry
+
     } finally {
       setIsSavingEdit(false);
     }
   }, [editingMessageId, editText, editMentions, onEditMessage, isSavingEdit]);
-
-  // Handle keydown in edit input
   const handleEditKeyDown = React.useCallback(
     (e) => {
       if (e.key === "Escape") {
@@ -285,8 +265,6 @@ export default function ChatMessages({
     },
     [handleCancelEdit, handleSaveEdit],
   );
-
-  // Update handleContextMenuAction to use inline editing
   const handleEditAction = React.useCallback(
     (messageId) => {
       handleStartEdit(messageId);
@@ -294,57 +272,39 @@ export default function ChatMessages({
     },
     [handleStartEdit],
   );
-
-  // Handle message highlighting from notification click
   React.useEffect(() => {
     if (highlightMessageId) {
       setHighlightedMessageId(highlightMessageId);
-      // Clear highlight after 3 seconds
+
       const timer = setTimeout(() => {
         setHighlightedMessageId(null);
       }, 3000);
       return () => clearTimeout(timer);
     }
   }, [highlightMessageId]);
-
-  // Periodic check to update undo button visibility when time expires
-  // This ensures undo buttons disappear after 1 minute
   const [undoCheckTrigger, setUndoCheckTrigger] = React.useState(0);
   React.useEffect(() => {
     const interval = setInterval(() => {
-      // Check if any deleted messages have expired their undo window
       const hasExpiredUndo = messages.some((msg) => {
         const isDeleted =
           msg.isDeleted === true || msg.isDeleted === "true" ? true : false;
         if (!isDeleted) return false;
-
-        // CRITICAL: Only check updatedAt (deletion timestamp)
-        // If updatedAt is missing, the canUndo logic will handle it with fallback
         const deletedAt = msg.updatedAt;
-        if (!deletedAt) return false; // Skip if no deletion timestamp
-
+        if (!deletedAt) return false;
         const deletionTime = new Date(deletedAt).getTime();
-        if (isNaN(deletionTime)) return false; // Skip if invalid date
-
+        if (isNaN(deletionTime)) return false;
         const currentTime = Date.now();
         const oneMinuteInMs = 1 * 60 * 1000;
         const timeSinceDeletion = currentTime - deletionTime;
-
-        // If deletion was more than 1 minute ago, undo should be expired
         return timeSinceDeletion >= oneMinuteInMs;
       });
-
-      // Force re-render if any undo buttons should expire
       if (hasExpiredUndo) {
         setUndoCheckTrigger((prev) => prev + 1);
       }
-    }, 5000); // Check every 5 seconds
+    }, 5000);
 
     return () => clearInterval(interval);
   }, [messages]);
-
-  // highlightText is now imported from MessageSearch component
-
   const handleMessageHover = (messageId) => {
     setHoveredMessageId(messageId);
   };
@@ -353,7 +313,6 @@ export default function ChatMessages({
     setHoveredMessageId(null);
   };
 
-  // Date separator
   const formattedDate = new Date().toLocaleDateString("en-GB", {
     weekday: "long",
     month: "short",
@@ -361,18 +320,17 @@ export default function ChatMessages({
     year: "numeric",
   });
 
-  // Show new conversation message if no messages exist (but not if user has left - they should see old messages)
+
   if (!messages || messages.length === 0) {
-    // If user has left, don't show "new conversation" - they should see their old messages
+
     if (isLeft) {
-      return null; // Return null to show empty state or let parent handle it
+      return null;
     }
     return <NewConversationMessage selectedUser={selectedUser} />;
   }
 
   return (
     <>
-      {/* Highlight animation styles */}
       <style>{`
         @keyframes highlightPulse {
           0% {
@@ -397,25 +355,15 @@ export default function ChatMessages({
           }
         }
       `}</style>
-      {/* Date Divider */}
-      {/* <div className="flex justify-center py-2">
-        <span className="px-3 py-1 rounded-full text-sm sidebar-card-bg sidebar-card-border border sidebar-secondary-text">
-          Today, {formattedDate.split(", ")[1]}
-        </span>
-      </div> */}
-
-      {/* Messages */}
+     
       <div className="flex-1 overflow-y-auto px-6 py-4">
         {messages.map((msg, index) => {
-          // Compute a stable id used consistently for hover, reply, reactions, refs
+
           const messageIdCalculated = msg?._id || msg?.id || msg?.messageId;
           const stableKey =
             messageIdCalculated ||
-            `${msg?.chatHeadId || "chat"}-${msg?.messageId || "msg"}-$$${
-              msg?.timestamp || msg?.time || "t"
+            `${msg?.chatHeadId || "chat"}-${msg?.messageId || "msg"}-$$${msg?.timestamp || msg?.time || "t"
             }-${index}`;
-          // Centered system messages (e.g., group created, group name changed, member added/removed)
-
           if (
             (msg && msg.isSystem) ||
             msg?.messageType === "system" ||
@@ -431,80 +379,48 @@ export default function ChatMessages({
               </div>
             );
           }
-          // Use currentUser from Redux (passed as prop) - ensure it exists
           const currentUserId = currentUser?._id || currentUser?.id;
           const isSelf =
             currentUserId &&
             (msg.senderId === currentUserId || msg.sender === currentUserId);
           const isHovered = hoveredMessageId === messageIdCalculated;
-          // Prevent reaction bar from opening for call messages (type 11/12)
-          // Hide reaction bar when profile card is visible (Teams behavior)
           const isReactionBarOpen =
             isHovered && !isCallMessage(msg) && !profileCard.visible;
-          // Check if this message should be highlighted
           const isHighlighted = highlightedMessageId === messageIdCalculated;
-          // Check if message is deleted
-          // CRITICAL: Only mark as deleted if isDeleted is explicitly true
-          // deletedBy alone should NOT mark a message as deleted - it's only metadata
-          // This prevents false positives where backend sends deletedBy for non-deleted messages
           const isDeleted =
             msg.isDeleted === true || msg.isDeleted === "true" ? true : false;
           const isDeleting = deletingMessageId === messageIdCalculated;
           const isUndoing = undoingMessageId === messageIdCalculated;
-
-          // Check if undo is still available (within 1 minute of deletion)
           let canUndo = false;
           if (isDeleted) {
             const currentTime = Date.now();
-            const oneMinuteInMs = 1 * 60 * 1000; // 1 minute in milliseconds (for testing)
-
-            // Use updatedAt as deletion timestamp (when message is deleted, updatedAt reflects deletion time)
-            // CRITICAL: updatedAt should be set by socket middleware when message is deleted
+            const oneMinuteInMs = 1 * 60 * 1000;
             const deletedAt = msg.updatedAt;
-
             if (deletedAt) {
               const deletionTime = new Date(deletedAt).getTime();
-
-              // Check if deletionTime is valid
               if (!isNaN(deletionTime)) {
                 const timeSinceDeletion = currentTime - deletionTime;
-
-                // Normal check: within 1 minute window
-                // CRITICAL: Ensure timeSinceDeletion is non-negative and within window
                 canUndo =
                   timeSinceDeletion >= 0 && timeSinceDeletion < oneMinuteInMs;
               } else {
-                // Invalid date - this shouldn't happen, but show undo as fallback
-                // This handles edge cases where updatedAt might be malformed
                 canUndo = true;
               }
             } else {
-              // CRITICAL: If updatedAt is missing, it means the socket event might not have set it yet
-              // or there was an issue. Show undo as fallback to ensure undo button appears.
-              // This ensures undo button shows immediately after deletion even if updatedAt isn't set yet.
-              // The periodic check will eventually hide it if the message is truly old.
               canUndo = true;
             }
           }
-
-          // Use undoCheckTrigger to force re-evaluation when time expires
-          // This ensures the component re-renders when undo buttons should disappear
-          const _ = undoCheckTrigger; // Reference to trigger re-render
-
+          const _ = undoCheckTrigger;
           return (
             <div
               key={stableKey}
               ref={(el) => (messageRefs.current[messageIdCalculated] = el)}
-              className={`flex mb-4 relative group w-full ${
-                isSelf ? "justify-end" : "justify-start"
-              }`}
+              className={`flex mb-4 relative group w-full ${isSelf ? "justify-end" : "justify-start"
+                }`}
             >
               <div
-                className={`flex flex-col ${
-                  isSelf ? "items-end max-w-xs" : "items-start max-w-2xl"
-                }`}
+                className={`flex flex-col ${isSelf ? "items-end max-w-xs" : "items-start max-w-2xl"
+                  }`}
               >
-                {/* For non-self messages: Sender name row above - centered above message bubble */}
                 {!isSelf && (
                   <div className="mb-1 pl-12 text-center">
                     {(() => {
@@ -523,14 +439,10 @@ export default function ChatMessages({
                     })()}
                   </div>
                 )}
-
-                {/* Message row: Avatar → Message bubble → Timestamp */}
                 <div
-                  className={`flex items-start gap-2 ${
-                    isSelf ? "flex-row-reverse" : "flex-row"
-                  }`}
+                  className={`flex items-start gap-2 ${isSelf ? "flex-row-reverse" : "flex-row"
+                    }`}
                 >
-                  {/* Avatar (only for non-self messages) */}
                   {!isSelf && (
                     <div className="relative flex-shrink-0">
                       {(() => {
@@ -556,13 +468,13 @@ export default function ChatMessages({
                                 }
                               }}
                               onMouseLeave={(e) => {
-                                // Check if mouse is moving to profile card
+
                                 const relatedTarget = e.relatedTarget;
                                 const isMovingToCard = relatedTarget?.closest(
                                   "[data-profile-card]",
                                 );
                                 if (!isMovingToCard) {
-                                  // Small delay to allow moving to profile card
+
                                   setTimeout(() => {
                                     const cardElement = document.querySelector(
                                       "[data-profile-card]",
@@ -582,13 +494,10 @@ export default function ChatMessages({
                     </div>
                   )}
 
-                  {/* Message bubble and timestamp container */}
                   <div
-                    className={`flex items-center gap-2 ${
-                      isSelf ? "flex-row-reverse" : "flex-row"
-                    }`}
+                    className={`flex items-center gap-2 ${isSelf ? "flex-row-reverse" : "flex-row"
+                      }`}
                   >
-                    {/* Inline Edit Input (Teams-style) */}
                     {editingMessageId === messageIdCalculated ? (
                       <div className="max-w-xs w-full">
                         <div className="relative">
@@ -612,7 +521,6 @@ export default function ChatMessages({
                             rows={3}
                           />
                         </div>
-                        {/* Edit Action Buttons */}
                         <div className="flex items-center justify-end gap-2 mt-2">
                           <button
                             onClick={handleCancelEdit}
@@ -632,11 +540,10 @@ export default function ChatMessages({
                               <Loader2 className="h-4 w-4 text-green-500 animate-spin" />
                             ) : (
                               <Check
-                                className={`h-4 w-4 ${
-                                  editText.trim()
+                                className={`h-4 w-4 ${editText.trim()
                                     ? "text-green-500"
                                     : "sidebar-secondary-text opacity-50"
-                                }`}
+                                  }`}
                               />
                             )}
                           </button>
@@ -647,11 +554,9 @@ export default function ChatMessages({
                         className={`rounded-xl break-words relative group/message-bubble w-fit ${(() => {
                           const messageType = Number(msg.messageType);
 
-                          // Poll messages (type 14) - no bubble padding, handled by PollMessage component
                           if (messageType === 14) {
                             return "p-0 bg-transparent shadow-none";
                           }
-
                           const isImage =
                             msg.type === "image" ||
                             (msg.messageType === 2 &&
@@ -659,36 +564,28 @@ export default function ChatMessages({
                                 msg.fileType?.startsWith("image/")) &&
                               (msg.imageUrl || msg.fileUrl));
                           if (isImage) {
-                            // For images: no bubble background/border/padding to match Teams
-                            // But add border when highlighted
+
                             return isHighlighted
                               ? "p-0 bg-transparent shadow-none"
                               : "p-0 bg-transparent shadow-none";
                           }
-                          // Check if message is emoji-only
                           const messageText = msg.text || msg.message || "";
                           const emojiOnly = isEmojiOnly(messageText);
                           if (emojiOnly) {
-                            // For emoji-only messages: no bubble background/border/padding to match Teams
-                            // But add border when highlighted
                             return isHighlighted
                               ? "p-0 bg-transparent shadow-none"
                               : "p-0 bg-transparent shadow-none";
                           }
-                          // Regular text messages: normal padding and background
-                          // Remove border class when highlighted to avoid conflicts
-                          return `p-3 ${
-                            isSelf
+                          return `p-3 ${isSelf
                               ? "bg-gradient-to-br from-blue-500 to-blue-600 text-white shadow-lg"
                               : isHighlighted
                                 ? "sidebar-input"
                                 : "sidebar-input sidebar-border border"
-                          }`;
+                            }`;
                         })()}`}
                         style={{
                           ...(isHighlighted && {
-                            // For sender messages (blue background): use red border (1px) for visibility
-                            // For receiver messages (gray background): use blue border (2px) like Teams
+
                             border: isSelf
                               ? "2px solid #ef4444"
                               : "2px solid #3b82f6",
@@ -705,17 +602,14 @@ export default function ChatMessages({
                         }
                         onMouseLeave={handleMessageLeave}
                       >
-                        {/* Reaction Bar (closer to message, more stable) - Hide for deleted messages */}
                         {isReactionBarOpen && !isDeleted && (
                           <div
-                            className={`absolute z-20 flex flex-col items-center ${
-                              isSelf ? "right-0" : "left-0"
-                            } -top-8`}
+                            className={`absolute z-20 flex flex-col items-center ${isSelf ? "right-0" : "left-0"
+                              } -top-8`}
                             onMouseEnter={() =>
                               setHoveredMessageId(messageIdCalculated)
                             }
                             onMouseLeave={() => {
-                              // Add delay to prevent immediate disappearance
                               setTimeout(() => {
                                 if (hoveredMessageId !== messageIdCalculated) {
                                   setHoveredMessageId(null);
@@ -723,10 +617,8 @@ export default function ChatMessages({
                               }, 100);
                             }}
                           >
-                            {/* Only show reaction bar if user hasn't left the group */}
                             {!isLeft && (
                               <div className="relative flex items-center gap-1 border rounded-full px-2 py-1 shadow-lg bg-white dark:bg-[#171717b7] border-gray-200 dark:border-transparent">
-                                {/* Quick Reactions */}
                                 {quickReactions.map((emoji) => (
                                   <button
                                     key={emoji}
@@ -746,7 +638,6 @@ export default function ChatMessages({
                                     {emoji}
                                   </button>
                                 ))}
-                                {/* Reply Button */}
                                 <button
                                   onClick={() =>
                                     handleReply(messageIdCalculated)
@@ -768,7 +659,6 @@ export default function ChatMessages({
                                   }}
                                 >
                                   <Reply className="h-4 w-4 text-gray-700 dark:text-white" />
-                                  {/* Tooltip */}
                                   <div
                                     data-reply-tooltip
                                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs rounded shadow-lg opacity-0 transition-opacity pointer-events-none whitespace-nowrap z-50 text-gray-900 bg-gray-100 border border-gray-200 dark:text-white dark:bg-black dark:border-transparent"
@@ -777,7 +667,6 @@ export default function ChatMessages({
                                     Reply
                                   </div>
                                 </button>
-                                {/* Reply in Thread Button - Only for group chats */}
                                 {isGroupChat && (
                                   <button
                                     onClick={(e) => {
@@ -804,7 +693,6 @@ export default function ChatMessages({
                                     }}
                                   >
                                     <MessageSquare className="h-4 w-4 text-gray-700 dark:text-white" />
-                                    {/* Tooltip */}
                                     <div
                                       data-thread-tooltip
                                       className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs rounded shadow-lg opacity-0 transition-opacity pointer-events-none whitespace-nowrap z-50 text-gray-900 bg-gray-100 border border-gray-200 dark:text-white dark:bg-black dark:border-transparent"
@@ -814,7 +702,6 @@ export default function ChatMessages({
                                     </div>
                                   </button>
                                 )}
-                                {/* More Emojis Button */}
                                 <button
                                   onClick={(e) =>
                                     handleShowReactionPicker(
@@ -840,7 +727,6 @@ export default function ChatMessages({
                                   }}
                                 >
                                   <Smile className="h-4 w-4 text-gray-700 dark:text-white" />
-                                  {/* Tooltip */}
                                   <div
                                     data-more-reactions-tooltip
                                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs rounded shadow-lg opacity-0 transition-opacity pointer-events-none whitespace-nowrap z-50 text-gray-900 bg-gray-100 border border-gray-200 dark:text-white dark:bg-black dark:border-transparent"
@@ -849,7 +735,6 @@ export default function ChatMessages({
                                     More reactions
                                   </div>
                                 </button>
-                                {/* Edit Button - Show only for own messages */}
                                 {isSelf && !isLeft && (
                                   <button
                                     onClick={(e) => {
@@ -874,7 +759,6 @@ export default function ChatMessages({
                                     }}
                                   >
                                     <PenTool className="h-4 w-4 text-gray-700 dark:text-white" />
-                                    {/* Tooltip */}
                                     <div
                                       data-edit-tooltip
                                       className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs rounded shadow-lg opacity-0 transition-opacity pointer-events-none whitespace-nowrap z-50 text-gray-900 bg-gray-100 border border-gray-200 dark:text-white dark:bg-black dark:border-transparent"
@@ -884,7 +768,6 @@ export default function ChatMessages({
                                     </div>
                                   </button>
                                 )}
-                                {/* Context Menu Button */}
                                 <button
                                   onClick={(e) =>
                                     handleShowContextMenu(
@@ -910,7 +793,6 @@ export default function ChatMessages({
                                   }}
                                 >
                                   <MoreHorizontal className="h-4 w-4 text-gray-700 dark:text-white" />
-                                  {/* Tooltip */}
                                   <div
                                     data-more-options-tooltip
                                     className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-xs rounded shadow-lg opacity-0 transition-opacity pointer-events-none whitespace-nowrap z-50 text-gray-900 bg-gray-100 border border-gray-200 dark:text-white dark:bg-black dark:border-transparent"
@@ -924,24 +806,22 @@ export default function ChatMessages({
                           </div>
                         )}
 
-                        {/* Quoted Message (Teams/WhatsApp style) */}
                         {msg.replyTo && (
                           <div className="flex mb-2">
                             {/* Vertical line indicator */}
                             <div className="w-0.5 bg-sidebar-secondary-text/50 mr-2"></div>
                             {/* Quoted message box */}
                             <div
-                              className={`flex-1 rounded-lg p-2 text-sm ${
-                                isSelf
+                              className={`flex-1 rounded-lg p-2 text-sm ${isSelf
                                   ? "bg-white/20 text-white/80"
                                   : "sidebar-card-bg sidebar-card-border border sidebar-secondary-text shadow-sm"
-                              }`}
+                                }`}
                             >
                               <div className="font-medium text-xs mb-1">
                                 {msg.replyTo.sender} {msg.replyTo.time}
                               </div>
                               {(() => {
-                                // Check if the replied message is an image
+
                                 const isReplyImage =
                                   msg.replyTo.type === "image" ||
                                   (msg.replyTo.messageType === 2 &&
@@ -981,29 +861,25 @@ export default function ChatMessages({
                           </div>
                         )}
 
-                        {/* Message Content - Show deleted message UI if deleted */}
                         {isDeleted ? (
                           <div className="flex items-center gap-2">
                             <span
-                              className={`text-sm italic ${
-                                isSelf ? "text-white" : "sidebar-text"
-                              }`}
+                              className={`text-sm italic ${isSelf ? "text-white" : "sidebar-text"
+                                }`}
                             >
                               {isDeleting ? (
                                 <span className="flex items-center gap-2">
                                   <Loader2
-                                    className={`h-4 w-4 animate-spin ${
-                                      isSelf ? "text-white" : "sidebar-text"
-                                    }`}
+                                    className={`h-4 w-4 animate-spin ${isSelf ? "text-white" : "sidebar-text"
+                                      }`}
                                   />
                                   Deleting...
                                 </span>
                               ) : isUndoing ? (
                                 <span className="flex items-center gap-2">
                                   <Loader2
-                                    className={`h-4 w-4 animate-spin ${
-                                      isSelf ? "text-white" : "sidebar-text"
-                                    }`}
+                                    className={`h-4 w-4 animate-spin ${isSelf ? "text-white" : "sidebar-text"
+                                      }`}
                                   />
                                   Undoing...
                                 </span>
@@ -1031,11 +907,10 @@ export default function ChatMessages({
                                           setUndoingMessageId(null);
                                         }
                                       }}
-                                      className={`underline hover:no-underline cursor-pointer flex-shrink-0 ${
-                                        isSelf
+                                      className={`underline hover:no-underline cursor-pointer flex-shrink-0 ${isSelf
                                           ? "text-white hover:text-white/80"
                                           : "text-blue-500 hover:text-blue-600"
-                                      }`}
+                                        }`}
                                       disabled={isDeleting || isUndoing}
                                     >
                                       Undo
@@ -1046,30 +921,29 @@ export default function ChatMessages({
                             </span>
                           </div>
                         ) : (() => {
-                            // Debug logging for file messages
-                            if (msg.messageType === 2) {
-                              console.log("🔍 File message debug:", {
-                                messageType: msg.messageType,
-                                fileCategory: msg.fileCategory,
-                                fileType: msg.fileType,
-                                fileUrl: msg.fileUrl,
-                                imageUrl: msg.imageUrl,
-                                fileName: msg.fileName,
-                                isImage:
-                                  msg.fileCategory === "image" ||
-                                  msg.fileType?.startsWith("image/"),
-                                hasUrl: !!(msg.imageUrl || msg.fileUrl),
-                              });
-                            }
-                            return (
-                              msg.type === "image" ||
-                              (msg.messageType === 2 &&
-                                (msg.fileCategory === "image" ||
-                                  msg.fileType?.startsWith("image/")) &&
-                                (msg.imageUrl || msg.fileUrl))
-                            );
-                          })() ? (
-                          // Show loading state for images being uploaded
+
+                          if (msg.messageType === 2) {
+                            console.log("🔍 File message debug:", {
+                              messageType: msg.messageType,
+                              fileCategory: msg.fileCategory,
+                              fileType: msg.fileType,
+                              fileUrl: msg.fileUrl,
+                              imageUrl: msg.imageUrl,
+                              fileName: msg.fileName,
+                              isImage:
+                                msg.fileCategory === "image" ||
+                                msg.fileType?.startsWith("image/"),
+                              hasUrl: !!(msg.imageUrl || msg.fileUrl),
+                            });
+                          }
+                          return (
+                            msg.type === "image" ||
+                            (msg.messageType === 2 &&
+                              (msg.fileCategory === "image" ||
+                                msg.fileType?.startsWith("image/")) &&
+                              (msg.imageUrl || msg.fileUrl))
+                          );
+                        })() ? (
                           msg.isUploading ? (
                             <div className="flex flex-col items-center justify-center p-4 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-w-[220px]">
                               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-500 mb-2"></div>
@@ -1092,7 +966,7 @@ export default function ChatMessages({
                             />
                           )
                         ) : msg.messageType === 2 && msg.fileUrl ? (
-                          // File message (non-image)
+
                           <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-w-[280px]">
                             <span className="text-2xl">
                               {msg.fileIcon || "📎"}
@@ -1117,51 +991,7 @@ export default function ChatMessages({
                             </a>
                           </div>
                         ) : (
-                          // (() => {
-                          //   const messageText = msg.text || msg.message || "";
-                          //   const messageType = msg.messageType || "";
-                          //   const emojiOnly = isEmojiOnly(messageText);
-                          //   const hasMentions = msg.tags && msg.tags.length > 0;
 
-                          //   // For emoji-only messages, use larger font size
-                          //   // For messages with text + emoji, use normal size
-                          //   if (emojiOnly) {
-                          //     return (
-                          //       <span
-                          //         className="text-7xl break-words inline-block leading-tight"
-                          //         style={{
-                          //           fontFamily:
-                          //             '"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol","Noto Color Emoji",sans-serif',
-                          //           lineHeight: "1.2",
-                          //         }}
-                          //       >
-                          //         {highlightText(messageText, searchQuery)}
-                          //       </span>
-                          //     );
-                          //   }
-
-                          //   // Use MentionRenderer if message has mentions, otherwise use regular text
-                          //   if (hasMentions) {
-                          //     return (
-                          //       <span className="text-sm break-words">
-                          //         <MentionRenderer
-                          //           message={msg}
-                          //           darkMode={darkMode}
-                          //           isSelf={isSelf}
-                          //           showProfileCard={showProfileCard}
-                          //           hideProfileCard={hideProfileCard}
-                          //           searchQuery={searchQuery}
-                          //         />
-                          //       </span>
-                          //     );
-                          //   }
-
-                          //   return (
-                          //     <span className="text-sm break-words">
-                          //       {highlightText(messageText, searchQuery)}
-                          //     </span>
-                          //   );
-                          // })()
 
                           (() => {
                             const messageText = msg.text || msg.message || "";
@@ -1172,7 +1002,6 @@ export default function ChatMessages({
                               typeof messageText === "string" &&
                               messageText.includes("[GIFT:");
 
-                            /* ================= POLL MESSAGE (TYPE 14) ================= */
                             if (messageType === 14) {
                               return (
                                 <PollMessage
@@ -1180,23 +1009,20 @@ export default function ChatMessages({
                                   isSelf={isSelf}
                                   darkMode={darkMode}
                                   onViewVotes={(message) => {
-                                    // View votes is handled internally by PollMessage component
-                                    // This callback can be used for additional functionality if needed
                                   }}
                                 />
                               );
                             }
 
-                            /* ================= ANNOUNCEMENT MESSAGE (TYPE 13) ================= */
                             if (messageType === 13) {
                               return (
                                 <div className="flex flex-col items-end gap-1 max-w-[75%] ml-auto">
                                   {/* Announcement Bubble */}
                                   <div
                                     className="
-          bg-white dark:bg-gray-900
-          rounded-2xl px-5 py-4
-          shadow-sm
+                                      bg-white dark:bg-gray-900
+                                   rounded-2xl px-5 py-4
+                                    shadow-sm
         "
                                   >
                                     {/* Label */}
@@ -1213,7 +1039,6 @@ export default function ChatMessages({
                               );
                             }
 
-                            /* ================= EMOJI ONLY ================= */
                             if (emojiOnly) {
                               return (
                                 <span
@@ -1229,7 +1054,6 @@ export default function ChatMessages({
                               );
                             }
 
-                            /* ================= MENTIONS ================= */
                             if (hasMentions) {
                               return (
                                 <span className="text-sm break-words">
@@ -1245,9 +1069,7 @@ export default function ChatMessages({
                               );
                             }
 
-                            /* ================= GIFT MARKUP ================= */
                             if (hasGiftMarkup) {
-                              // Parse text + [GIFT:URL] tokens and render images for gifts
                               const giftRegex = /\[GIFT:(.+?)\]/g;
                               const segments = [];
                               let lastIndex = 0;
@@ -1256,7 +1078,7 @@ export default function ChatMessages({
                               while ((match = giftRegex.exec(messageText)) !== null) {
                                 const url = (match[1] || "").trim();
 
-                                // Text before this gift
+                                ft
                                 if (match.index > lastIndex) {
                                   const textPart = messageText.slice(
                                     lastIndex,
@@ -1270,7 +1092,7 @@ export default function ChatMessages({
                                   }
                                 }
 
-                                // Gift image segment
+                               
                                 if (url) {
                                   segments.push({
                                     type: "gift",
@@ -1281,7 +1103,7 @@ export default function ChatMessages({
                                 lastIndex = match.index + match[0].length;
                               }
 
-                              // Trailing text after last gift
+                           x
                               if (lastIndex < messageText.length) {
                                 const trailing = messageText.slice(lastIndex);
                                 if (trailing.trim()) {
@@ -1315,7 +1137,6 @@ export default function ChatMessages({
                               );
                             }
 
-                            /* ================= NORMAL MESSAGE ================= */
                             return (
                               // null
                               <span className="text-sm break-words">
@@ -1330,9 +1151,8 @@ export default function ChatMessages({
                     {/* Timestamp - shown on hover when not editing */}
                     {!editingMessageId && isHovered && (
                       <div
-                        className={`flex items-center flex-shrink-0 ${
-                          isSelf ? "mr-2" : "ml-2"
-                        }`}
+                        className={`flex items-center flex-shrink-0 ${isSelf ? "mr-2" : "ml-2"
+                          }`}
                       >
                         <span className="text-xs sidebar-secondary-text">
                           {msg.time}
@@ -1345,15 +1165,13 @@ export default function ChatMessages({
                       </div>
                     )}
                   </div>
-                  {/* Reactions Display (below bubble, WhatsApp/Teams style) - Read-only if user left */}
                   {!editingMessageId &&
                     msg.reactions &&
                     Object.keys(msg.reactions).length > 0 &&
                     !isCallMessage(msg) && (
                       <div
-                        className={`flex flex-wrap gap-1 mt-1 ${
-                          isSelf ? "justify-end" : "justify-start"
-                        }`}
+                        className={`flex flex-wrap gap-1 mt-1 ${isSelf ? "justify-end" : "justify-start"
+                          }`}
                       >
                         {Object.entries(msg.reactions).map(([emoji, count]) => (
                           <div
@@ -1381,11 +1199,10 @@ export default function ChatMessages({
                               },
                               onMouseLeave: () => setOpenReactionInfoFor(null),
                             })}
-                            className={`bg-white/80 dark:bg-black/40 border sidebar-border px-2 py-0.5 rounded-full text-xs shadow-sm flex items-center gap-1 ${
-                              isLeft
+                            className={`bg-white/80 dark:bg-black/40 border sidebar-border px-2 py-0.5 rounded-full text-xs shadow-sm flex items-center gap-1 ${isLeft
                                 ? "cursor-default"
                                 : "hover:bg-white/90 dark:hover:bg-black/60 transition-colors cursor-pointer"
-                            }`}
+                              }`}
                             style={{
                               fontFamily:
                                 '"Apple Color Emoji","Segoe UI Emoji","Segoe UI Symbol",sans-serif',
@@ -1410,12 +1227,12 @@ export default function ChatMessages({
                               openReactionInfoFor.split(":")[1];
                             const detail = Array.isArray(msg.reactionsDetail)
                               ? msg.reactionsDetail.filter(
-                                  (r) => r.emoji === targetEmoji,
-                                )
+                                (r) => r.emoji === targetEmoji,
+                              )
                               : [];
                             if (detail.length === 0) return null;
                             const panelWidth = 260;
-                            // Decide whether to show above based on available space below
+                           
                             const spaceBelow =
                               window.innerHeight - reactionInfoAnchor.bottom;
                             const showAbove = spaceBelow < 160; // threshold for comfortable space
@@ -1428,7 +1245,7 @@ export default function ChatMessages({
                               ),
                               window.innerWidth - panelWidth - 8,
                             );
-                            // Anchor to the chip with a small gap and use translateY to flip above
+                          
                             let top = showAbove
                               ? Math.max(reactionInfoAnchor.top - 8, 8)
                               : reactionInfoAnchor.bottom + 8;
@@ -1492,15 +1309,13 @@ export default function ChatMessages({
                     )}
                 </div>
 
-                {/* Thread Indicator - Show below message if thread exists */}
                 {msg.threadMeta &&
                   msg.threadMeta.replyCount > 0 &&
                   isGroupChat &&
                   onReplyInThread && (
                     <div
-                      className={`flex items-center gap-2.5 mt-2 cursor-pointer group ${
-                        isSelf ? "justify-end" : "justify-start"
-                      }`}
+                      className={`flex items-center gap-2.5 mt-2 cursor-pointer group ${isSelf ? "justify-end" : "justify-start"
+                        }`}
                       onClick={() => {
                         if (onReplyInThread) {
                           onReplyInThread(messageIdCalculated);
@@ -1514,7 +1329,7 @@ export default function ChatMessages({
                           const lastReplyBy = msg.threadMeta?.lastReplyBy;
                           const avatars = [];
 
-                          // Add lastReplyBy avatar if available
+                      
                           if (lastReplyBy) {
                             const profileImage =
                               lastReplyBy.userInfo?.profileImage ||
@@ -1538,7 +1353,7 @@ export default function ChatMessages({
                             });
                           }
 
-                          // Show max 2 avatars (currently only showing lastReplyBy)
+                         
                           return avatars.slice(0, 2).map((avatar, idx) => (
                             <div
                               key={idx}
@@ -1554,7 +1369,7 @@ export default function ChatMessages({
                                     alt=""
                                     className="w-full h-full object-cover"
                                     onError={(e) => {
-                                      // Fallback to initials if image fails
+                               
                                       e.target.style.display = "none";
                                       const fallback =
                                         e.target.parentElement.querySelector(
@@ -1651,7 +1466,7 @@ export default function ChatMessages({
       {/* Context Menu */}
       {showContextMenu &&
         (() => {
-          // Find the message for which context menu is shown
+
           const contextMessage = messages.find(
             (m) =>
               m._id === showContextMenu ||
@@ -1665,18 +1480,13 @@ export default function ChatMessages({
             (contextMessage.senderId === currentUserId ||
               contextMessage.sender === currentUserId);
 
-          // Check if message is deleted
-          // CRITICAL: Only mark as deleted if isDeleted is explicitly true
-          // deletedBy alone should NOT mark a message as deleted - it's only metadata
           const isDeleted =
             contextMessage?.isDeleted === true ||
-            contextMessage?.isDeleted === "true"
+              contextMessage?.isDeleted === "true"
               ? true
               : false;
 
-          // Filter options:
-          // - Show "Edit message" only for own messages that are not deleted
-          // - Show "Delete message" only for own messages that are not deleted
+        
           const filteredOptions = contextMenuOptions.filter((option) => {
             if (option.action === "edit-message") {
               return isOwnMessage && !isDeleted;
@@ -1684,7 +1494,7 @@ export default function ChatMessages({
             if (option.action === "delete-message") {
               return isOwnMessage && !isDeleted;
             }
-            return true; // Show other options (forward, copy-text)
+            return true; 
           });
 
           return (
@@ -1758,13 +1568,13 @@ export default function ChatMessages({
           // Calculate style: open to left for self, right for others
           const pickerStyle = isSelf
             ? {
-                left: reactionPickerPosition.x - 350, // width of picker
-                top: reactionPickerPosition.y,
-              }
+              left: reactionPickerPosition.x - 350, // width of picker
+              top: reactionPickerPosition.y,
+            }
             : {
-                left: reactionPickerPosition.x,
-                top: reactionPickerPosition.y,
-              };
+              left: reactionPickerPosition.x,
+              top: reactionPickerPosition.y,
+            };
           return (
             <div
               ref={reactionPickerRef}

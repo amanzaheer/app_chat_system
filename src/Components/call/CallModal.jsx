@@ -28,7 +28,7 @@ const getAvatarUrl = (name = "User") =>
  
  
  
-/* ================= CALL MODAL ================= */
+
 export default function CallModal({
   open,
   onClose,
@@ -62,8 +62,7 @@ export default function CallModal({
  
     return cleanup;
   }, [open]);
- 
-  /* ---------- TIMER ---------- */
+
   useEffect(() => {
     if (!callStarted) {
       clearInterval(timerRef.current);
@@ -73,7 +72,7 @@ export default function CallModal({
     return () => clearInterval(timerRef.current);
   }, [callStarted]);
  
-  /* ---------- LEAVE ---------- */
+  
   const leaveCall = async () => {
     try {
       if (callId) await socketService.leaveCall(callId);
@@ -96,7 +95,7 @@ export default function CallModal({
  
   return (
     <div className="fixed inset-0 z-50 bg-[#1b1b1b]">
-      {/* ================= TOP BAR ================= */}
+ 
       <div className="h-14 px-6 flex items-center justify-between bg-[#252526] text-white">
         <span className="text-sm font-medium">
           {pad(Math.floor(seconds / 60))}:{pad(seconds % 60)}
@@ -109,7 +108,7 @@ export default function CallModal({
         </button>
       </div>
  
-      {/* ================= CONTENT ================= */}
+
       <div className="flex h-[calc(100%-56px)] overflow-hidden">
         {/* VIDEO AREA */}
         <div
@@ -140,7 +139,7 @@ export default function CallModal({
           )}
         </div>
  
-        {/* CHAT PANEL */}
+      
         {showChat && (
           <div className="w-[420px] border-l border-white/10 bg-[#1b1b1f]">
             <CallChatPanel
@@ -157,7 +156,7 @@ export default function CallModal({
   );
 }
  
-/* ================= PARTICIPANTS ================= */
+
 function ParticipantsSection({ setCallStarted, showChat }) {
   const participants = useParticipants();
   const { localParticipant } = useLocalParticipant();
@@ -169,25 +168,12 @@ function ParticipantsSection({ setCallStarted, showChat }) {
  
   return (
     <div className="relative h-full bg-black">
-      {/* {remoteParticipants.length ? (
-        <div className="grid grid-cols-2 gap-2 h-full p-2">
-          {remoteParticipants.map((p) => (
-            <ParticipantTile key={p.sid} participant={p} />
-          ))}
-        </div>
-      ) : (
-        <div className="flex items-center justify-center h-full text-white">
-          Waiting for participants...
-        </div>
-      )} */}
- 
       {remoteParticipants.length === 1 ? (
-  // 🔥 ONE-ON-ONE → FULL SCREEN REMOTE
+ 
   <div className="w-full h-full p-2">
     <ParticipantTile participant={remoteParticipants[0]} />
   </div>
 ) : remoteParticipants.length > 1 ? (
-  // 👥 GROUP CALL → GRID
   <div className="grid grid-cols-2 gap-2 h-full p-2">
     {remoteParticipants.map((p) => (
       <ParticipantTile key={p.sid} participant={p} />
@@ -198,9 +184,7 @@ function ParticipantsSection({ setCallStarted, showChat }) {
     Waiting for participants...
   </div>
 )}
- 
- 
-      {/* ALWAYS SHOW LOCAL TILE */}
+    
       {localParticipant?.identity && (
         <DraggableTile participant={localParticipant} showChat={showChat} />
       )}
@@ -219,7 +203,6 @@ function DraggableTile({ participant, showChat }) {
   const vw = showChat ? window.innerWidth - 420 : window.innerWidth;
   const vh = window.innerHeight;
  
-  // Initial position: bottom-right
   const initialX = vw - TILE_W - MARGIN;
   const initialY = vh - TILE_H - BOTTOM_OFFSET;
  
@@ -313,8 +296,7 @@ function DraggableTile({ participant, showChat }) {
   );
 }
  
- 
-/* ================= PARTICIPANT TILE ================= */
+
 function ParticipantTile({ participant, hideName }) {
   const videoRef = useRef(null);
   const [videoTrack, setVideoTrack] = useState(null);
@@ -340,7 +322,6 @@ function ParticipantTile({ participant, hideName }) {
     return () => videoTrack.detach(videoRef.current);
   }, [videoTrack]);
  
-  /* ---------- ATTACH AUDIO (REMOTE ONLY) ---------- */
   useEffect(() => {
     if (participant.isLocal) return;
     if (!participant?.audioTracks || participant.audioTracks.size === 0) return;
@@ -355,7 +336,6 @@ function ParticipantTile({ participant, hideName }) {
   const name = participant?.name || "User";
 const speaking = participant.isSpeaking;
   return (
-    // <div className="relative w-full h-full bg-black rounded-xl overflow-hidden">
      <div
       className={`relative w-full h-full bg-black flex items-center justify-center rounded-xl overflow-hidden ${
         speaking ? "ring-4 ring-green-400 shadow-green-400/50 shadow-lg" : ""
@@ -379,7 +359,6 @@ const speaking = participant.isSpeaking;
  
   </div>
  
-  {/* CENTER NAME (FIRST NAME ONLY) */}
   <span className="mt-3 text-white text-lg font-medium">
     {/* {name.split(" ")[0]} */}
   </span>
@@ -389,7 +368,6 @@ const speaking = participant.isSpeaking;
  
       <audio ref={audioRef} autoPlay />
  
-      {/* SPEAKING INDICATOR */}
       {speaking && (
         <div className="absolute bottom-3 right-3 flex items-end gap-1 h-8">
           {Array.from({ length: 6 }).map((_, i) => (
@@ -411,7 +389,6 @@ const speaking = participant.isSpeaking;
   );
 }
  
-/* ================= CONTROLS ================= */
 function Controls({ leaveCall, showChat, setShowChat }) {
   const { localParticipant } = useLocalParticipant();
   const [micOn, setMicOn] = useState(true);

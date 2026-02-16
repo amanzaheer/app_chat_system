@@ -27,23 +27,17 @@ api.interceptors.request.use(
   }
 );
 
-// Response interceptor to handle common errors
 api.interceptors.response.use(
   (response) => {
     return response;
   },
   (error) => {
-    // Log detailed error information for debugging
     if (error.response) {
-      // Response error occurred
     } else if (error.request) {
-      // Request error occurred
     } else {
-      // Error occurred
     }
 
     if (error.response?.status === 401) {
-      // Avoid global redirect for unauthenticated auth flows (OTP, signup, etc.)
       const url = error.config?.url || "";
       const unauthRoutes = [
         "/auth/login",

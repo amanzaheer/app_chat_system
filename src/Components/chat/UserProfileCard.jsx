@@ -11,17 +11,6 @@ import socketService from "../../services/socketService";
 import ImageAvatar from "../ui/ImageAvatar";
 import { Skeleton } from "../ui/skeleton";
 import { useUserStatus } from "../../store/hooks/useUserStatus";
-
-/**
- * UserProfileCard Component
- * Displays a hover card with user profile information (Teams-style)
- *
- * Props:
- * - userId: string - User ID to fetch profile data
- * - userName: string - Display name (fallback)
- * - position: { top, left, right, bottom } - Position for the card
- * - onClose: function - Callback when card should close
- */
 export default function UserProfileCard({
   userId,
   userName = "User",
@@ -33,8 +22,6 @@ export default function UserProfileCard({
   const [error, setError] = useState(null);
   const cardRef = useRef(null);
   const { getUserStatus } = useUserStatus();
-
-  // Get current user from localStorage
   const getCurrentUser = () => {
     try {
       const userStr = localStorage.getItem("user");
@@ -47,8 +34,6 @@ export default function UserProfileCard({
     }
     return null;
   };
-
-  // Check if this is the current user
   const isCurrentUser = () => {
     const currentUserId = getCurrentUser();
     return (
@@ -56,47 +41,36 @@ export default function UserProfileCard({
       (currentUserId === userId || String(currentUserId) === String(userId))
     );
   };
-
-  // Get user status from Redux (works for all users, not just current user)
   const getUserStatusFromRedux = () => {
     const statusInfo = getUserStatus(userId);
     return statusInfo?.status || null;
   };
-
   useEffect(() => {
     if (!userId) {
       setLoading(false);
       return;
     }
-
     const fetchUserData = async () => {
       try {
         setLoading(true);
         setError(null);
-
-        // Fetch user data from socket event
         const user = await socketService.getUserDetail(userId);
-
         if (user) {
-          // Map backend response structure (user with populated userInfo)
           const userInfo = user.userInfo || {};
           setUserData({
             firstName: userInfo.firstName || user.firstName || "",
             lastName: userInfo.lastName || user.lastName || "",
             email: user.email || userInfo.email || "",
             profileImage: userInfo.profileImage || user.profileImage || "",
-            // lastSeen comes from backend disconnect event, check both user and userInfo
             lastLogin:
               user.lastSeen ||
               userInfo.lastSeen ||
               user.lastLogin ||
               userInfo.lastLogin ||
               null,
-            // Status from user_detail event response
             status: user.status || userInfo.status || "offline",
           });
         } else {
-          // Fallback: Use basic info from userName
           setUserData({
             firstName: userName?.split(" ")[0] || "",
             lastName: userName?.split(" ").slice(1).join(" ") || "",
@@ -109,7 +83,6 @@ export default function UserProfileCard({
       } catch (err) {
         console.error("Error fetching user data from socket:", err);
         setError(err.message);
-        // Use fallback data
         setUserData({
           firstName: userName?.split(" ")[0] || "",
           lastName: userName?.split(" ").slice(1).join(" ") || "",
@@ -121,16 +94,12 @@ export default function UserProfileCard({
         setLoading(false);
       }
     };
-
     fetchUserData();
   }, [userId, userName]);
-
-  // Handle mouse leave from card
   useEffect(() => {
     const handleMouseLeave = (event) => {
       if (!cardRef.current) return;
 
-      // Check if mouse is moving to a trigger element
       const relatedTarget = event.relatedTarget;
       const isMovingToTrigger = relatedTarget?.closest(
         "[data-profile-card-trigger]"
@@ -140,20 +109,16 @@ export default function UserProfileCard({
         onClose();
       }
     };
-
     const cardElement = cardRef.current;
     if (cardElement) {
       cardElement.addEventListener("mouseleave", handleMouseLeave);
     }
-
     return () => {
       if (cardElement) {
         cardElement.removeEventListener("mouseleave", handleMouseLeave);
       }
     };
   }, [onClose]);
-
-  // Format last seen time
   const formatLastSeen = (lastLogin) => {
     if (!lastLogin) return "N/A";
     try {
@@ -163,7 +128,6 @@ export default function UserProfileCard({
       const diffMins = Math.floor(diffMs / 60000);
       const diffHours = Math.floor(diffMs / 3600000);
       const diffDays = Math.floor(diffMs / 86400000);
-
       if (diffMins < 1) return "Just now";
       if (diffMins < 60) return `${diffMins} min ago`;
       if (diffHours < 24) return `${diffHours} h ago`;
@@ -173,8 +137,6 @@ export default function UserProfileCard({
       return "N/A";
     }
   };
-
-  // Get user initials
   const getInitials = () => {
     if (!userData) return userName?.[0]?.toUpperCase() || "U";
     const first = userData.firstName?.[0]?.toUpperCase() || "";
@@ -183,8 +145,6 @@ export default function UserProfileCard({
     if (first) return first;
     return userName?.[0]?.toUpperCase() || "U";
   };
-
-  // Get full name
   const getFullName = () => {
     if (!userData) return userName;
     const first = userData.firstName || "";
@@ -192,9 +152,7 @@ export default function UserProfileCard({
     const full = `${first} ${last}`.trim();
     return full || userName;
   };
-
   if (!position) return null;
-
   const cardStyle = {
     position: "fixed",
     top: position.top ? `${position.top}px` : "auto",
@@ -203,7 +161,6 @@ export default function UserProfileCard({
     bottom: position.bottom ? `${position.bottom}px` : "auto",
     zIndex: 1000,
   };
-
   return (
     <div
       ref={cardRef}
@@ -212,7 +169,6 @@ export default function UserProfileCard({
       style={cardStyle}
       onMouseEnter={(e) => e.stopPropagation()}
     >
-      {/* Header with Avatar and Name */}
       <div className="p-4 border-b sidebar-border">
         <div className="flex items-start gap-3">
           {/* Avatar */}
@@ -232,8 +188,6 @@ export default function UserProfileCard({
               </div>
             )}
           </div>
-
-          {/* Name and Icons */}
           <div className="flex-1 min-w-0">
             <h3 className="text-lg font-semibold sidebar-text truncate mb-3 mt-1">
               {loading ? (
@@ -243,7 +197,6 @@ export default function UserProfileCard({
               )}
             </h3>
 
-            {/* Action Icons */}
             <div className="flex items-center gap-1.5">
               <button
                 className="p-1.5 rounded-lg sidebar-hover transition-colors"
@@ -277,8 +230,6 @@ export default function UserProfileCard({
           </div>
         </div>
       </div>
-
-      {/* Status Section */}
       <div className="p-4 border-b sidebar-border">
         <div className="flex items-center gap-2">
           {loading ? (
@@ -288,14 +239,12 @@ export default function UserProfileCard({
             </>
           ) : (
             (() => {
-              // Get status - prefer from userData (user_detail event), fallback to Redux status hook for any user
               const statusFromData = userData?.status?.toLowerCase();
               const statusFromRedux = getUserStatusFromRedux()?.toLowerCase();
               const userStatus = statusFromData || statusFromRedux || "offline";
               const isOnline = userStatus === "online";
 
               if (isOnline) {
-                // Show green dot and "online" for online users
                 return (
                   <>
                     <div className="w-3 h-3 rounded-full flex-shrink-0 bg-green-500" />
@@ -305,7 +254,6 @@ export default function UserProfileCard({
                   </>
                 );
               } else {
-                // Show clock icon and "Last seen" for offline users
                 return (
                   <>
                     <Clock className="w-4 h-4 sidebar-secondary-text" />
@@ -319,8 +267,6 @@ export default function UserProfileCard({
           )}
         </div>
       </div>
-
-      {/* Contact Section */}
       <div className="p-4">
         <h4 className="text-sm font-semibold sidebar-text mb-2">Contact</h4>
         {loading ? (

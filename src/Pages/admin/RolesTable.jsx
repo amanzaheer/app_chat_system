@@ -77,49 +77,40 @@ export default function RolesTable() {
   const [selPerms, setSelPerms] = useState([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingPermissions, setIsSavingPermissions] = useState(false);
-  // For smooth unmounting of the Add/Edit slider
   const [showRoleSlider, setShowRoleSlider] = useState(false);
 
-  // Permissions modal states
   const [permissionsSearch, setPermissionsSearch] = useState("");
   const [expandedCategories, setExpandedCategories] = useState({});
   const [showOnlySelected, setShowOnlySelected] = useState(false);
   const [permissions, setPermissions] = useState([]);
   const [loadingPermissions, setLoadingPermissions] = useState(false);
 
-  // New state for inline modal positioning
   const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });
 
-  // AG Grid ref for export functionality
   const gridRef = useRef(null);
 
-  // Export functionality
   const handleExport = () => {
     const columns = colDefs.filter((col) => col.field && col.headerName);
     exportGridToCSV(gridRef, columns, "roles");
   };
 
-  // Handle search with API call (debounced)
   const handleSearch = (value) => {
     setSearch(value);
 
-    // Clear existing timeout
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
 
-    // Debounce search API call
     searchTimeoutRef.current = setTimeout(() => {
       loadRoles({ page: 1, limit: pagination.limit, search: value });
-    }, 500); // 500ms debounce
+    }, 500); 
   };
 
   const extractLastDigits = (roleId) => {
     if (!roleId) return "";
-    return roleId.replace(/\D/g, "").slice(-2); // Remove non-digits, keep last 2
   };
 
-  // Load roles from API
+
   const loadRoles = async (params = {}) => {
     try {
       setLoading(true);
@@ -156,21 +147,17 @@ export default function RolesTable() {
           totalPages: totalPages || 0,
         });
 
-        // Update AG Grid pagination after data loads
         if (gridRef.current && gridRef.current.api) {
           setTimeout(() => {
             if (gridRef.current && gridRef.current.api) {
-              // Set current page (AG Grid uses 0-based, our API uses 1-based)
               const agGridPage = (currentPage || page) - 1;
               const currentAgGridPage =
                 gridRef.current.api.paginationGetCurrentPage();
 
-              // Only update if different to avoid infinite loops
               if (currentAgGridPage !== agGridPage) {
                 gridRef.current.api.paginationGoToPage(agGridPage);
               }
 
-              // Set page size if it changed
               const currentPageSize =
                 gridRef.current.api.paginationGetPageSize();
               if (currentPageSize !== currentLimitValue) {
@@ -193,14 +180,11 @@ export default function RolesTable() {
     }
   };
 
-  // Load roles on component mount and when pagination changes
   useEffect(() => {
     loadRoles();
   }, [search, pagination.page, pagination.limit]);
 
-  // Handle AG Grid pagination change
   const handlePaginationChanged = (event) => {
-    // Only handle user-initiated pagination changes, not programmatic ones
     if (event.newPage !== undefined && gridRef.current && gridRef.current.api) {
       const currentPage = gridRef.current.api.paginationGetCurrentPage() + 1; // AG Grid uses 0-based indexing
       const pageSize = gridRef.current.api.paginationGetPageSize();
@@ -664,7 +648,6 @@ export default function RolesTable() {
         selPerms
       );
 
-      // Check for success - API returns: { "message": "...", "role": {...} } or similar
       const isSuccess =
         updateResponse &&
         (updateResponse.message?.toLowerCase().includes("success") ||
@@ -673,18 +656,15 @@ export default function RolesTable() {
           updateResponse.data);
 
       if (isSuccess) {
-        // Show API success message if available, otherwise use default
         const successMessage =
           updateResponse?.message || "Permissions updated successfully!";
         toast.success(successMessage);
-        // Reload roles list to show updated permissions
         await loadRoles();
         setIsPermModalOpen(false);
         setPermRoleId(null);
         setSelPerms([]);
       } else {
         console.error("Update permissions failed - Response:", updateResponse);
-        // Extract exact error message from response
         const errorMessage =
           updateResponse?.message ||
           updateResponse?.error ||
@@ -695,7 +675,6 @@ export default function RolesTable() {
       }
     } catch (error) {
       console.error("Failed to update permissions:", error);
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -708,7 +687,6 @@ export default function RolesTable() {
     }
   };
 
-  // Filter permissions based on search and selection filter
   const filteredPermissions = useMemo(() => {
     const filtered = permissions.filter((category) => {
       const searchMatch =
@@ -728,7 +706,6 @@ export default function RolesTable() {
       return searchMatch;
     });
 
-    // Sort: permissions with sub-permissions first, then those without
     return filtered.sort((a, b) => {
       const aHasSubs = a.subPermissions.length > 0;
       const bHasSubs = b.subPermissions.length > 0;
@@ -744,13 +721,11 @@ export default function RolesTable() {
     if (isPermModalOpen) {
       setShowPermSlider(true);
     } else if (showPermSlider) {
-      // Wait for animation before unmounting
       const timeout = setTimeout(() => setShowPermSlider(false), 300);
       return () => clearTimeout(timeout);
     }
   }, [isPermModalOpen]);
 
-  // Initialize expanded state when permissions load
   useEffect(() => {
     if (permissions.length > 0 && isPermModalOpen) {
       const initialExpandState = {};
@@ -761,7 +736,6 @@ export default function RolesTable() {
     }
   }, [permissions, isPermModalOpen]);
 
-  // Handle mounting/unmounting for Add/Edit right slider animation
   useEffect(() => {
     if (isModalOpen) {
       setShowRoleSlider(true);
@@ -771,7 +745,6 @@ export default function RolesTable() {
     }
   }, [isModalOpen]);
 
-  // Cleanup search timeout on unmount
   useEffect(() => {
     return () => {
       if (searchTimeoutRef.current) {
@@ -780,9 +753,6 @@ export default function RolesTable() {
     };
   }, []);
 
-  // Update AG Grid pagination to show all server-side pagination info
-
-  // Close modal when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
       if (isModalOpen && !event.target.closest(".inline-modal")) {
@@ -797,7 +767,6 @@ export default function RolesTable() {
     }
   }, [isModalOpen]);
 
-  // Column Definitions: Defines the columns to be displayed.
   const colDefs = useMemo(
     () => [
       {
@@ -808,18 +777,14 @@ export default function RolesTable() {
         sortable: false,
         filter: false,
         cellRenderer: (params) => {
-          // Use the srNumber field from rowData (most reliable - frontend only)
-          // This is set when mapping roles array: roles.map((role, index) => ({ ...role, srNumber: index + 1 }))
           if (params.value && !isNaN(Number(params.value))) {
             return params.value;
           }
 
-          // Fallback: calculate from node index
           if (params.node && typeof params.node.rowIndex === "number") {
             return params.node.rowIndex + 1;
           }
 
-          // Final fallback
           return 1;
         },
       },
@@ -850,7 +815,7 @@ export default function RolesTable() {
         filter: false,
         cellRenderer: (params) => {
           const role = params.data;
-          const isDeletable = role.isDeletable !== false; // Default to true if not specified, but check explicitly for false
+          const isDeletable = role.isDeletable !== false; 
           return (
             <div className="space-x-3">
               {hasPermission(subPermissionMap.roles.editIcon) && (
@@ -891,9 +856,7 @@ export default function RolesTable() {
                   <Trash2 className="w-5 h-5" />
                 </button>
               )}
-              {/* {hasPermission(subPermissionMap.roles.managePermissionsIcon) && (
                 
-              )} */}
               <button
                 onClick={() => openPermModal(role)}
                 className="text-indigo-600 dark:text-indigo-400 hover:text-indigo-700 dark:hover:text-indigo-300 cursor-pointer p-1 rounded transition"
@@ -909,11 +872,9 @@ export default function RolesTable() {
     [pagination]
   );
 
-  // Row Data: The data to be displayed with serial numbers
   const rowData = useMemo(() => {
     return roles.map((role, index) => ({
       ...role,
-      srNumber: index + 1, // Add serial number to each row (frontend only)
     }));
   }, [roles]);
 
@@ -952,7 +913,6 @@ export default function RolesTable() {
         </div>
       </div>
 
-      {/* AG Grid Table with Loading State */}
       <div className="ag-theme-alpine w-full rounded-lg shadow sidebar-table-bg h-[600px] overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">
@@ -999,21 +959,18 @@ export default function RolesTable() {
 
       {showRoleSlider && (
         <div className="fixed inset-0 z-50 flex">
-          {/* Overlay */}
           <div
             className={`fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
               isModalOpen ? "opacity-100" : "opacity-0"
             }`}
             onClick={closeModal}
           />
-          {/* Right-side Drawer for Add/Edit Role */}
           <div
             className={`inline-modal relative ml-auto h-full w-full max-w-md flex flex-col shadow-xl sidebar-modal-bg sidebar-modal-text transition-transform duration-300 ease-in-out transform ${
               isModalOpen ? "translate-x-0" : "translate-x-full"
             }`}
             style={{ minWidth: 340 }}
           >
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 {editingRoleId ? (
@@ -1032,7 +989,6 @@ export default function RolesTable() {
               </button>
             </div>
 
-            {/* Form */}
             <div className="flex-1 overflow-y-auto p-6">
               <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
@@ -1122,14 +1078,12 @@ export default function RolesTable() {
 
       {showPermSlider && (
         <div className="fixed inset-0 z-50 flex">
-          {/* Overlay */}
           <div
             className={`fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
               isPermModalOpen ? "opacity-100" : "opacity-0"
             }`}
             onClick={() => setIsPermModalOpen(false)}
           />
-          {/* Slider Drawer */}
           <div
             className={`relative ml-auto h-full w-full max-w-lg flex flex-col shadow-xl sidebar-modal-bg sidebar-modal-text
               transition-transform duration-300 ease-in-out transform ${
@@ -1163,7 +1117,6 @@ export default function RolesTable() {
               </p>
             </div>
 
-            {/* Search and Controls */}
             <div className="p-4 border-b sidebar-border bg-gray-50 dark:bg-gray-800">
               <div className="relative mb-4">
                 <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
@@ -1246,19 +1199,16 @@ export default function RolesTable() {
               </div>
             </div>
 
-            {/* Permissions List */}
             <div className="flex-1 overflow-y-auto">
               {loadingPermissions ? (
                 <div className="divide-y divide-gray-200 dark:divide-gray-700">
-                  {/* Skeleton Loader - mimics permission structure */}
                   {[...Array(6)].map((_, index) => {
-                    const hasSubs = index % 3 !== 0; // Some items have sub-permissions
+                    const hasSubs = index % 3 !== 0; 
                     return (
                       <div
                         key={index}
                         className="bg-white dark:bg-gray-900 animate-pulse"
                       >
-                        {/* Main Category Skeleton */}
                         <div className="flex items-center px-4 py-3">
                           <div className="flex items-center flex-1">
                             <div className="h-5 w-5 rounded border border-gray-300 dark:border-gray-600 bg-gray-200 dark:bg-gray-700 mr-2"></div>
@@ -1269,7 +1219,6 @@ export default function RolesTable() {
                           )}
                         </div>
 
-                        {/* Sub-permissions Skeleton - show for some items */}
                         {hasSubs && (
                           <div className="pl-12 pr-4 pb-3 bg-gray-50 dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700 space-y-2.5">
                             {[...Array(3)].map((_, subIndex) => (
@@ -1313,7 +1262,6 @@ export default function RolesTable() {
                             : ""
                         }`}
                       >
-                        {/* Main Category */}
                         <div className="flex items-center px-4 py-3">
                           <div className="flex items-center flex-1">
                             <label className="flex items-center">
@@ -1361,7 +1309,6 @@ export default function RolesTable() {
                           )}
                         </div>
 
-                        {/* Sub-permissions - only show if category has sub-permissions */}
                         {hasSubPermissions && expandedCategories[index] && (
                           <div className="pl-12 pr-4 pb-3 bg-gray-50 dark:bg-gray-800 border-t border-gray-100 dark:border-gray-700">
                             {category.subPermissions.map((subPermission) => {

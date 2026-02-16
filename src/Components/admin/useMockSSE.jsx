@@ -1,9 +1,7 @@
 import { useEffect } from "react";
-
 export default function useMockSSE({ selectedUser, onMessage }) {
   useEffect(() => {
     if (!selectedUser) return;
-
     const interval = setInterval(() => {
       const fakeMessage = {
         id: Date.now(),
@@ -17,8 +15,7 @@ export default function useMockSSE({ selectedUser, onMessage }) {
       };
 
       onMessage(fakeMessage);
-    }, 7000); // every 7 seconds
-
+    }, 7000); 
     return () => clearInterval(interval);
   }, [selectedUser, onMessage]);
 }

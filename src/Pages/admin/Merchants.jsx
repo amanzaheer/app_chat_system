@@ -34,12 +34,8 @@ import {
 import { merchantService } from "../../services";
 import { toast } from "react-toastify";
 import usePermissions from "../../lib/userPermission";
-import { subPermissionMap } from "../../config/subPermissionMap";
-
-// Register all Community features
+import { subPermissionMap } from "../../config/subPermissionMap"
 ModuleRegistry.registerModules([AllCommunityModule]);
-
-// Helper function to format date
 const formatDate = (dateString) => {
   if (!dateString) return "-";
   try {
@@ -57,11 +53,11 @@ const formatDate = (dateString) => {
   }
 };
 
-// Helper function to map API response to expected format
+
 const mapMerchantData = (apiMerchant) => {
   const status = apiMerchant.statusInfo?.isActive ? "active" : "inactive";
 
-  // Determine deployment status
+  
   let deployment = "ready";
   if (apiMerchant.deploymentInfo && Array.isArray(apiMerchant.deploymentInfo)) {
     if (apiMerchant.deploymentInfo.length > 0) {
@@ -70,7 +66,7 @@ const mapMerchantData = (apiMerchant) => {
       deployment = "pending";
     }
   } else {
-    // If deploymentInfo doesn't exist, check other indicators
+    
     if (apiMerchant.statusInfo?.isApproved) {
       deployment = "deployed";
     } else {
@@ -78,12 +74,10 @@ const mapMerchantData = (apiMerchant) => {
     }
   }
 
-  // Handle domains - use domains array if available, otherwise use chatDomain or empty array
   let domains = [];
   if (Array.isArray(apiMerchant.domains) && apiMerchant.domains.length > 0) {
     domains = apiMerchant.domains;
   } else if (apiMerchant.chatDomain) {
-    // If no domains array, use chatDomain as a fallback
     domains = [apiMerchant.chatDomain];
   }
 
@@ -99,7 +93,6 @@ const mapMerchantData = (apiMerchant) => {
     verificationStatus: apiMerchant.statusInfo?.verificationStatus ?? false,
     databaseName: apiMerchant.databaseInfo?.name || "",
     createdAt: formatDate(apiMerchant.createdAt),
-    // Keep original data for editing
     originalData: apiMerchant,
   };
 };
@@ -111,9 +104,9 @@ export default function Merchants() {
 
   const [merchants, setMerchants] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [search, setSearch] = useState(""); // For client-side grid filtering
-  const [searchQuery, setSearchQuery] = useState(""); // For server-side API search
-  const [approvingMerchantId, setApprovingMerchantId] = useState(null); // Track which merchant is being approved
+  const [search, setSearch] = useState(""); 
+  const [searchQuery, setSearchQuery] = useState(""); 
+  const [approvingMerchantId, setApprovingMerchantId] = useState(null); 
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [showDrawerMount, setShowDrawerMount] = useState(false);
   const [editingId, setEditingId] = useState(null);
@@ -132,7 +125,6 @@ export default function Merchants() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  // Modal states
   const [isDeployModalOpen, setIsDeployModalOpen] = useState(false);
   const [isResetPasswordModalOpen, setIsResetPasswordModalOpen] =
     useState(false);
@@ -141,25 +133,19 @@ export default function Merchants() {
   const [selectedMerchant, setSelectedMerchant] = useState(null);
   const [selectedDomain, setSelectedDomain] = useState("");
 
-  // Fetch merchants function (reusable for both initial load and search)
-  // Memoized with useCallback to prevent unnecessary re-renders
+
   const fetchMerchants = useCallback(async (searchParam = null) => {
     try {
       setLoading(true);
       const response = await merchantService.getAllMerchants(searchParam);
 
-      // Log the API response as requested
-      // console.log("Merchants API Response:", response);
 
-      // Handle new API response structure with 'hello' key
       let merchantsArray = [];
       if (response && Array.isArray(response.hello)) {
         merchantsArray = response.hello;
       } else if (response && response.success && Array.isArray(response.data)) {
-        // Fallback to old structure
         merchantsArray = response.data;
       } else if (Array.isArray(response)) {
-        // If response is directly an array
         merchantsArray = response;
       }
 
@@ -177,35 +163,29 @@ export default function Merchants() {
     } finally {
       setLoading(false);
     }
-  }, []); // Empty dependency array since it doesn't depend on any props or state
+  }, []); 
 
-  // Fetch merchants on component mount
   useEffect(() => {
     fetchMerchants();
   }, [fetchMerchants]);
 
-  // Debounced API search - triggers after user stops typing for 300ms
   useEffect(() => {
     const q = searchQuery.trim();
 
-    // If search query is empty, fetch all merchants
     if (q.length === 0) {
       fetchMerchants();
       return;
     }
 
-    // Debounce: wait 300ms after user stops typing before making API call
     const debounceTimer = setTimeout(async () => {
       await fetchMerchants(q);
-    }, 300); // 300ms debounce delay
+    }, 300); 
 
-    // Cleanup: cancel the API call if user continues typing
     return () => {
       clearTimeout(debounceTimer);
     };
   }, [searchQuery, fetchMerchants]);
 
-  // Drawer mount/unmount for animation
   useEffect(() => {
     if (isDrawerOpen) setShowDrawerMount(true);
     else if (showDrawerMount) {
@@ -214,7 +194,6 @@ export default function Merchants() {
     }
   }, [isDrawerOpen]);
 
-  // Export
   const handleExport = () => {
     const columns = colDefs.filter((c) => c.field && c.headerName);
     exportGridToCSV(gridRef, columns, "merchants");
@@ -222,27 +201,11 @@ export default function Merchants() {
 
   const openAdd = () => {
     toast.info("This functionality coming soon!");
-    return; // Prevent opening drawer for now
-    // setEditingId(null);
-    // setFormData({
-    //   name: "",
-    //   email: "",
-    //   company: "",
-    //   domains: [""],
-    //   supportMail: "",
-    //   databaseName: "",
-    //   allowedIps: [],
-    //   companyLogo: null,
-    //   frontPageImage: null,
-    //   favicon: null,
-    //   ticketAbbreviation: "",
-    // });
-    // setIsDrawerOpen(true);
+    return; 
   };
 
   const openEdit = (merchant) => {
     setEditingId(merchant._id);
-    // Use originalData if available, otherwise use merchant
     const merchantData = merchant.originalData || merchant;
     setFormData({
       name: merchant.name || "",
@@ -263,7 +226,6 @@ export default function Merchants() {
       ticketAbbreviation: merchantData.initiateTicketName || "",
     });
     toast.info("This functionality coming soon!");
-    // setIsDrawerOpen(true);
   };
 
   const closeDrawer = () => {
@@ -286,7 +248,6 @@ export default function Merchants() {
     }, 300);
   };
 
-  // Delete Modal handlers
   const openDeleteModal = (merchant) => {
     setSelectedMerchant(merchant);
     setIsDeleteModalOpen(true);
@@ -298,19 +259,12 @@ export default function Merchants() {
   };
 
   const handleDelete = () => {
-    // if (selectedMerchant) {
-    //   setMerchants((prev) =>
-    //     prev.filter((m) => m._id !== selectedMerchant._id)
-    //   );
-    // }
     toast.info("This functionality coming soon!");
     closeDeleteModal();
   };
 
-  // Deploy Modal handlers
   const openDeployModal = (merchant) => {
     setSelectedMerchant(merchant);
-    // Use domains array if available, otherwise use chatDomain from originalData
     const domains =
       merchant.domains && merchant.domains.length > 0
         ? merchant.domains
@@ -336,7 +290,6 @@ export default function Merchants() {
     closeDeployModal();
   };
 
-  // Reset Password Modal handlers
   const openResetPasswordModal = (merchant) => {
     setSelectedMerchant(merchant);
     setIsResetPasswordModalOpen(true);
@@ -352,7 +305,6 @@ export default function Merchants() {
     closeResetPasswordModal();
   };
 
-  // Chat Approval Modal handlers
   const openChatModal = (merchant) => {
     setSelectedMerchant(merchant);
     setIsChatModalOpen(true);
@@ -368,29 +320,23 @@ export default function Merchants() {
     closeChatModal();
   };
 
-  // Approve Merchant handler
   const handleApproveMerchant = async (merchant) => {
     try {
-      // Set loading state for this specific merchant
       setApprovingMerchantId(merchant._id);
 
       const response = await merchantService.approveMerchant(merchant._id);
 
       if (response && response.success && response.message) {
-        // Map the updated merchant data
         const updatedMerchant = mapMerchantData(response.message);
 
-        // Update the merchant in the list
         setMerchants((prev) =>
           prev.map((m) => (m._id === merchant._id ? updatedMerchant : m))
         );
 
-        // Show success toast message
         toast.success(
           `Merchant "${merchant.name}" has been approved successfully!`
         );
 
-        // console.log("Merchant approved successfully:", updatedMerchant);
       } else {
         console.error("Invalid approve response:", response);
         toast.error("Failed to approve merchant. Please try again.");
@@ -399,15 +345,11 @@ export default function Merchants() {
       console.error("Error approving merchant:", error);
       toast.error("Failed to approve merchant. Please try again.");
     } finally {
-      // Clear loading state
       setApprovingMerchantId(null);
     }
   };
 
-  // Reject Merchant handler (placeholder)
   const handleRejectMerchant = (merchant) => {
-    // TODO: Implement reject API call if needed
-    // console.log("Rejecting merchant:", merchant.name);
     alert("Reject functionality not implemented yet");
   };
 
@@ -569,7 +511,6 @@ export default function Merchants() {
             merchant.isApproved ??
             false;
 
-          // If not approved, show Reject and Approve buttons
           if (!isApproved) {
             const isApproving = approvingMerchantId === merchant._id;
             return (
@@ -597,7 +538,6 @@ export default function Merchants() {
             );
           }
 
-          // If approved, show regular action icons
           return (
             <div className="space-x-2">
               {hasPermission(subPermissionMap.merchants.editIcon) && (
@@ -756,9 +696,7 @@ export default function Merchants() {
               value={searchQuery}
               onChange={(e) => {
                 const value = e.target.value;
-                // Update search query for server-side API search (triggers debounced API call)
                 setSearchQuery(value);
-                // Also update client-side grid filter for immediate UI feedback
                 setSearch(value);
                 if (gridRef.current && gridRef.current.api) {
                   gridRef.current.api.setQuickFilter(value);

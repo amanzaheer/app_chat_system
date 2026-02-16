@@ -11,8 +11,6 @@ import { cn } from "../../lib/utils";
 import ImageAvatar from "../ui/ImageAvatar";
 import { Skeleton } from "../ui/skeleton";
 import socketService from "../../services/socketService";
-
-// Helper function to format timestamp like "Today at 3:21" (24-hour format)
 const formatVoteTimestamp = (timestamp) => {
   if (!timestamp) return "";
   try {
@@ -24,12 +22,9 @@ const formatVoteTimestamp = (timestamp) => {
       date.getMonth(),
       date.getDate()
     );
-
-    // Format time as 24-hour format (HH:MM)
     const hours = date.getHours();
     const minutes = date.getMinutes();
     const timeStr = `${hours}:${minutes.toString().padStart(2, '0')}`;
-
     if (messageDate.getTime() === today.getTime()) {
       return `Today at ${timeStr}`;
     } else if (
@@ -47,7 +42,6 @@ const formatVoteTimestamp = (timestamp) => {
     return "";
   }
 };
-
 export default function ViewPollVotesModal({
   open,
   onClose,
@@ -55,7 +49,6 @@ export default function ViewPollVotesModal({
   darkMode,
   chatHeadId,
 }) {
-  // Parse poll data from message
   let pollData = {};
   try {
     if (message?.pollData) {
@@ -71,7 +64,6 @@ export default function ViewPollVotesModal({
     console.error("Error parsing poll data:", e);
     pollData = {};
   }
-
   const {
     title = "",
     description = "",
@@ -79,24 +71,17 @@ export default function ViewPollVotesModal({
     options = [],
     pollId,
   } = pollData;
-
-  // Get pollId from message.pollId (object or string), pollData, or message.pollId (string)
   const messagePollId = 
     (message.pollId && typeof message.pollId === 'object' ? (message.pollId._id || message.pollId.id) : null) ||
     (typeof message.pollId === 'string' ? message.pollId : null) ||
     pollId;
-
-  // State for poll results
   const [pollResults, setPollResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
-
-  // Fetch poll results when drawer opens
   useEffect(() => {
     if (open && messagePollId) {
       setLoading(true);
       setError(null);
-      
       socketService
         .viewPollResults({ pollId: messagePollId })
         .then((data) => {
@@ -109,38 +94,25 @@ export default function ViewPollVotesModal({
           setLoading(false);
         });
     } else {
-      // Reset when drawer closes
       setPollResults(null);
       setError(null);
     }
   }, [open, messagePollId]);
-
-  // Get poll options with optionIds from message
   const pollOptionsFromMessage = 
     message.pollOptions || 
     (message.pollId && typeof message.pollId === 'object' ? message.pollId.options : null) ||
     [];
-
-  // Process results to map optionId to result
   const resultsByOptionId = {};
   if (pollResults && pollResults.results) {
     pollResults.results.forEach((result) => {
-      // Backend sends optionId as MongoDB ObjectId string
       resultsByOptionId[result.optionId] = result;
     });
   }
-
-  // Map options to results - match by actual optionId from poll options
   const optionsWithResults = options.map((option, index) => {
-    // Get the actual optionId from pollOptions - try multiple ways
     const pollOption = pollOptionsFromMessage.find(
       (opt, idx) => idx === index || opt.text === option
     ) || pollOptionsFromMessage[index];
-    
     const actualOptionId = pollOption?.optionId || pollOption?._id || pollOption?.id;
-    
-    // Find result by matching the actual optionId
-    // Also try string comparison in case of type mismatch
     const result = actualOptionId ? (
       resultsByOptionId[actualOptionId] ||
       resultsByOptionId[String(actualOptionId)] ||
@@ -148,23 +120,19 @@ export default function ViewPollVotesModal({
         String(r.optionId) === String(actualOptionId)
       )
     ) : null;
-
     return {
       option,
       optionIndex: index,
       result: result || { users: [], totalVotes: 0, optionId: actualOptionId || `opt_${index}` },
     };
   });
-
   const totalVotes = optionsWithResults.reduce(
     (sum, item) => {
-      const count = Math.max(0, item.result.totalVotes || 0); // Ensure non-negative
+      const count = Math.max(0, item.result.totalVotes || 0);
       return sum + count;
     },
     0
   );
-
-  // Calculate total members from chat/group data
   const [totalMembers, setTotalMembers] = useState(() => {
     if (chatHeadId) {
       try {
@@ -173,21 +141,17 @@ export default function ViewPollVotesModal({
           (c) => c._id === chatHeadId || c.chatHeadId === chatHeadId
         );
         if (chat) {
-          // For groups, use participants count; for 1:1 chats, it's 2 members
           if (chat.isGroup && chat.participants) {
             return chat.participants.length || 0;
           } else {
-            return 2; // 1:1 chat has 2 members
+            return 2; 
           }
         }
       } catch (e) {
         console.error("Error getting total members:", e);
       }
     }
-    return totalVotes || 0; // Fallback to total votes
   });
-  
-  // Update totalMembers when chatHeadId or totalVotes changes
   useEffect(() => {
     if (chatHeadId) {
       try {
@@ -196,25 +160,21 @@ export default function ViewPollVotesModal({
           (c) => c._id === chatHeadId || c.chatHeadId === chatHeadId
         );
         if (chat) {
-          // For groups, use participants count; for 1:1 chats, it's 2 members
           if (chat.isGroup && chat.participants) {
             setTotalMembers(chat.participants.length || 0);
           } else {
-            setTotalMembers(2); // 1:1 chat has 2 members
+            setTotalMembers(2); 
           }
         }
       } catch (e) {
         console.error("Error getting total members:", e);
-        setTotalMembers(totalVotes || 0); // Fallback to total votes
+        setTotalMembers(totalVotes || 0); 
       }
     } else {
-      setTotalMembers(totalVotes || 0); // Fallback to total votes
+      setTotalMembers(totalVotes || 0); 
     }
   }, [chatHeadId, totalVotes]);
-  
   const membersVoted = totalVotes;
-
-  // Find the option with most votes (for star indicator)
   const maxVotes = Math.max(
     ...optionsWithResults.map((item) => item.result.totalVotes || 0)
   );
@@ -225,8 +185,6 @@ export default function ViewPollVotesModal({
     }))
     .filter((v) => v.count === maxVotes && v.count > 0)
     .map((v) => v.index);
-
-  // Get user display name helper
   const getUserDisplayName = (voter) => {
     if (!voter) return "User";
     if (voter.userName) return voter.userName;
@@ -237,32 +195,24 @@ export default function ViewPollVotesModal({
     if (voter.email) return voter.email.split("@")[0];
     return "User";
   };
-
-  // Get user initials helper
   const getUserInitials = (voter) => {
     const name = getUserDisplayName(voter);
     return name[0]?.toUpperCase() || "U";
   };
-
-  // Get user avatar helper
   const getUserAvatar = (voter) => {
     if (voter.userInfo?.profileImage) return voter.userInfo.profileImage;
     if (voter.avatar) return voter.avatar;
     if (voter.userInfo?.avatar) return voter.userInfo.avatar;
     return null;
   };
-
-  // Get user phone number helper
   const getUserPhone = (voter) => {
     if (voter.userInfo?.phoneNumber) return voter.userInfo.phoneNumber;
     if (voter.phoneNumber) return voter.phoneNumber;
     return null;
   };
-
   if (!title || !options || options.length === 0) {
     return null;
   }
-
   return (
     <Drawer open={open} onOpenChange={(isOpen) => {
       if (!isOpen) {
@@ -276,7 +226,6 @@ export default function ViewPollVotesModal({
         noOverlay={true}
         className="w-full sm:w-[400px] max-w-[90vw]"
       >
-        {/* Header */}
         <DrawerHeader className="flex flex-row items-center justify-between px-6 py-4 border-b sidebar-border">
           <div className="flex items-center gap-3">
             <button
@@ -295,46 +244,32 @@ export default function ViewPollVotesModal({
             <MoreVertical className="h-5 w-5" />
           </button>
         </DrawerHeader>
-
-        {/* Scrollable Content */}
         <div className="flex-1 overflow-y-auto px-6 py-4">
-          {/* Poll Title */}
           <div className="mb-3">
             <h2 className="text-xl font-semibold sidebar-text">
               {title}
             </h2>
           </div>
-
-          {/* Members Voted Count */}
           <div className="mb-6">
             <p className="text-sm sidebar-secondary-text">
               {membersVoted} of {totalMembers} members voted
             </p>
           </div>
-
-          {/* Loading State - show skeleton rows instead of spinner */}
           {loading && (
             <div className="space-y-6">
-              {/* Render a couple of skeleton option sections to mimic final layout */}
               {[0, 1].map((idx) => (
                 <div key={idx} className="space-y-3">
-                  {/* Option header skeleton */}
                   <div className="flex items-center justify-between">
                     <Skeleton className="h-4 w-24 rounded-md" />
                     <Skeleton className="h-6 w-16 rounded-full" />
                   </div>
-
-                  {/* Voter row skeletons */}
                   <div className="space-y-2 pl-2">
                     {[0, 1].map((row) => (
                       <div
                         key={row}
                         className="flex items-center gap-3 py-2"
                       >
-                        {/* Avatar skeleton */}
                         <Skeleton className="h-10 w-10 rounded-full" />
-
-                        {/* Name + time skeleton */}
                         <div className="flex-1 min-w-0 flex items-center justify-between gap-2">
                           <div className="flex-1 min-w-0">
                             <Skeleton className="h-3.5 w-32 rounded-md" />
@@ -348,27 +283,20 @@ export default function ViewPollVotesModal({
               ))}
             </div>
           )}
-
-          {/* Error State */}
           {error && !loading && (
             <div className="text-sm text-red-500 dark:text-red-400 py-4">
               {error}
             </div>
           )}
-
-          {/* Options with Voters */}
           {!loading && (
             <div className="space-y-6">
               {optionsWithResults.map((item, index) => {
                 const { option, result } = item;
-                // Ensure count is never negative (safeguard against backend issues)
                 const count = Math.max(0, result.totalVotes || 0);
                 const voters = result.users || [];
                 const isLeading = leadingOptions.includes(index) && count > 0;
-
               return (
                 <div key={index} className="space-y-3">
-                  {/* Option Header */}
                   <div className="flex items-center justify-between">
                     <h3 className="text-base font-semibold sidebar-text">
                       {option}
@@ -385,8 +313,6 @@ export default function ViewPollVotesModal({
                       )}
                     </div>
                   </div>
-
-                  {/* Voters List */}
                   {voters.length > 0 ? (
                     <div className="space-y-2 pl-2">
                       {voters.map((voter, voterIndex) => {
@@ -402,16 +328,12 @@ export default function ViewPollVotesModal({
                           userInfo,
                           avatar: user.avatar,
                         });
-                        
-                        // Extract timestamp from various possible field names
                         const voteTimestamp = voter.timestamp || voter.votedAt || voter.createdAt || voter.voteTimestamp;
-                        
                         return (
                           <div
                             key={voterIndex}
                             className="flex items-center gap-3 py-2"
                           >
-                            {/* Avatar */}
                             <div className="flex-shrink-0">
                               {avatar ? (
                                 <ImageAvatar
@@ -436,17 +358,13 @@ export default function ViewPollVotesModal({
                                 </div>
                               )}
                             </div>
-
-                            {/* User Info */}
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-2">
                                 <div className="flex-1 min-w-0">
                                   <p className="text-sm font-medium sidebar-text truncate">
                                     {displayName}
                                   </p>
-                                  {/* Phone number removed as per user request */}
                                 </div>
-                                {/* Timestamp on the right */}
                                 {voteTimestamp && (
                                   <p className="text-xs sidebar-secondary-text whitespace-nowrap">
                                     {formatVoteTimestamp(voteTimestamp)}

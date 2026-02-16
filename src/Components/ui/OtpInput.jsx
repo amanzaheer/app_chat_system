@@ -1,4 +1,4 @@
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { cn } from "../../lib/utils";
 
 const OtpInput = ({ value, onChange, length = 6, disabled = false }) => {

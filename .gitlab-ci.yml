@@ -3,7 +3,6 @@ stages:
   - build
   - deploy
 
-# Main branch pipeline
 install_main:
   stage: install
   tags:
@@ -66,7 +65,6 @@ deploy_main:
   after_script:
     - rm -rf $CI_PROJECT_DIR/*
 
-# Development branch pipeline
 install_dev:
   stage: install
   tags:

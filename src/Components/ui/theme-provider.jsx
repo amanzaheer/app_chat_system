@@ -5,14 +5,7 @@ const ThemeProviderContext = createContext({
   setTheme: () => null,
 });
 
-/**
- * ShadCN ThemeProvider - Synchronized with Redux
- *
- * This is the source of truth for theme management. It:
- * 1. Manages the .dark/.light class on documentElement
- * 2. Persists theme to localStorage
- * 3. Listens for storage events to sync across tabs and with Redux
- */
+
 export function ThemeProvider({
   children,
   defaultTheme = "light",
@@ -27,14 +20,11 @@ export function ThemeProvider({
     return defaultTheme;
   });
 
-  // Apply theme to DOM
   useEffect(() => {
     const root = window.document.documentElement;
 
-    // Remove all theme classes
     root.classList.remove("light", "dark");
 
-    // Determine effective theme
     let effectiveTheme = theme;
     if (theme === "system") {
       effectiveTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
@@ -42,14 +32,12 @@ export function ThemeProvider({
         : "light";
     }
 
-    // Apply theme class
+    
     root.classList.add(effectiveTheme);
 
-    // Also set data attribute for better specificity
     root.setAttribute("data-theme", effectiveTheme);
   }, [theme]);
 
-  // Listen for system theme changes
   useEffect(() => {
     if (theme !== "system") return;
 
@@ -65,7 +53,6 @@ export function ThemeProvider({
     return () => mediaQuery.removeEventListener("change", handleChange);
   }, [theme]);
 
-  // Listen for storage changes (sync across tabs and with Redux)
   useEffect(() => {
     const handleStorageChange = (e) => {
       if (e.key === storageKey && e.newValue) {
@@ -77,7 +64,6 @@ export function ThemeProvider({
     return () => window.removeEventListener("storage", handleStorageChange);
   }, [storageKey]);
 
-  // Force theme re-application on mount (fixes login/logout issues)
   useEffect(() => {
     const root = window.document.documentElement;
     const currentTheme =

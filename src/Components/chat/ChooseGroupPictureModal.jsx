@@ -18,7 +18,6 @@ export default function ChooseGroupPictureModal({
   const fileInputRef = useRef(null);
   const modalRef = useRef(null);
 
-  // Handle cancel
   const handleCancel = () => {
     if (!isLoading) {
       setSelectedFile(null);
@@ -30,8 +29,6 @@ export default function ChooseGroupPictureModal({
       onClose();
     }
   };
-
-  // Reset state when modal opens/closes
   useEffect(() => {
     if (open) {
       setSelectedFile(null);
@@ -39,17 +36,13 @@ export default function ChooseGroupPictureModal({
       setErrorMessage("");
     }
   }, [open]);
-
-  // Handle outside click to close
   useEffect(() => {
     if (!open) return;
-
     const handleClickOutside = (event) => {
       if (modalRef.current && !modalRef.current.contains(event.target)) {
         handleCancel();
       }
     };
-
     const timeoutId = setTimeout(() => {
       document.addEventListener("mousedown", handleClickOutside);
     }, 100);
@@ -59,54 +52,38 @@ export default function ChooseGroupPictureModal({
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [open]);
-
-  // Handle Escape key
   useEffect(() => {
     if (!open) return;
-
     const handleEscape = (e) => {
       if (e.key === "Escape" && !isLoading) {
         handleCancel();
       }
     };
-
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
   }, [open, isLoading]);
-
-  // Handle file selection
   const handleFileSelect = (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
-
-    // Clear previous error
     setErrorMessage("");
-
-    // Validate file type
     if (!file.type.startsWith("image/")) {
       setErrorMessage(
         "Please upload a supported image format (JPG, PNG, GIF)."
       );
-      // Reset file input
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
       return;
     }
-
-    // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
       setErrorMessage(
         "File size exceeds 5MB limit. Please select a smaller image."
       );
-      // Reset file input
       if (fileInputRef.current) {
         fileInputRef.current.value = "";
       }
       return;
     }
-
-    // File is valid
     setSelectedFile(file);
     const reader = new FileReader();
     reader.onloadend = () => {
@@ -114,47 +91,33 @@ export default function ChooseGroupPictureModal({
     };
     reader.readAsDataURL(file);
   };
-
-  // Handle upload button click
   const handleUploadClick = () => {
     fileInputRef.current?.click();
   };
-
-  // Handle save
   const handleSave = async () => {
     if (!selectedFile || !onSave) return;
-
     try {
       setIsLoading(true);
       await onSave(chatHeadId, selectedFile);
       handleCancel();
     } catch (error) {
-      // Error handling will be done by parent component
     } finally {
       setIsLoading(false);
     }
   };
-
   if (!open) return null;
-
-  // Determine which photo to display (preview > current > placeholder)
   const displayPhoto = previewUrl || currentGroupPhoto;
   const hasChanges = !!selectedFile;
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
-      {/* Overlay */}
       <div
         className="fixed inset-0 bg-black/50"
         onClick={handleCancel}
       />
-
-      {/* Modal */}
       <div
         ref={modalRef}
         className="relative w-full max-w-md mx-4 rounded-lg sidebar-bg sidebar-text border sidebar-border shadow-xl"
       >
-        {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center">
@@ -173,10 +136,7 @@ export default function ChooseGroupPictureModal({
             <X className="h-5 w-5" />
           </button>
         </div>
-
-        {/* Body */}
         <div className="p-6">
-          {/* Group Photo Display */}
           <div className="flex justify-center mb-6">
             <div className="relative">
               {isLoading ? (
@@ -211,10 +171,7 @@ export default function ChooseGroupPictureModal({
               )}
             </div>
           </div>
-
-          {/* Action Buttons */}
           <div className="flex flex-col gap-3">
-            {/* Upload Picture Button */}
             <button
               onClick={handleUploadClick}
               disabled={isLoading}
@@ -224,7 +181,6 @@ export default function ChooseGroupPictureModal({
               <span className="font-medium">Upload picture</span>
             </button>
 
-            {/* Error Message */}
             {errorMessage && (
               <p className="text-xs text-red-500 mt-1 px-1 text-center">
                 {errorMessage}
@@ -232,7 +188,6 @@ export default function ChooseGroupPictureModal({
             )}
           </div>
 
-          {/* Hidden file input */}
           <input
             ref={fileInputRef}
             type="file"
@@ -242,7 +197,6 @@ export default function ChooseGroupPictureModal({
           />
         </div>
 
-        {/* Footer */}
         <div className="flex justify-end gap-3 px-6 py-4 border-t sidebar-border">
           <button
             onClick={handleCancel}

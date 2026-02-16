@@ -27,19 +27,16 @@ export default function CallChat({ chatHeadId, isOpen, onClose, darkMode }) {
     (state) => state.chat.messages[chatHeadId] || []
   );
 
-  // Load messages when chat opens
+
   useEffect(() => {
     if (isOpen && chatHeadId) {
       loadChatMessages();
     }
   }, [isOpen, chatHeadId]);
 
-  // Update local messages when Redux store changes
   useEffect(() => {
     setMessages(chatMessages);
-  }, [chatMessages]);
-
-  // Auto-scroll to bottom when new messages arrive
+  }, [chatMessages])
   useEffect(() => {
     if (messagesEndRef.current) {
       messagesEndRef.current.scrollIntoView({ behavior: "smooth" });
@@ -52,7 +49,7 @@ export default function CallChat({ chatHeadId, isOpen, onClose, darkMode }) {
     setIsLoading(true);
     try {
       await loadMessages(chatHeadId);
-      // Messages will be updated via Redux store
+     
     } catch (error) {
       toast.error("Failed to load messages");
     } finally {
@@ -68,7 +65,7 @@ export default function CallChat({ chatHeadId, isOpen, onClose, darkMode }) {
       await sendMessage(chatHeadId, text, 1);
       setInput("");
 
-      // Clear typing indicator
+     
       if (typingTimeout) {
         clearTimeout(typingTimeout);
         setIsTyping(false);
@@ -82,17 +79,16 @@ export default function CallChat({ chatHeadId, isOpen, onClose, darkMode }) {
     setInput(value);
     setIsTyping(true);
 
-    // Clear existing timeout
+   
     if (typingTimeout) {
       clearTimeout(typingTimeout);
     }
 
-    // Send typing indicator
+
     if (chatHeadId && value.trim()) {
       sendTypingIndicator(chatHeadId, value);
     }
 
-    // Set timeout to mark as not typing
     const newTimeout = setTimeout(() => {
       setIsTyping(false);
     }, 1000);
@@ -122,7 +118,7 @@ export default function CallChat({ chatHeadId, isOpen, onClose, darkMode }) {
 
   const typingUser = getTypingUser(chatHeadId)?.[0] || null;
 
-  // Format file size for display
+ 
   const formatFileSize = (bytes) => {
     if (bytes === 0) return "0 Bytes";
     const k = 1024;
@@ -198,7 +194,7 @@ export default function CallChat({ chatHeadId, isOpen, onClose, darkMode }) {
                       maxHeight="200px"
                     />
                   ) : message.messageType === 2 && message.fileUrl ? (
-                    // File message (non-image)
+                  
                     <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 max-w-[240px]">
                       <span className="text-2xl">
                         {message.fileIcon || "📎"}

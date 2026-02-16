@@ -11,10 +11,8 @@ import { Skeleton } from "../../Components/ui/skeleton";
 import { useAuth } from "../../store/useAuth";
 import { extractAndStorePermissions } from "../../utils/permissionUtils";
 import SuperAdminDashboardCards from "../../Components/admin/SuperAdminDashboardCards";
-
 const Dashboard = () => {
   const token = localStorage.getItem("token");
-
   const [userData, setUserData] = useState({
     user: "Loading...",
     firstName: "Loading...",
@@ -24,35 +22,26 @@ const Dashboard = () => {
     workingProject: "Loading...",
     currentTask: "Loading...",
   });
-
   const [loading, setLoading] = useState(true);
-
   const [statsLoading, setStatsLoading] = useState(false);
   const [onlineUserCount, setOnlineUserCount] = useState(0);
   const [offlineUserCount, setOfflineUserCount] = useState(0);
   const [totalMerchants, setTotalMerchants] = useState(0);
   const [totalUsers, setTotalUsers] = useState(0);
-
   const { isConnected, isAuthenticated, currentUser } = useSocket();
   const { userStatuses, currentUserStatus } = useUserStatus();
   const { user: authUser } = useAuth();
-
   const formatDuration = (startTime, endTime) => {
     if (!startTime || !endTime) return "0h 0m";
-
     const start = new Date(startTime);
     const end = new Date(endTime);
     const diffMs = end - start;
-
     const hours = Math.floor(diffMs / (1000 * 60 * 60));
     const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-
     return `${hours}h ${minutes}m`;
   };
-
   const formatLoginTime = (lastLogin) => {
     if (!lastLogin) return "N/A";
-
     const date = new Date(lastLogin);
     return date.toLocaleTimeString("en-US", {
       hour: "2-digit",
@@ -60,7 +49,6 @@ const Dashboard = () => {
       hour12: true,
     });
   };
-
   const activeUserId = useMemo(() => {
     try {
       const fromAuth = authUser?._id || authUser?.id;

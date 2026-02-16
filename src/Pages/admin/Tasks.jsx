@@ -15,11 +15,8 @@ import {
 } from "../../utils/tableUtils";
 import usePermissions from "../../lib/userPermission";
 import { subPermissionMap } from "../../config/subPermissionMap";
-
 ModuleRegistry.registerModules([AllCommunityModule]);
-
 const statusOptions = ["pending", "active", "completed", "on hold"];
-
 export default function TasksTable() {
   const { hasPermission } = usePermissions();
   const [tasks, setTasks] = useState([]);
@@ -35,25 +32,17 @@ export default function TasksTable() {
     status: statusOptions[0],
     project: "",
   });
-
-  // AG Grid ref for export functionality
   const gridRef = useRef(null);
-
-  // Export functionality
   const handleExport = () => {
     const columns = colDefs.filter((col) => col.field && col.headerName);
     exportGridToCSV(gridRef, columns, "tasks");
   };
-
-  // Handle search with AG Grid quick filter
   const handleSearch = (value) => {
     setSearch(value);
     if (gridRef.current && gridRef.current.api) {
       gridRef.current.api.setQuickFilter(value);
     }
   };
-
-  // Fetch tasks and projects on component mount
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -75,17 +64,11 @@ export default function TasksTable() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     fetchData();
   }, []);
-
-  // Remove filtered logic as we'll use AG Grid's quick filter
-
-  // Input/select common classes
   const formControl =
     "w-full px-3 py-2 rounded-md outline-none focus:ring-2 focus:ring-indigo-500 sidebar-input sidebar-auth-text sidebar-auth-placeholder sidebar-auth-bg sidebar-auth-border border";
-
   const openAdd = () => {
     setEditingId(null);
     setForm({
@@ -96,7 +79,6 @@ export default function TasksTable() {
     });
     setIsModalOpen(true);
   };
-
   const openEdit = (t) => {
     setEditingId(t._id);
     setForm({
@@ -112,7 +94,6 @@ export default function TasksTable() {
       try {
         const response = await taskService.delete(id);
         if (response.success) {
-          // Refresh the data to ensure consistency
           await fetchData();
         }
       } catch (error) {
@@ -120,31 +101,26 @@ export default function TasksTable() {
       }
     }
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { name, description, status, project } = form;
     if (!name.trim() || !description.trim()) return;
-
     try {
       setIsSubmitting(true);
       const taskData = {
         name: name.trim(),
         description: description.trim(),
         status,
-        project: [project], // API expects project as an array
+        project: [project], 
       };
-
       if (editingId) {
         const response = await taskService.update(editingId, taskData);
         if (response.success) {
-          // Refresh the data to get the updated task with populated project
           await fetchData();
         }
       } else {
         const response = await taskService.create(taskData);
         if (response.success) {
-          // Refresh the data to get the new task with populated project
           await fetchData();
         }
       }
@@ -155,7 +131,6 @@ export default function TasksTable() {
       setIsSubmitting(false);
     }
   };
-
   const colDefs = useMemo(
     () => [
       {
@@ -242,15 +217,11 @@ export default function TasksTable() {
     ],
     []
   );
-
-  // Row Data: The data to be displayed.
   const rowData = useMemo(() => {
     return tasks;
   }, [tasks]);
-
   return (
     <div className="p-6 h-screen px-10 sidebar-bg sidebar-text">
-      {/* Top Bar */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between my-6">
         <h2 className="text-xl font-semibold">Tasks</h2>
         <div className="flex flex-col sm:flex-row items-center gap-4 mt-4 md:mt-0">
@@ -283,8 +254,6 @@ export default function TasksTable() {
           )}
         </div>
       </div>
-
-      {/* AG Grid Table with Loading State */}
       <div className="ag-theme-alpine w-full rounded-lg shadow sidebar-table-bg h-[600px] overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">
@@ -322,8 +291,6 @@ export default function TasksTable() {
           />
         )}
       </div>
-
-      {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="w-full max-w-md p-6 rounded-lg shadow-lg sidebar-modal-bg sidebar-modal-text relative">
@@ -338,7 +305,6 @@ export default function TasksTable() {
               {editingId ? "Edit Task" : "Add New Task"}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* Name */}
               <div>
                 <label className="block text-sm font-medium mb-1 sidebar-auth-text">
                   Name
@@ -354,7 +320,6 @@ export default function TasksTable() {
                   disabled={isSubmitting}
                 />
               </div>
-              {/* Description */}
               <div>
                 <label className="block text-sm font-medium mb-1 sidebar-auth-text">
                   Description
@@ -370,7 +335,6 @@ export default function TasksTable() {
                   disabled={isSubmitting}
                 />
               </div>
-              {/* Status */}
               <div>
                 <label className="block text-sm font-medium mb-1 sidebar-auth-text">
                   Status
@@ -388,7 +352,6 @@ export default function TasksTable() {
                   ))}
                 </select>
               </div>
-              {/* Project */}
               <div>
                 <label className="block text-sm font-medium mb-1 sidebar-auth-text">
                   Project
@@ -409,7 +372,6 @@ export default function TasksTable() {
                   ))}
                 </select>
               </div>
-              {/* Actions */}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

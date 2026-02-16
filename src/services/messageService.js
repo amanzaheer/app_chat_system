@@ -1,12 +1,10 @@
 import api from "./api";
 
 class MessageService {
-  // Get message list for a specific chat head
   async getMessageList(chatHeadId) {
     try {
       const response = await api.get(`/message/${chatHeadId}`);
 
-      // Process the grouped message response
       if (response.data.success && response.data.data) {
         const processedMessages = this.processGroupedMessages(
           response.data.data
@@ -22,17 +20,12 @@ class MessageService {
       throw error;
     }
   }
-
-  // Process grouped messages into a flat array for easier handling
   processGroupedMessages(groupedData) {
     const allMessages = [];
 
     groupedData.forEach((group) => {
       if (group.messages && Array.isArray(group.messages)) {
         group.messages.forEach((message) => {
-          // Normalize reactions from backend into:
-          // 1) counts: { [emoji]: number }
-          // 2) details: [{ userId, userName, emoji, createdAt }]
           let reactions = {};
           let reactionsDetail = [];
           if (Array.isArray(message.reactions)) {
@@ -63,7 +56,6 @@ class MessageService {
           ) {
             reactions = message.reactions;
           }
-          // Transform message to match frontend format
           const lowerMsg = (message.message || "").toLowerCase();
           const isSystem =
             message.messageType === 99 ||
@@ -71,11 +63,7 @@ class MessageService {
             message.messageType === 8 ||
             message.isSystem === true ||
             (lowerMsg.includes("created") && lowerMsg.includes("group"));
-
-          // Extract sender name from new API shape if available
-          // Try multiple shapes sent by backend for name
           const senderNameFromApi =
-            // senderId as populated object with userInfo
             (message.senderId &&
               message.senderId.userInfo &&
               (
@@ -83,30 +71,24 @@ class MessageService {
                 " " +
                 (message.senderId.userInfo.lastName || "")
               ).trim()) ||
-            // senderId populated directly with name fields
             (message.senderId &&
               (
                 (message.senderId.firstName || "") +
                 " " +
                 (message.senderId.lastName || "")
               ).trim()) ||
-            // separate userInfo object on message
             (message.userInfo &&
               (
                 (message.userInfo.firstName || "") +
                 " " +
                 (message.userInfo.lastName || "")
               ).trim()) ||
-            // fallbacks
             (message.senderId &&
               (message.senderId.username || message.senderId.email)) ||
             (message.userInfo &&
               (message.userInfo.username || message.userInfo.email)) ||
             undefined;
-
-          // Process reply message data if it exists
           let replyToData = null;
-          // Case 1: Legacy shape (replyTo id + replyToMessage object)
           if (message.replyTo && message.replyToMessage) {
             const replySenderName =
               message.replyToMessage.sender?.name ||
@@ -115,7 +97,6 @@ class MessageService {
                 message.replyToMessage.sender?.lastName ||
               message.replyToMessage.sender?.email ||
               "Unknown User";
-
             replyToData = {
               sender: replySenderName,
               time: new Date(
@@ -131,10 +112,8 @@ class MessageService {
                 "Message",
               _id: message.replyToMessage._id,
             };
-            // Case 2: New shape (replyTo contains full message object)
           } else if (message.replyTo && typeof message.replyTo === "object") {
             const r = message.replyTo;
-            // Extract sender name from nested shapes
             const replySenderName =
               (r.senderId &&
                 r.senderId.userInfo &&
@@ -160,8 +139,6 @@ class MessageService {
               _id: r._id,
             };
           } else if (message.replyTo && !message.replyToMessage) {
-            // Backend sent replyTo ID but not the replyToMessage data
-            // This is a backend issue - replyToMessage should be populated
             replyToData = {
               sender: "Unknown User",
               time: "Unknown",
@@ -169,15 +146,11 @@ class MessageService {
               _id: message.replyTo,
             };
           }
-
-          // Infer file/image URLs when messageType is 2 and message is a URL string
           const inferUrl =
             message.messageType === 2 &&
             typeof message.message === "string" &&
             message.message.startsWith("http");
           const inferredUrl = inferUrl ? message.message : undefined;
-
-          // Handle signed URLs with query params by checking pathname extension
           let isImageUrl = false;
           let inferredFileName = undefined;
           if (inferredUrl) {
@@ -187,7 +160,6 @@ class MessageService {
               inferredFileName = pathname.split("/").pop();
               isImageUrl = /(\.png|\.jpg|\.jpeg|\.gif|\.webp)$/i.test(pathname);
             } catch {
-              // Fallback: basic check without URL parsing
               const urlLower = inferredUrl.toLowerCase();
               isImageUrl =
                 urlLower.includes(".png") ||
@@ -197,14 +169,10 @@ class MessageService {
                 urlLower.includes(".webp");
             }
           }
-
-          // Process poll messages (messageType 14) - extract poll data from pollId
           let pollData = null;
           let pollId = null;
           let pollOptions = null;
-          
           if (message.messageType === 14 && message.pollId) {
-            // Extract poll data from message.pollId object (from API)
             const poll = typeof message.pollId === 'object' ? message.pollId : null;
             if (poll) {
               pollId = poll._id || poll.id;
@@ -217,7 +185,6 @@ class MessageService {
               };
               pollOptions = poll.options || [];
             } else if (typeof message.pollId === 'string') {
-              // pollId is just a string ID
               pollId = message.pollId;
             }
           }
@@ -238,7 +205,7 @@ class MessageService {
               (message.replyTo && typeof message.replyTo === "object"
                 ? message.replyTo._id
                 : message.replyTo) || null,
-            tags: message.tags || [], // Preserve mentions/tags from API
+            tags: message.tags || [], 
             timestamp: message.createdAt,
             time: new Date(message.createdAt).toLocaleTimeString([], {
               hour: "2-digit",
@@ -247,10 +214,8 @@ class MessageService {
             isRead: message.isRead,
             isForwarded: message.isForwarded,
             isDraft: message.isDraft,
-            isEdited: message.isEdited || false, // Preserve edited flag from API
-            editedAt: message.editedAt || message.updatedAt || null, // Preserve edited timestamp
-            // CRITICAL: Properly validate isDeleted - only mark as deleted if explicitly true
-            // Backend might send inconsistent data, so we validate strictly
+            isEdited: message.isEdited || false, 
+            editedAt: message.editedAt || message.updatedAt || null, 
             isDeleted:
               message.isDeleted === true || message.isDeleted === "true"
                 ? true
@@ -258,8 +223,6 @@ class MessageService {
             reactions,
             reactionsDetail,
             readBy: message.readBy || [],
-            // CRITICAL: Only set deletedBy if message is actually deleted AND deletedBy is valid
-            // This prevents false positives where backend sends deletedBy for non-deleted messages
             deletedBy:
               (message.isDeleted === true || message.isDeleted === "true") &&
               Array.isArray(message.deletedBy) &&
@@ -268,9 +231,8 @@ class MessageService {
                 : [],
             createdAt: message.createdAt,
             updatedAt: message.updatedAt,
-            date: group.date, // Include date group for UI
+            date: group.date, 
             isSystem,
-            // File fields if present or inferred
             fileUrl: message.fileUrl || inferredUrl,
             imageUrl:
               message.imageUrl || (isImageUrl ? inferredUrl : undefined),
@@ -278,18 +240,15 @@ class MessageService {
             fileCategory:
               message.fileCategory || (isImageUrl ? "image" : undefined),
             fileName: message.fileName || inferredFileName,
-            // Preserve threadMeta if present (for thread indicators)
             threadMeta: message.threadMeta || null,
             threadRootId: message.threadRootId || null,
-            // Poll-specific fields
             ...(message.messageType === 14 && {
               pollId: pollId || (typeof message.pollId === 'string' ? message.pollId : null),
               pollData: pollData,
               pollOptions: pollOptions ? pollOptions.map(opt => ({
                 ...opt,
-                voteCount: Math.max(0, opt.voteCount || 0), // Ensure non-negative
+                voteCount: Math.max(0, opt.voteCount || 0), 
               })) : null,
-              // Also preserve the full pollId object for reference
               ...(typeof message.pollId === 'object' && { pollIdObj: message.pollId }),
             }),
           };
@@ -298,13 +257,11 @@ class MessageService {
       }
     });
 
-    // Sort messages by timestamp (oldest first)
     allMessages.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
 
     return allMessages;
   }
 
-  // Get chat head listing
   async getChatHeadListing({
     onlyNewRequest = false,
     forceRefresh = undefined,
@@ -314,7 +271,6 @@ class MessageService {
         ? `/chatHead/chatHeadListing?onlyNewRequest=true`
         : `/chatHead/chatHeadListing`;
 
-      // Add cache-busting parameter if forceRefresh is provided
       if (forceRefresh) {
         const separator = url.includes("?") ? "&" : "?";
         url += `${separator}_t=${forceRefresh}`;
@@ -327,7 +283,6 @@ class MessageService {
     }
   }
 
-  // Mark chat as read
   async markAsRead(chatHeadId) {
     try {
       const response = await api.post(`/chatHead/markAsRead/${chatHeadId}`, {});
@@ -337,38 +292,30 @@ class MessageService {
     }
   }
 
-  // Create a new group chat
   async createGroupChat(groupName, users) {
     try {
-      // Validate required fields
       if (!groupName || !users || users.length < 2) {
         throw new Error("Group name and at least 2 users are required");
       }
 
       const payload = { groupName, users };
 
-      // Check if we have a token
       const token = localStorage.getItem("token");
 
       const response = await api.post("/chatHead/createGroupChat", payload);
       return response.data;
     } catch (error) {
-      // Log detailed error information
       if (error.response) {
-        // Backend error occurred
       }
 
       throw error;
     }
   }
 
-  // Accept a chat request
   async acceptChatRequest(chatHeadId) {
     try {
-      // Import socketService dynamically to avoid circular dependency
       const { default: socketService } = await import("./socketService");
 
-      // Use socket-based acceptance
       const response = await socketService.acceptChatRequest(chatHeadId);
 
       return response;
@@ -377,13 +324,9 @@ class MessageService {
     }
   }
 
-  // Block a chat request
   async blockChatRequest(chatHeadId) {
     try {
-      // Since the backend doesn't have a block endpoint, we'll simulate success
-      // The actual blocking will be handled by the frontend state management
 
-      // Return a success response to maintain the flow
       return {
         success: true,
         message: "Chat request blocked successfully",
@@ -397,7 +340,6 @@ class MessageService {
     }
   }
 
-  // Toggle favorite status for a chat head
   async favoriteChat(chatHeadId, isFavorite = true) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -411,7 +353,6 @@ class MessageService {
     }
   }
 
-  // Toggle archived status for a chat head
   async archiveChat(chatHeadId, isArchived = true) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -425,7 +366,6 @@ class MessageService {
     }
   }
 
-  // Pin or unpin a chat head (PUT /chatHead/pinChat/:id?isPinned=true|false)
   async pinChat(chatHeadId, isPinned = true) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -439,16 +379,12 @@ class MessageService {
     }
   }
 
-  // Mute a chat head for a given duration
-  // duration allowed by backend: "8h", "1w", "always" (note: "1h" not supported)
   async muteChat(chatHeadId, duration) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
       if (!duration) throw new Error("duration is required");
 
-      // Normalize and validate duration against backend contract
       let normalized = String(duration).toLowerCase();
-      // Gracefully map unsupported "1h" to the closest supported option ("8h")
       if (normalized === "1h") normalized = "8h";
       const allowed = new Set(["8h", "1w", "always"]);
       if (!allowed.has(normalized)) {
@@ -464,7 +400,6 @@ class MessageService {
     }
   }
 
-  // Unmute a chat head
   async unmuteChat(chatHeadId) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -476,7 +411,6 @@ class MessageService {
     }
   }
 
-  // Update group chat name
   async updateGroupChat(chatHeadId, groupName, groupPhoto = null) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -485,12 +419,10 @@ class MessageService {
       }
       const url = `/chatHead/updateGroupChat/${chatHeadId}`;
 
-      // Build payload - only include groupPhoto if it's explicitly provided (not null)
       const payload = {
         groupName: groupName.trim(),
       };
 
-      // Only include groupPhoto if it's provided (not null)
       if (groupPhoto !== null) {
         payload.groupPhoto = groupPhoto || "";
       }
@@ -502,7 +434,6 @@ class MessageService {
     }
   }
 
-  // Get group details
   async getGroupDetails(chatHeadId) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -513,14 +444,12 @@ class MessageService {
     }
   }
 
-  // Add people to group
   async addPeopleToGroup(chatHeadId, userIds, chatHistory = false) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
       if (!userIds || !Array.isArray(userIds) || userIds.length === 0) {
         throw new Error("User IDs array is required");
       }
-      // Ensure chatHistory is always a boolean (true or false, never empty)
       const chatHistoryValue = Boolean(chatHistory);
       const url = `/chatHead/add/people/${chatHeadId}?chatHistory=${chatHistoryValue}`;
       const response = await api.put(url, { users: userIds });
@@ -530,7 +459,6 @@ class MessageService {
     }
   }
 
-  // Remove member from group
   async removeMemberFromGroup(chatHeadId, memberId) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");
@@ -543,7 +471,6 @@ class MessageService {
     }
   }
 
-  // Leave group
   async leaveGroup(chatHeadId) {
     try {
       if (!chatHeadId) throw new Error("chatHeadId is required");

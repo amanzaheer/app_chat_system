@@ -4,7 +4,6 @@ import socketService from "../../services/socketService";
 import { useAuth } from "@/store/useAuth";
 import { toast } from "react-toastify";
 
-/* ================= MAIN ANNOUNCEMENTS COMPONENT ================= */
 export default function Announcements() {
   const { user } = useAuth();
   const USER_ID = user?._id;
@@ -15,21 +14,18 @@ export default function Announcements() {
   const [announcements, setAnnouncements] = useState([]);
   const [groups, setGroups] = useState([]);
 
-  /* PAGINATION + LOADING */
   const PAGE_LIMIT = 10;
   const [loading, setLoading] = useState(false);
   const [pageLoading, setPageLoading] = useState(false);
   const [pagination, setPagination] = useState({ page: 1, totalPages: 1 });
   const [hasMore, setHasMore] = useState(true);
 
-  /* ================= SETTINGS STATE ================= */
   const [settings, setSettings] = useState({
     email: true,
     desktop: true,
     sound: true,
   });
 
-  /* ================= FETCH GROUPS ================= */
   useEffect(() => {
     if (!USER_ID || !socketService?.socket) return;
     socketService.socket.emit("fetch_my_groups", { userId: USER_ID });
@@ -42,7 +38,6 @@ export default function Announcements() {
     return () => socketService.socket.off("my_groups_fetched", handleGroups);
   }, [USER_ID]);
 
-  /* ================= FETCH ANNOUNCEMENTS ================= */
   const fetchAnnouncements = useCallback(
     (pageToFetch = 1, append = false, status = "active") => {
       if (!socketService?.socket || !USER_ID) return;
@@ -58,7 +53,6 @@ export default function Announcements() {
     [USER_ID]
   );
 
-  /* ================= HANDLE FETCH RESPONSE ================= */
   const handleAnnouncements = (res) => {
     setLoading(false);
     setPageLoading(false);
@@ -87,7 +81,6 @@ export default function Announcements() {
       socketService.socket.off("announcements_fetched", handleAnnouncements);
   }, []);
 
-  /* ================= INITIAL LOAD ================= */
   useEffect(() => {
     if (!["active", "archived"].includes(activeTab)) return;
     setAnnouncements([]);
@@ -100,7 +93,6 @@ export default function Announcements() {
     );
   }, [activeTab, fetchAnnouncements]);
 
-  /* ================= REALTIME REFRESH ================= */
   useEffect(() => {
     if (!socketService?.socket) return;
 
@@ -125,7 +117,6 @@ export default function Announcements() {
     };
   }, [fetchAnnouncements]);
 
-  /* ================= LOAD PAGE ================= */
   const goToPage = (pageNum) => {
     if (pageNum === pagination.page || pageLoading) return;
     fetchAnnouncements(
@@ -135,7 +126,6 @@ export default function Announcements() {
     );
   };
 
-  /* ================= DELETE ================= */
   const deleteAnnouncement = useCallback(
     (item) => {
       if (!socketService?.socket) return;
@@ -169,21 +159,17 @@ export default function Announcements() {
 }, [deleteAnnouncement]);
 
 
-  /* ================= EDIT ================= */
   const handleEdit = (announcement) => {
     setEditingAnnouncement(announcement);
     setOpen(true);
   };
 
-  /* ================= SETTINGS HANDLERS ================= */
   const toggleSetting = (key) =>
     setSettings((prev) => ({ ...prev, [key]: !prev[key] }));
   const saveSettings = () => alert("Settings saved! (Implement API call here)");
 
-  /* ================= RENDER ================= */
   return (
     <div className="p-6 max-w-6xl mx-auto text-gray-900 dark:text-gray-100">
-      {/* Header */}
       <div className="flex items-center gap-3 mb-2">
         <Bell className="h-7 w-7" />
         <h1 className="text-3xl font-bold">Announcements</h1>
@@ -192,7 +178,6 @@ export default function Announcements() {
         Create and manage announcements across your chat groups
       </p>
 
-      {/* Tabs + Button */}
       <div className="flex items-center justify-between mb-6">
         <div className="flex gap-2 bg-gray-100 dark:bg-gray-800 p-1 rounded-lg">
           {["active", "archived", "settings"].map((tab) => (
@@ -224,7 +209,6 @@ export default function Announcements() {
         )}
       </div>
 
-      {/* Active Announcements */}
       {activeTab === "active" && (
         <AnnouncementsList
           announcements={announcements}
@@ -237,7 +221,6 @@ export default function Announcements() {
         />
       )}
 
-      {/* Archived Announcements */}
 
       {activeTab === "archived" && (
         <AnnouncementsList
@@ -252,10 +235,8 @@ export default function Announcements() {
         />
       )}
 
-      {/* Settings */}
       {activeTab === "settings" && <AnnouncementSettings />}
 
-      {/* Create/Edit Modal */}
       {open && (
         <CreateAnnouncementModal
           groups={groups}
@@ -272,7 +253,6 @@ export default function Announcements() {
   );
 }
 
-/* ================= ANNOUNCEMENTS LIST + PAGINATION ================= */
 function AnnouncementsList({
   announcements,
   loading,
@@ -380,7 +360,6 @@ function AnnouncementsList({
               </div>
 
               <div className="flex flex-col gap-3">
-                {/* Edit only for active */}
                 {!archived && onEdit && (
                   <Pencil
                     onClick={() => onEdit(item)}
@@ -388,7 +367,6 @@ function AnnouncementsList({
                   />
                 )}
 
-                {/* Delete for both active & archived */}
                 {onDelete && (
                   <Trash2
                     onClick={() => handleDeleteClick(item)}
@@ -401,7 +379,6 @@ function AnnouncementsList({
         );
       })}
 
-      {/* Pagination */}
       <div className="flex justify-center mt-4 gap-2 flex-wrap">
         {Array.from({ length: pagination.totalPages }, (_, i) => i + 1).map(
           (num) => (
@@ -421,7 +398,6 @@ function AnnouncementsList({
         )}
       </div>
 
-      {/* Delete Confirm */}
       {onDelete && (
         <ConfirmModal
           isOpen={modalOpen}
@@ -446,7 +422,6 @@ function AnnouncementsList({
   );
 }
 
-/* ================= CREATE/EDIT MODAL ================= */
 function CreateAnnouncementModal({
   groups = [],
   userId,
@@ -454,7 +429,6 @@ function CreateAnnouncementModal({
   fetchAnnouncements,
   announcement,
 }) {
-  /* ================= STATE ================= */
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [typeInput, setTypeInput] = useState("");
@@ -470,7 +444,6 @@ function CreateAnnouncementModal({
   const [deletingTypeIds, setDeletingTypeIds] = useState([]);
   const wrapperRef = useRef(null);
 
-  /* ================= FETCH ANNOUNCEMENT TYPES ================= */
 
 useEffect(() => {
   if (!socketService?.socket) return;
@@ -478,7 +451,6 @@ useEffect(() => {
   const socket = socketService.socket; 
   socket.emit("fetch_announcement_types");
 
-  // ================= Handlers =================
   const handleFetched = (res) => {
     if (res.status) setAnnouncementTypes(res.data || []);
   };
@@ -502,7 +474,6 @@ useEffect(() => {
     setLoading(false);
   };
 
-  // ================= Attach Listeners =================
   socket.off("announcement_types_fetched", handleFetched);
   socket.off("announcement_type_created", handleCreated);
   socket.off("announcement_error", handleError);
@@ -511,7 +482,6 @@ useEffect(() => {
   socket.on("announcement_type_created", handleCreated);
   socket.on("announcement_error", handleError);
 
-  // ================= Cleanup =================
   return () => {
     socket.off("announcement_types_fetched", handleFetched);
     socket.off("announcement_type_created", handleCreated);
@@ -521,7 +491,6 @@ useEffect(() => {
 
 
 
-  /* ================= HANDLE CLICK OUTSIDE ================= */
   useEffect(() => {
     function handleClickOutside(event) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target)) {
@@ -532,7 +501,6 @@ useEffect(() => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  /* ================= FILTER TYPES ================= */
   const filteredTypes = isTyping
     ? announcementTypes.filter((t) => {
         const typeName = typeof t.name === "string" ? t.name : "";
@@ -546,7 +514,6 @@ useEffect(() => {
       (t) => (t.name || "").toLowerCase() === typeInput.toLowerCase()
     );
 
-  /* ================= EDIT MODE SYNC ================= */
  
 
 useEffect(() => {
@@ -566,12 +533,10 @@ useEffect(() => {
 
   const typeIdFromAnnouncement = announcement?.announcementMeta?.type;
 
-  // ✅ If backend already sent populated type
   if (announcement?.announcementType) {
     setTypeInput(announcement.announcementType.name);
     setTypeId(announcement.announcementType._id);
   } else {
-    // fallback (resolved after types are fetched)
     setTypeId(typeIdFromAnnouncement);
   }
 
@@ -603,7 +568,6 @@ useEffect(() => {
       ? prev.filter((id) => id !== groupId)
       : [...prev, groupId];
 
-    // ✅ Clear group error when at least one group is selected
     if (updated.length > 0) {
       setErrors((prevErrors) => ({
         ...prevErrors,
@@ -615,7 +579,6 @@ useEffect(() => {
   });
 };
 
-  /* ================= SUBMIT ================= */
   const submit = (e) => {
     e.preventDefault();
     if (loading || !socketService?.socket?.connected) return;
@@ -671,7 +634,6 @@ if (!isValidType) {
 
     setErrors(newErrors);
     if (hasError) return;
-// debugger
     const payload = {
       senderId: userId,
       chatHeadIds: selectedGroups,
@@ -696,7 +658,6 @@ if (!isValidType) {
     }
   };
 
-  /* ================= SUCCESS HANDLER ================= */
   useEffect(() => {
     if (!socketService?.socket) return;
     setLoading(false);
@@ -740,7 +701,6 @@ useEffect(() => {
 
 
 
-  /* ================= UI ================= */
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50" />
@@ -768,7 +728,6 @@ useEffect(() => {
           className="space-y-4 overflow-y-auto px-6 pb-4"
           style={{ maxHeight: "calc(90vh - 160px)" }}
         >
-          {/* TITLE */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Announcement Title <span className="text-red-500">*</span>
@@ -786,7 +745,6 @@ useEffect(() => {
             {errors.title && <p className="text-xs text-red-500 mt-1">{errors.title}</p>}
           </div>
 
-          {/* MESSAGE */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Message <span className="text-red-500">*</span>
@@ -804,7 +762,6 @@ useEffect(() => {
             {errors.message && <p className="text-xs text-red-500 mt-1">{errors.message}</p>}
           </div>
 
-          {/* TYPE DROPDOWN */}
           <div className="relative" ref={wrapperRef}>
             <label className="block text-sm font-medium mb-1">Announcement Type</label>
          
@@ -858,7 +815,6 @@ useEffect(() => {
     >
       <span>{typeName}</span>
 
-      {/* Delete icon / loader */}
       <span
         onClick={(e) => {
           e.stopPropagation(); 
@@ -878,8 +834,6 @@ useEffect(() => {
     </div>
   );
 })}
-
-
                 {canCreate && (
                   <div
                     key="create-new-type"
@@ -900,7 +854,6 @@ useEffect(() => {
             )}
           </div>
 
-          {/* GROUPS */}
           <div>
             <label className="block text-sm font-medium mb-1">
               Target Groups <span className="text-red-500">*</span>
@@ -928,7 +881,6 @@ useEffect(() => {
             {errors.groups && <p className="text-xs text-red-500 mt-1">{errors.groups}</p>}
           </div>
 
-          {/* DATES */}
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-medium mb-1">
@@ -1000,7 +952,6 @@ useEffect(() => {
   );
 }
 
-/* ================= ANNOUNCEMENT SETTINGS ================= */
 function AnnouncementSettings() {
   const settingsList = [
     { title: "Email Notifications", desc: "Receive announcements via email" },
@@ -1026,63 +977,14 @@ function AnnouncementSettings() {
         Announcement Settings
       </h2>
 
-      {/* Subtitle / Message */}
       <p className="text-gray-500 dark:text-gray-400 text-sm">
         This feature is coming soon! Stay tuned for updates 🚀
       </p>
     </div>
-    // <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl p-6 shadow-sm max-w-3xl">
-    //   <div className="flex items-center gap-2 mb-1">
-    //     <Settings className="h-5 w-5" />
-    //     <h2 className="text-lg font-semibold">Notification Settings</h2>
-    //   </div>
-
-    //   <p className="text-sm text-gray-500 dark:text-gray-400 mb-6">
-    //     Configure how you receive announcement notifications
-    //   </p>
-
-    //   {settingsList.map((item) => (
-    //     <div
-    //       key={item.title}
-    //       className="flex items-center justify-between py-4 border-b border-gray-200 dark:border-gray-700"
-    //     >
-    //       <div>
-    //         <p className="font-medium">{item.title}</p>
-    //         <p className="text-sm text-gray-500 dark:text-gray-400">
-    //           {item.desc}
-    //         </p>
-    //       </div>
-    //       <input
-    //         type="checkbox"
-    //         defaultChecked
-    //         className="h-4 w-4 accent-indigo-500"
-    //       />
-    //     </div>
-    //   ))}
-
-    //   <div className="mt-6">
-    //     <p className="font-medium">Privacy & Security</p>
-    //     <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
-    //       Manage who can create announcements and distribution policies
-    //     </p>
-    //     <button className="w-full border rounded-lg py-2 text-sm">
-    //       Configure Permissions
-    //     </button>
-    //   </div>
-
-    //   <div className="flex gap-3 mt-6">
-    //     <button className="bg-black dark:bg-white text-white dark:text-black px-4 py-2 rounded-lg text-sm">
-    //       Save Settings
-    //     </button>
-    //     <button className="border px-4 py-2 rounded-lg text-sm">
-    //       Reset to Default
-    //     </button>
-    //   </div>
-    // </div>
+    
   );
 }
 
-/* ================= CONFIRM DELETE MODAL ================= */
 function ConfirmModal({ isOpen, onClose, onConfirm, message, announcements }) {
   if (!isOpen) return null;
   return (

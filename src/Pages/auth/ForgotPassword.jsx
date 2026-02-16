@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../../services";
 import { EMAIL_REGEX } from "../../utils/emailRegex";
 import { useTheme } from "../../store/useTheme";
-
 const ForgotPassword = () => {
   const { darkMode } = useTheme();
   const navigate = useNavigate();
@@ -11,13 +10,11 @@ const ForgotPassword = () => {
   const [email, setEmail] = useState("");
   const [emailTouched, setEmailTouched] = useState(false);
   const [emailError, setEmailError] = useState("");
-
   const validateEmail = (value) => {
     if (!value) return "Email is required";
     if (!EMAIL_REGEX.test(value)) return "Please enter a valid email address";
     return "";
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const err = validateEmail(email);
@@ -25,13 +22,10 @@ const ForgotPassword = () => {
     setEmailError(err);
     if (err) return;
     const result = await forgotPassword(email);
-
     if (result.success) {
-      // Navigate to OTP verification page with email
       navigate("/otp-verification", { replace: true, state: { email } });
     }
   };
-
   return (
     <div className="p-6 max-md:m-6 border shadow-xl rounded-lg sidebar-auth-bg sidebar-auth-border sidebar-auth-text">
       <div className="flex flex-col items-center justify-center">
@@ -89,5 +83,4 @@ const ForgotPassword = () => {
     </div>
   );
 };
-
 export default ForgotPassword;

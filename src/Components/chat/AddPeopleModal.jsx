@@ -9,20 +9,20 @@ export default function AddPeopleModal({
   onClose,
   chatHeadId,
   currentUserId,
-  existingUserIds = [], // Array of user IDs already in the group
+  existingUserIds = [], 
   onSuccess,
 }) {
   const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState([]); // array of user objects
+  const [selected, setSelected] = useState([]); 
   const [searchResults, setSearchResults] = useState([]);
   const [loadingUsers, setLoadingUsers] = useState(false);
   const [adding, setAdding] = useState(false);
-  const [chatHistoryOption, setChatHistoryOption] = useState("dont_include"); // "dont_include" or "include_all"
+  const [chatHistoryOption, setChatHistoryOption] = useState("dont_include");
   const inputRef = useRef(null);
   const dropdownRef = useRef(null);
   const modalRef = useRef(null);
 
-  // Transform helper for user results (same as ForwardMessageModal)
+ 
   const transformUsers = (usersArray) =>
     (usersArray || []).map((user) => ({
       _id: user._id || user.id,
@@ -50,31 +50,31 @@ export default function AddPeopleModal({
       setSearchResults([]);
       setSelected([]);
       setLoadingUsers(false);
-      setChatHistoryOption("dont_include"); // Reset to default when modal opens
+      setChatHistoryOption("dont_include");
       setTimeout(() => inputRef.current?.focus(), 50);
     }
   }, [open]);
 
-  // Debounced API call - triggers after user stops typing for 300ms
+
   useEffect(() => {
     const q = query.trim();
 
-    // Clear results immediately if query is empty
+   
     if (q.length === 0) {
       setSearchResults([]);
       setLoadingUsers(false);
       return;
     }
 
-    // Debounce: wait 300ms after user stops typing before making API call
+    
     const debounceTimer = setTimeout(async () => {
       setLoadingUsers(true);
 
       try {
-        // Server-side search
+        
         const response = await userService.searchUsers(q);
 
-        // Extract users from the response - handle multiple possible response structures
+
         let usersArray = [];
 
         if (response) {
@@ -97,13 +97,13 @@ export default function AddPeopleModal({
 
         let transformed = transformUsers(usersArray);
 
-        // Filter out current user and users already in the group
+       
         const existingIds = new Set(existingUserIds);
         const selectedIds = new Set(selected.map((u) => u._id || u.id));
         transformed = transformed.filter((u) => {
           const id = u._id || u.id;
           if (!id) return false;
-          // Exclude current user, users already in group, and already selected
+       
           if (
             (currentUserId && id === currentUserId) ||
             existingIds.has(id) ||
@@ -122,14 +122,13 @@ export default function AddPeopleModal({
       } finally {
         setLoadingUsers(false);
       }
-    }, 300); // 300ms debounce delay
+    }, 300);
 
     return () => {
       clearTimeout(debounceTimer);
     };
   }, [query, selected, currentUserId, existingUserIds]);
 
-  // Use searchResults for filtered users
   const filteredUsers = useMemo(() => {
     return searchResults;
   }, [searchResults]);
@@ -145,7 +144,7 @@ export default function AddPeopleModal({
       if (isSelected) {
         return prev.filter((u) => (u._id || u.id) !== id);
       } else {
-        // Clear query when user is added (Teams-like behavior)
+      
         setQuery("");
         return [...prev, user];
       }
@@ -183,11 +182,11 @@ export default function AddPeopleModal({
     setAdding(true);
     try {
       const userIds = selected.map((u) => u._id || u.id).filter(Boolean);
-      // Convert radio button value to string: "include_all" -> "true", "dont_include" -> "false"
+     
       const chatHistory =
         chatHistoryOption === "include_all" ? "true" : "false";
 
-      // Get current user ID from localStorage
+
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       const currentUserId = user._id || user.id;
 
@@ -197,7 +196,7 @@ export default function AddPeopleModal({
         return;
       }
 
-      // Get socket service
+ 
       const socketService = (await import("../../services/socketService"))
         .default;
 
@@ -207,7 +206,7 @@ export default function AddPeopleModal({
         return;
       }
 
-      // Set up one-time listeners for success and error
+
       const successHandler = (data) => {
         if (data.status) {
           toast.success(
@@ -216,14 +215,13 @@ export default function AddPeopleModal({
             } added successfully`
           );
 
-          // Dispatch event to refresh message list
+      
           window.dispatchEvent(
             new CustomEvent("refresh-messages", {
               detail: { chatHeadId },
             })
           );
 
-          // Trigger chat list update
           window.dispatchEvent(new Event("chat-list-updated"));
 
           if (onSuccess) {
@@ -231,8 +229,6 @@ export default function AddPeopleModal({
           }
           onClose();
         }
-
-        // Clean up listeners
         if (socketService.socket) {
           socketService.socket.off("people_added_to_group", successHandler);
           socketService.socket.off("group_update_error", errorHandler);
@@ -245,19 +241,16 @@ export default function AddPeopleModal({
           errorData?.message || "Failed to add users to group";
         toast.error(errorMessage);
 
-        // Clean up listeners
+       
         if (socketService.socket) {
           socketService.socket.off("people_added_to_group", successHandler);
           socketService.socket.off("group_update_error", errorHandler);
         }
         setAdding(false);
       };
-
-      // Register listeners (using once to auto-cleanup after first event)
       socketService.socket.once("people_added_to_group", successHandler);
       socketService.socket.once("group_update_error", errorHandler);
 
-      // Emit the socket event
       socketService.socket.emit("add_people_to_group", {
         chatHeadId,
         users: userIds,
@@ -270,13 +263,11 @@ export default function AddPeopleModal({
       setAdding(false);
     }
   };
-
-  // Handle outside click to close (but not when clicking inside modal or dropdown)
   useEffect(() => {
     if (!open) return;
 
     const handleClickOutside = (event) => {
-      // Don't close if clicking inside the modal or dropdown
+    
       if (
         (modalRef.current && modalRef.current.contains(event.target)) ||
         (dropdownRef.current && dropdownRef.current.contains(event.target))
@@ -286,8 +277,6 @@ export default function AddPeopleModal({
       onClose();
     };
 
-    // Use mousedown instead of click to avoid conflicts with button clicks
-    // Add a small delay to ensure button clicks are processed first
     const timeoutId = setTimeout(() => {
       document.addEventListener("mousedown", handleClickOutside);
     }, 100);
@@ -298,7 +287,7 @@ export default function AddPeopleModal({
     };
   }, [open, onClose]);
 
-  // Handle Escape key
+  
   useEffect(() => {
     if (!open) return;
 
@@ -307,7 +296,6 @@ export default function AddPeopleModal({
         onClose();
       }
     };
-
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
   }, [open, onClose]);
@@ -323,15 +311,14 @@ export default function AddPeopleModal({
         ref={modalRef}
         className="relative z-10 w-full max-w-md sidebar-bg sidebar-border border rounded-xl shadow-2xl"
         onClick={(e) => {
-          // Prevent clicks inside modal from closing
+        
           e.stopPropagation();
         }}
         onMouseDown={(e) => {
-          // Prevent mousedown from triggering outside click handler
+        
           e.stopPropagation();
         }}
       >
-        {/* Header */}
         <div className="px-6 py-4 border-b sidebar-border flex items-center justify-between">
           <h2 className="text-lg font-semibold sidebar-text">Add People</h2>
           <button
@@ -343,12 +330,12 @@ export default function AddPeopleModal({
         </div>
 
         <div className="px-6 py-4 space-y-4">
-          {/* Input field with selected users */}
+         
           <div className="relative">
             <label className="block text-sm font-medium sidebar-secondary-text mb-1">
               Enter name or email
             </label>
-            {/* Input container with selected users chips inside */}
+           
             <div className="flex items-center flex-wrap gap-2 sidebar-input sidebar-border border rounded-lg px-2 py-1 min-h-[42px]">
               {selected.map((u) => (
                 <span
@@ -372,7 +359,7 @@ export default function AddPeopleModal({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={(e) => {
-                  // Handle backspace to remove last user when input is empty
+                 
                   if (
                     e.key === "Backspace" &&
                     query === "" &&
@@ -388,24 +375,24 @@ export default function AddPeopleModal({
               />
             </div>
 
-            {/* Floating suggestions dropdown - positioned below input */}
+         
             {query.trim() && (
               <div
                 ref={dropdownRef}
                 className="absolute left-0 right-0 mt-1 rounded-lg border sidebar-border sidebar-card-bg shadow-xl z-20 overflow-hidden"
                 onClick={(e) => {
-                  // Prevent clicks inside dropdown from closing modal
+               
                   e.stopPropagation();
                 }}
                 onMouseDown={(e) => {
-                  // Prevent mousedown from triggering outside click handler
+              
                   e.stopPropagation();
                 }}
               >
-                {/* Scrollable container - shows ~3 users initially, rest scrollable */}
+               
                 <div className="max-h-[12rem] overflow-y-auto">
                   {loadingUsers ? (
-                    // Skeleton loaders while searching
+                    
                     <>
                       {[1, 2, 3].map((index) => (
                         <div
@@ -457,7 +444,6 @@ export default function AddPeopleModal({
                             </div>
                           </div>
 
-                          {/* Avatar */}
                           <div className="flex-shrink-0">
                             {u.avatar ? (
                               <ImageAvatar
@@ -494,7 +480,6 @@ export default function AddPeopleModal({
             )}
           </div>
 
-          {/* Chat history options - Radio buttons */}
           <div className="space-y-3">
             <div className="flex items-center gap-3">
               <input
@@ -533,7 +518,6 @@ export default function AddPeopleModal({
           </div>
         </div>
 
-        {/* Footer buttons */}
         <div className="px-6 py-4 border-t sidebar-border flex justify-end gap-3">
           <button
             className="px-4 py-2 rounded sidebar-border border sidebar-text hover:bg-sidebar-hover transition"

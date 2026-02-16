@@ -48,12 +48,12 @@ export const useChat = () => {
   // Get messages for specific chat - use the selector directly
   const getMessagesForChat = useCallback(
     (chatId) => {
-      return messages[chatId] || [];
+      return messag0es[chatId] || [];
     },
     [messages]
   );
 
-  // Get typing users for specific chat - use the selector directly
+ 
   const getTypingUsersForChat = useCallback(
     (chatId) => {
       return typingUsers[chatId] || [];
@@ -156,7 +156,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Add message
   const addMessageToChat = useCallback(
     (chatId, message) => {
@@ -164,7 +163,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Update message
   const updateMessageInChat = useCallback(
     (chatId, messageId, updates) => {
@@ -172,7 +170,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Remove optimistic message
   const removeOptimisticMessageFromChat = useCallback(
     (chatId, messageId) => {
@@ -180,7 +177,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Set typing users
   const setTypingUsersForChat = useCallback(
     (chatId, users) => {
@@ -188,7 +184,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Add typing user
   const addTypingUserToChat = useCallback(
     (chatId, user) => {
@@ -196,7 +191,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Remove typing user
   const removeTypingUserFromChat = useCallback(
     (chatId, userId) => {
@@ -204,7 +198,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Save draft
   const saveDraftForChat = useCallback(
     (chatId, text, autoSaved = false) => {
@@ -212,7 +205,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Delete draft
   const deleteDraftForChat = useCallback(
     (chatId) => {
@@ -220,7 +212,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Set unread count
   const setUnreadCountForChat = useCallback(
     (chatId, count) => {
@@ -228,7 +219,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Increment unread count
   const incrementUnreadCountForChat = useCallback(
     (chatId) => {
@@ -236,7 +226,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Clear unread count
   const clearUnreadCountForChat = useCallback(
     (chatId) => {
@@ -244,12 +233,10 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   // Clear all chat data
   const clearAllChat = useCallback(() => {
     dispatch(clearAllChatData());
   }, [dispatch]);
-
   // Load messages
   const loadMessagesForChat = useCallback(
     async (chatHeadId) => {
@@ -261,7 +248,6 @@ export const useChat = () => {
     },
     [dispatch]
   );
-
   return {
     // State
     activeChat,
@@ -271,7 +257,6 @@ export const useChat = () => {
     unreadCounts,
     loading,
     error,
-
     // Actions
     setActiveChat: setActiveChatId,
     getMessagesForChat,

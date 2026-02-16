@@ -2,7 +2,6 @@ import React, { useState, useEffect } from "react";
 
 const usePermissions = () => {
   const [permissions, setPermissions] = useState(() => {
-    // Initialize immediately from localStorage to avoid delay
     try {
       const storedPermissions = localStorage.getItem("menu_permissions");
       if (storedPermissions) {
@@ -11,13 +10,11 @@ const usePermissions = () => {
           ? parsed.map((p) => String(p).toLowerCase())
           : [];
       }
-      // Also try to get from user data if available
       const userStr = localStorage.getItem("user");
       if (userStr) {
         const user = JSON.parse(userStr);
         const userPermissions = user?.roleId?.permissions || [];
         if (Array.isArray(userPermissions) && userPermissions.length > 0) {
-          // Store them for future use
           localStorage.setItem(
             "menu_permissions",
             JSON.stringify(userPermissions)
@@ -30,7 +27,6 @@ const usePermissions = () => {
     }
     return [];
   });
-
   useEffect(() => {
     const fetchPermissions = () => {
       const storedPermissions = localStorage.getItem("menu_permissions");
@@ -46,7 +42,6 @@ const usePermissions = () => {
           setPermissions([]);
         }
       } else {
-        // Try to get from user data as fallback
         try {
           const userStr = localStorage.getItem("user");
           if (userStr) {
@@ -64,48 +59,34 @@ const usePermissions = () => {
             }
           }
         } catch (error) {
-          // Ignore errors
+          
         }
         setPermissions([]);
       }
     };
-
-    // Initial fetch
     fetchPermissions();
-
-    // Poll every 5 seconds to check for permission updates (reduced from 10 for faster updates)
     const intervalId = setInterval(fetchPermissions, 5000);
-
-    // Also listen for storage events (when permissions are updated from other tabs/components)
     const handleStorageChange = (e) => {
       if (e.key === "menu_permissions") {
         fetchPermissions();
       }
     };
     window.addEventListener("storage", handleStorageChange);
-
-    // Listen for custom permission update events
     const handlePermissionUpdate = () => {
       fetchPermissions();
     };
     window.addEventListener("permissions-updated", handlePermissionUpdate);
-
     return () => {
       clearInterval(intervalId);
       window.removeEventListener("storage", handleStorageChange);
       window.removeEventListener("permissions-updated", handlePermissionUpdate);
     };
   }, []);
-
-  // Memoize hasPermission to prevent unnecessary re-renders
-  // This function checks if a permission exists in the permissions array
-  // Permissions are dynamically loaded from Dashboard API and stored in localStorage
   const hasPermission = React.useCallback(
     (permission) => {
       if (typeof permission !== "string" || !permission) {
         return false;
       }
-      // Normalize both the permission key and the stored permissions for comparison
       const normalizedPermission = permission.toLowerCase().trim();
       return permissions.some(
         (p) => String(p).toLowerCase().trim() === normalizedPermission
@@ -113,8 +94,6 @@ const usePermissions = () => {
     },
     [permissions]
   );
-
   return { hasPermission, permissions };
 };
-
 export default usePermissions;

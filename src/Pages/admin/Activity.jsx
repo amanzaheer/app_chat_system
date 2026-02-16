@@ -19,11 +19,8 @@ import notificationService from "../../services/notificationService";
 import { formatTimeAgo } from "../../utils/timeUtils";
 import { toast } from "react-toastify";
 import { Skeleton } from "../../Components/ui/skeleton";
-
-// Extract sender name from title (e.g., "ansar khan mentioned you" -> "ansar khan")
 const extractSenderName = (title) => {
   if (!title) return "User";
-  // Remove common suffixes like "mentioned you", "reacted to your message", etc.
   const cleaned = title
     .replace(/\s+mentioned you.*$/i, "")
     .replace(/\s+reacted to your message.*$/i, "")
@@ -34,8 +31,6 @@ const extractSenderName = (title) => {
     .trim();
   return cleaned || "User";
 };
-
-// Get user initials for avatar
 const getUserInitials = (name) => {
   if (!name) return "U";
   const parts = name.trim().split(/\s+/);
@@ -47,8 +42,6 @@ const getUserInitials = (name) => {
   }
   return (parts[0][0] || "U").toUpperCase();
 };
-
-// Determine notification type icon based on title and message
 const getNotificationType = (title, message) => {
   if (!title) return "mention";
   const lowerTitle = title.toLowerCase();
@@ -99,24 +92,18 @@ function ActivityItem({
   const menuRef = useRef(null);
   const menuButtonRef = useRef(null);
   const menuContainerRef = useRef(null);
-
   const handleClick = useCallback(() => {
-    if (showMenu) return; // Don't navigate if menu is open
-
-    // If notification has chatHeadId and messageId, navigate to chat
+    if (showMenu) return; 
     if (notification.chatHeadId && notification.messageId && onNavigateToChat) {
       onNavigateToChat(notification);
     } else if (isUnread && onMarkAsRead) {
-      // Otherwise, just mark as read
       onMarkAsRead(notification._id);
     }
   }, [isUnread, notification, onMarkAsRead, onNavigateToChat, showMenu]);
-
   const handleMenuClick = useCallback((e) => {
     e.stopPropagation();
     setShowMenu((prev) => !prev);
   }, []);
-
   const handleMarkAsRead = useCallback(
     (e) => {
       e.stopPropagation();
@@ -124,10 +111,9 @@ function ActivityItem({
         onMarkAsRead(notification._id);
       }
       setShowMenu(false);
-    },
+    }, 
     [notification._id, onMarkAsRead]
   );
-
   const handleRemove = useCallback(
     (e) => {
       e.stopPropagation();
@@ -138,11 +124,8 @@ function ActivityItem({
     },
     [notification._id, onDelete]
   );
-
-  // Close menu when clicking outside
   useEffect(() => {
     const handleClickOutside = (event) => {
-      // Check if click is outside both the menu button and the menu container
       const isOutsideButton =
         menuButtonRef.current && !menuButtonRef.current.contains(event.target);
       const isOutsideMenu =
@@ -153,9 +136,8 @@ function ActivityItem({
         setShowMenu(false);
       }
     };
-
     if (showMenu) {
-      // Use a small delay to avoid immediate closure
+      
       setTimeout(() => {
         document.addEventListener("mousedown", handleClickOutside);
       }, 0);
@@ -175,17 +157,13 @@ function ActivityItem({
           : "hover:bg-gray-50 dark:hover:bg-gray-800/30"
       }`}
     >
-      {/* Unread indicator dot - always reserve space for alignment */}
       <div className="flex-shrink-0 w-2 h-2 flex items-center justify-center">
         {isUnread && <div className="w-2 h-2 rounded-full bg-blue-500"></div>}
       </div>
-
-      {/* User avatar with notification type icon overlay */}
       <div className="relative flex-shrink-0">
         <div className="w-11 h-11 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-sm font-bold text-white shadow-sm border border-border">
           {initials}
         </div>
-        {/* Notification type icon - positioned at bottom-right corner of avatar (Teams style) */}
         <div className="absolute -bottom-0.5 -right-0.5 flex items-center justify-center rounded-full bg-white dark:bg-gray-800 border-2 border-white dark:border-gray-800 shadow-md">
           <div className="w-5 h-5 flex items-center justify-center">
             {notificationType === "mention" && (
@@ -219,9 +197,7 @@ function ActivityItem({
           </div>
         </div>
       </div>
-      {/* Main content */}
       <div className="flex-1 min-w-0">
-        {/* Title - larger, semi-bold font (Teams style) */}
         <div className="mb-1">
           <span
             className={`sidebar-card-text text-base ${
@@ -231,7 +207,6 @@ function ActivityItem({
             {notification.title || senderName}
           </span>
         </div>
-        {/* Message - smaller font below title */}
         <div>
           <span
             className={`text-sm sidebar-card-secondary-text ${
@@ -242,7 +217,6 @@ function ActivityItem({
           </span>
         </div>
       </div>
-      {/* Right side - timestamp and menu */}
       <div className="flex items-center gap-3 ml-2 relative" ref={menuRef}>
         <div className="text-xs sidebar-card-secondary-text whitespace-nowrap">
           {formatTimeAgo(notification.createdAt)}
@@ -255,32 +229,26 @@ function ActivityItem({
           <MoreHorizontal className="w-5 h-5 text-gray-400 group-hover:text-blue-500" />
         </button>
       </div>
-
-      {/* Context Menu - Render using Portal to appear above container */}
       {showMenu &&
         createPortal(
           <>
-            {/* Backdrop to close menu - only closes when clicking directly on backdrop */}
             <div
               className="fixed inset-0 z-[9998]"
               onMouseDown={(e) => {
-                // Only close if clicking directly on the backdrop, not on menu items
                 if (e.target === e.currentTarget) {
                   e.preventDefault();
                   setShowMenu(false);
                 }
               }}
             />
-            {/* Menu */}
             <div
               ref={menuContainerRef}
               className="fixed z-[9999] w-48 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden"
               onClick={(e) => {
-                // Stop propagation to prevent backdrop from closing menu
+                
                 e.stopPropagation();
               }}
               onMouseDown={(e) => {
-                // Prevent mousedown from triggering outside click handler
                 e.stopPropagation();
               }}
               style={{
@@ -333,7 +301,6 @@ function ActivityItem({
     </div>
   );
 }
-
 const Activity = () => {
   const { darkMode } = useTheme();
   const navigate = useNavigate();
@@ -344,7 +311,6 @@ const Activity = () => {
   const [updatingIds, setUpdatingIds] = useState(new Set());
   const [markingAllAsRead, setMarkingAllAsRead] = useState(false);
 
-  // Debounce search input (500ms)
   useEffect(() => {
     const timer = setTimeout(() => {
       setDebouncedSearch(search);
@@ -353,16 +319,16 @@ const Activity = () => {
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Fetch notifications on component mount and when debounced search changes
+
   useEffect(() => {
     fetchNotifications(debouncedSearch);
   }, [debouncedSearch]);
 
-  // Listen for notification refresh events (when mention or reaction happens)
+  
   useEffect(() => {
     const handleRefreshNotifications = () => {
-      // Refresh notifications when mention or reaction events occur
-      // Use current debounced search to maintain search state
+    
+      
       fetchNotifications(debouncedSearch);
     };
 
@@ -384,27 +350,27 @@ const Activity = () => {
       setLoading(true);
       const response = await notificationService.getNotifications(searchQuery);
 
-      // Check if response has data and is successful
+      
       if (response.success && response.data) {
         setNotifications(response.data);
       }
-      // Handle "Notifications not found" case (404) - show empty state instead of error toast
+      
       else if (
         (response.statusCode === 404 || !response.success) &&
         (response.message === "Notifications not found" ||
           response.message?.toLowerCase().includes("not found"))
       ) {
-        // Show empty state UI instead of error toast
+        
         setNotifications([]);
       }
-      // For other error responses, show error toast
+      
       else {
         console.error("Failed to fetch notifications:", response);
         toast.error("Failed to load notifications");
         setNotifications([]);
       }
     } catch (error) {
-      // Check if it's a 404 "Notifications not found" error from axios
+      
       const errorMessage =
         error?.response?.data?.message || error?.message || "";
       const isNotFoundError =
@@ -413,10 +379,10 @@ const Activity = () => {
           errorMessage.toLowerCase().includes("not found"));
 
       if (isNotFoundError) {
-        // Handle "no notifications found" case gracefully - show empty state instead of error toast
+        
         setNotifications([]);
       } else {
-        // For other errors, show error toast
+        
         console.error("Failed to fetch notifications:", error);
         toast.error("Failed to load notifications");
         setNotifications([]);
@@ -428,25 +394,25 @@ const Activity = () => {
 
   const handleMarkAsRead = useCallback(
     async (notificationId) => {
-      // Prevent duplicate updates
+      
       if (updatingIds.has(notificationId)) return;
 
       const notification = notifications.find((n) => n._id === notificationId);
       const isCurrentlyUnread = !notification?.isRead;
-      // Determine the new read state: if currently unread, mark as read (true), otherwise mark as unread (false)
+      
       const newIsRead = isCurrentlyUnread;
 
       try {
         setUpdatingIds((prev) => new Set(prev).add(notificationId));
 
-        // Call API for both read and unread operations
+        
         const response = await notificationService.updateNotification(
           notificationId,
           newIsRead
         );
 
         if (response.success) {
-          // Update local state
+        
           setNotifications((prev) =>
             prev.map((notif) =>
               notif._id === notificationId
@@ -455,15 +421,14 @@ const Activity = () => {
             )
           );
 
-          // Update unread notification count in sidebar
-          // Fetch updated count from backend (works for both read and unread)
+      
           try {
             const userStr = localStorage.getItem("user");
             if (userStr) {
               const user = JSON.parse(userStr);
               const userId = user?._id || user?.id;
 
-              // Dynamically import socketService to avoid circular dependencies
+              
               const socketService = (
                 await import("../../services/socketService")
               ).default;
@@ -497,7 +462,6 @@ const Activity = () => {
         );
 
         if (response.success) {
-          // Remove notification from local state
           const deletedNotification = notifications.find(
             (notif) => notif._id === notificationId
           );
@@ -505,7 +469,6 @@ const Activity = () => {
             prev.filter((notif) => notif._id !== notificationId)
           );
 
-          // Update unread notification count if deleted notification was unread
           if (deletedNotification && !deletedNotification.isRead) {
             try {
               const userStr = localStorage.getItem("user");
@@ -513,7 +476,6 @@ const Activity = () => {
                 const user = JSON.parse(userStr);
                 const userId = user?._id || user?.id;
 
-                // Dynamically import socketService to avoid circular dependencies
                 const socketService = (
                   await import("../../services/socketService")
                 ).default;
@@ -526,8 +488,6 @@ const Activity = () => {
             }
           }
 
-          // Refresh activity API to get updated notification list
-          // This ensures the UI reflects the latest state from the backend
           await fetchNotifications(debouncedSearch);
 
           toast.success("Notification deleted successfully");
@@ -543,12 +503,10 @@ const Activity = () => {
   const handleNavigateToChat = useCallback(
     async (notification) => {
       try {
-        // First, mark notification as read (this will also update the count)
         if (!notification.isRead) {
           await handleMarkAsRead(notification._id);
         }
 
-        // Navigate to chat window with messageId in state
         navigate(`/chatwindow/${notification.chatHeadId}`, {
           state: {
             highlightMessageId: notification.messageId,
@@ -569,19 +527,16 @@ const Activity = () => {
       const response = await notificationService.markAllAsRead();
 
       if (response.success) {
-        // Update all notifications to read
         setNotifications((prev) =>
           prev.map((notif) => ({ ...notif, isRead: true }))
         );
 
-        // Update unread notification count in sidebar
         try {
           const userStr = localStorage.getItem("user");
           if (userStr) {
             const user = JSON.parse(userStr);
             const userId = user?._id || user?.id;
 
-            // Dynamically import socketService to avoid circular dependencies
             const socketService = (
               await import("../../services/socketService")
             ).default;
@@ -603,14 +558,11 @@ const Activity = () => {
     }
   }, []);
 
-  // No need for client-side filtering since API handles search
-  // Use notifications directly as they're already filtered by the API
   const filteredNotifications = notifications;
 
   return (
     <div className="flex justify-center min-h-screen sidebar-bg sidebar-text transition-colors py-10 px-2">
       <div className="w-full max-w-4xl">
-        {/* Header */}
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8 px-2 md:px-0">
           <h2 className="font-semibold text-2xl tracking-tight mb-2 md:mb-0">
             Activity & Notifications
@@ -640,38 +592,29 @@ const Activity = () => {
           </div>
         </div>
 
-        {/* Activity List Card */}
         <div className="rounded-2xl overflow-hidden shadow-lg bg-card-bg">
           {loading ? (
-            // Skeleton Loader - matches notification item layout
             <>
               {[1, 2, 3, 4, 5, 6].map((index) => (
                 <div key={index} className="flex items-center gap-4 px-6 py-4">
-                  {/* Unread indicator dot space */}
                   <div className="flex-shrink-0 w-2 h-2"></div>
 
-                  {/* Avatar skeleton */}
                   <div className="relative flex-shrink-0">
                     <Skeleton className="w-11 h-11 rounded-full bg-gray-200 dark:bg-gray-700" />
-                    {/* Notification type icon skeleton */}
                     <div className="absolute -bottom-0.5 -right-0.5">
                       <Skeleton className="w-5 h-5 rounded-full bg-gray-300 dark:bg-gray-600" />
                     </div>
                   </div>
 
-                  {/* Main content skeleton */}
                   <div className="flex-1 min-w-0">
-                    {/* Title skeleton */}
                     <div className="mb-1">
                       <Skeleton className="h-4 w-48 bg-gray-200 dark:bg-gray-700" />
                     </div>
-                    {/* Message skeleton */}
                     <div>
                       <Skeleton className="h-3 w-64 bg-gray-200 dark:bg-gray-700" />
                     </div>
                   </div>
 
-                  {/* Right side - timestamp and menu skeleton */}
                   <div className="flex items-center gap-3 ml-2">
                     <Skeleton className="h-3 w-16 bg-gray-200 dark:bg-gray-700" />
                     <Skeleton className="w-8 h-8 rounded-full bg-gray-200 dark:bg-gray-700" />
@@ -708,5 +651,4 @@ const Activity = () => {
     </div>
   );
 };
-
 export default Activity;

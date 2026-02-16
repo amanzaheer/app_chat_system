@@ -33,7 +33,6 @@ export const SidebarProvider = ({
     [onOpenChange, open]
   );
 
-  // Support global toggle event so other components can toggle the sidebar
   React.useEffect(() => {
     const handler = () => setOpen((v) => !v);
     window.addEventListener("toggle-mini-sidebar", handler);
@@ -53,13 +52,11 @@ export const Sidebar = ({ children, className = "", collapsible = "icon" }) => {
 
   return (
     <>
-      {/* Backdrop overlay when sidebar is open - only covers area outside sidebar */}
       {open && (
         <div
           className="fixed inset-0 bg-black bg-opacity-50 z-40"
-          style={{ left: "256px" }} // Start backdrop after sidebar width
+          style={{ left: "256px" }}
           onClick={() => {
-            // Close sidebar when clicking on backdrop
             window.dispatchEvent(new Event("toggle-mini-sidebar"));
           }}
         />
@@ -75,25 +72,20 @@ export const Sidebar = ({ children, className = "", collapsible = "icon" }) => {
     </>
   );
 };
-
 export const SidebarHeader = ({ children, className = "" }) => (
   <div className={`p-3 flex-shrink-0 ${className}`}>{children}</div>
 );
-
 export const SidebarFooter = ({ children, className = "" }) => (
   <div className={`p-3 mt-auto flex-shrink-0 ${className}`}>{children}</div>
 );
-
 export const SidebarContent = ({ children, className = "" }) => (
   <div className={`flex-1 overflow-y-auto scrollbar-hide ${className}`}>
     {children}
   </div>
 );
-
 export const SidebarGroup = ({ children, className = "" }) => (
   <div className={`px-2 py-2 ${className}`}>{children}</div>
 );
-
 export const SidebarGroupLabel = ({ children, className = "" }) => {
   const { open } = useSidebar();
   return (
@@ -106,19 +98,15 @@ export const SidebarGroupLabel = ({ children, className = "" }) => {
     </div>
   );
 };
-
 export const SidebarGroupContent = ({ children, className = "" }) => (
   <div className={`flex flex-col gap-1 ${className}`}>{children}</div>
 );
-
 export const SidebarMenu = ({ children, className = "" }) => (
   <nav className={`flex flex-col gap-1 ${className}`}>{children}</nav>
 );
-
 export const SidebarMenuItem = ({ children, className = "" }) => (
   <div className={`w-full ${className}`}>{children}</div>
 );
-
 export const SidebarMenuButton = ({
   children,
   className = "",

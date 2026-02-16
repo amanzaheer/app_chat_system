@@ -23,7 +23,7 @@ export default function GroupDetailsModal({
   const modalRef = useRef(null);
   const { getUserStatus: getReduxUserStatus } = useUserStatus();
 
-  // Fetch group details when modal opens
+
   useEffect(() => {
     if (open && chatHeadId) {
       fetchGroupDetails();
@@ -42,9 +42,7 @@ export default function GroupDetailsModal({
     } finally {
       setLoading(false);
     }
-  };
-
-  // Handle outside click to close
+  }
   useEffect(() => {
     if (!open) return;
 
@@ -64,7 +62,7 @@ export default function GroupDetailsModal({
     };
   }, [open, onClose]);
 
-  // Handle Escape key
+  
   useEffect(() => {
     if (!open) return;
 
@@ -80,11 +78,11 @@ export default function GroupDetailsModal({
 
   if (!open) return null;
 
-  // Calculate modal position (below the group details button, Teams-style)
-  const modalWidth = 320; // w-[320px]
+  
+  const modalWidth = 320; 
   const getModalLeft = () => {
     if (position?.x === undefined) return "0px";
-    // Position so that 80% of modal is to the left of icon center, 20% to the right
+    
     const leftOffset = modalWidth * 0.8;
     const modalLeft = position.x - leftOffset;
     const minLeft = 8;
@@ -102,7 +100,7 @@ export default function GroupDetailsModal({
     zIndex: 50,
   };
 
-  // Get current user ID
+  
   const currentUserId = (() => {
     try {
       const user = JSON.parse(localStorage.getItem("user") || "{}");
@@ -112,7 +110,7 @@ export default function GroupDetailsModal({
     }
   })();
 
-  // Get user display name
+  
   const getUserDisplayName = (user) => {
     if (user.name) return user.name;
     if (user.userInfo) {
@@ -125,7 +123,7 @@ export default function GroupDetailsModal({
     return user.email || "User";
   };
 
-  // Get user initials
+  
   const getUserInitials = (user) => {
     const name = getUserDisplayName(user);
     const parts = name.split(" ").filter(Boolean);
@@ -134,13 +132,10 @@ export default function GroupDetailsModal({
     }
     return name[0]?.toUpperCase() || "U";
   };
-
-  // Get user online status - scalable approach with priority order
   const getUserOnlineStatus = (userId, user) => {
     if (!userId) return "offline";
 
-    // Priority 1: Check status directly from API response (groupDetails API)
-    // API returns status as "online" or "offline" directly on user object
+
     if (
       user &&
       user.status &&
@@ -149,8 +144,7 @@ export default function GroupDetailsModal({
       return user.status;
     }
 
-    // Priority 2: Check Redux state for real-time updates (from socket events)
-    // This ensures status updates in real-time when users connect/disconnect
+
     const reduxStatus = getReduxUserStatus(userId);
     if (
       reduxStatus &&
@@ -159,25 +153,22 @@ export default function GroupDetailsModal({
       return reduxStatus.status;
     }
 
-    // Priority 3: Fallback to userInfo.status === "active" (backward compatibility)
+    
     if (user?.userInfo?.status === "active") {
       return "online";
     }
 
-    // Priority 4: Default to offline if no status found
     return "offline";
   };
 
   const users = groupDetails?.users || [];
   const userCount = users.length;
-
   return (
     <div
       ref={modalRef}
       className="absolute w-[320px] rounded-lg sidebar-bg sidebar-text border sidebar-border shadow-xl overflow-hidden"
       style={modalStyle}
     >
-      {/* Header */}
       <div className="flex items-center justify-between p-4 border-b sidebar-border">
         <div className="flex items-center gap-2">
           <Users className="h-5 w-5 sidebar-secondary-text" />
@@ -194,7 +185,6 @@ export default function GroupDetailsModal({
         </button>
       </div>
 
-      {/* Content */}
       <div className="max-h-[400px] overflow-y-auto">
         {loading ? (
           <div className="p-4 text-center sidebar-secondary-text">
@@ -202,23 +192,19 @@ export default function GroupDetailsModal({
           </div>
         ) : (
           <>
-            {/* Users List */}
             <div className="p-2">
               {users.map((user) => {
                 const userId = user._id || user.id;
                 const displayName = getUserDisplayName(user);
                 const initials = getUserInitials(user);
                 const isCurrentUser = userId === currentUserId;
-                // Pass user object to get status from API response
                 const onlineStatus = getUserOnlineStatus(userId, user);
                 const profileImage = user.userInfo?.profileImage;
-
                 return (
                   <div
                     key={userId}
                     className="flex items-center gap-3 p-2 rounded sidebar-hover transition-colors"
                   >
-                    {/* Avatar */}
                     <div className="relative flex-shrink-0">
                       {profileImage ? (
                         <ImageAvatar
@@ -233,13 +219,11 @@ export default function GroupDetailsModal({
                           {initials}
                         </div>
                       )}
-                      {/* Online status indicator */}
                       {onlineStatus === "online" && (
                         <div className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-green-500 border-2 sidebar-bg"></div>
                       )}
                     </div>
 
-                    {/* User Info */}
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
                         <span className="text-sm font-medium sidebar-text truncate">
@@ -274,10 +258,8 @@ export default function GroupDetailsModal({
               })}
             </div>
 
-            {/* Separator */}
             <div className="border-t sidebar-border my-1"></div>
 
-            {/* Action Buttons */}
             <div className="p-2 space-y-1">
               <button className="w-full flex items-center gap-3 px-3 py-2.5 rounded sidebar-text hover:bg-sidebar-hover transition text-left">
                 <Link2 className="h-4 w-4 sidebar-secondary-text" />

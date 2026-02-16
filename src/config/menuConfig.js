@@ -17,52 +17,43 @@ import {
   Timer,
   Bell,
   Megaphone,
+  Flag,
 } from "lucide-react";
-
-// Menu configuration with permission mappings
-// Each menu item can have:
-// - permission: string (required permission to show item, empty string = no permission required)
-// - children: array (nested menu items)
-//
-// IMPORTANT: Update permission strings below to match your backend permission format
-// Backend returns permissions like: "manage_users", "view_users", "manage_roles", etc.
-// Map these to your menu items accordingly
-// Example: If backend has "view_users", use "view_users" or map it to "users" based on your logic
 export const menuConfig = [
   {
     to: "/",
     label: "Home",
     Icon: Home,
     type: "single",
-    permission: "", // No permission required - always visible
+    permission: "", 
   },
   {
     to: "/chatwindow",
     label: "Chats",
     Icon: MessageSquare,
     type: "single",
-    permission: "chats", // Requires 'chats' permission
+    permission: "chats", 
   },
   {
     to: "/calls",
     label: "Calls",
     Icon: Phone,
     type: "single",
-    permission: "calls", // Requires 'calls' permission
+    permission: "calls",
   },
   {
     to: "/meeting",
     label: "Meet",
     Icon: Video,
     type: "single",
-    permission: "meet", // Backend uses "meet" (singular) as the permission key
+    permission: "meet", 
   },
   {
     id: "cruds",
     label: "Super Admin",
     Icon: ShieldUser,
     type: "dropdown",
-    permission: "", // Parent permission - show if any child has permission
+    permission: "", 
     items: [
       {
         to: "/projects",
@@ -86,7 +77,7 @@ export const menuConfig = [
         to: "/merchants",
         label: "Merchants",
         Icon: Store,
-        permission: "merchant", // Backend uses "merchant" (singular) as the main permission key
+        permission: "merchant",
       },
       {
         to: "/departments",
@@ -119,6 +110,12 @@ export const menuConfig = [
         permission: "tasks",
       },
       {
+        to: "/task-status",
+        label: "Task Status",
+        Icon: Flag,
+        permission: "task_status",
+      },
+      {
         to: "/task-assignments",
         label: "Task Assignments",
         Icon: CheckCircle,
@@ -137,7 +134,7 @@ export const menuConfig = [
     label: "Activity",
     Icon: Bell,
     type: "single",
-    permission: "activity", // Requires 'activity' permission
+    permission: "activity", 
   },
 
    {
@@ -145,32 +142,29 @@ export const menuConfig = [
     label: "Announcement",
     Icon: Megaphone,
     type: "single",
-    permission: "announcements", // Requires 'announcements' permission
+    permission: "announcements", 
   },
-  // Note: Profile and Settings are handled in UserProfile dropdown component
-  // They are not shown in main sidebar menu
+  
 ];
-
-// Route permission mappings for App.jsx
-// Uses view_all_* permissions for table pages to check if user can view the page
 export const routePermissions = {
   "/": "",
   "/chatwindow": "chats",
   "/calls": "calls",
-  "/meeting": "meet", // Backend uses "meet" (singular) as the permission key
-  "/projects": "view_all_projects", // Requires view_all_projects permission
-  "/roles": "view_all_roles", // Requires view_all_roles permission
-  "/permissions": "view_all_permissions", // Requires view_all_permissions permission
-  "/merchants": "view_all_merchants", // Requires view_all_merchants permission
-  "/departments": "view_all_departments", // Requires view_all_departments permission
-  "/users": "view_all_users", // Requires view_all_users permission
+  "/meeting": "meet", 
+  "/projects": "view_all_projects", 
+  "/roles": "view_all_roles", 
+  "/permissions": "view_all_permissions", 
+  "/merchants": "view_all_merchants", 
+  "/departments": "view_all_departments", 
+  "/users": "view_all_users", 
   "/team-members": "team_members",
   "/integrations": "integrations",
   "/tasks": "tasks",
+  "/task-status": "view_all_task_statuses",
   "/task-assignments": "task_assignments",
   "/user-tasks": "user_tasks",
   "/activity": "activity",
   "/announcements": "announcements",
-  "/profile": "profile", // Protected route - shown in avatar dropdown
-  "/setting": "settings", // Protected route - shown in avatar dropdown
+  "/profile": "profile", 
+  "/setting": "settings", 
 };

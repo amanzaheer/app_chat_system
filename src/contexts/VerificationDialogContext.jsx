@@ -1,7 +1,5 @@
 import React, { createContext, useContext, useState } from "react";
-
 const VerificationDialogContext = createContext();
-
 export const useVerificationDialog = () => {
   const context = useContext(VerificationDialogContext);
   if (!context) {
@@ -11,7 +9,6 @@ export const useVerificationDialog = () => {
   }
   return context;
 };
-
 export const VerificationDialogProvider = ({ children }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [email, setEmail] = useState("");
@@ -24,14 +21,12 @@ export const VerificationDialogProvider = ({ children }) => {
     setOnDismiss(() => dismissHandler);
     setIsOpen(true);
   };
-
   const closeDialog = () => {
     setIsOpen(false);
     setEmail("");
     setOnVerify(null);
     setOnDismiss(null);
   };
-
   const value = {
     isOpen,
     email,
@@ -40,7 +35,6 @@ export const VerificationDialogProvider = ({ children }) => {
     openDialog,
     closeDialog,
   };
-
   return (
     <VerificationDialogContext.Provider value={value}>
       {children}

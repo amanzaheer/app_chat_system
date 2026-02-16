@@ -1,34 +1,26 @@
-// File: src/features/meet/Meet.jsx
 import React, { useState } from "react";
 import { Link2, Calendar, Hash, ExternalLink } from "lucide-react";
 import { toast } from "react-toastify";
 
 export default function Meet() {
   const [activeButton, setActiveButton] = useState("create-link");
-
   const baseBtn =
     "px-6 py-4 rounded-lg font-medium flex items-center gap-3 transition-all duration-200";
   const primaryBtn = "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg";
-  const outlineBtn = "border sidebar-border sidebar-text sidebar-hover";
+  const outlineBtn = " sidebar-border sidebar-text sidebar-hover";
   const activeBtn = "bg-indigo-600 text-white hover:bg-indigo-700 shadow-lg";
-
   const handleButtonClick = (buttonName) => {
     setActiveButton(buttonName);
     toast.info("This functionality coming soon!");
   };
-
   const handleLinkClick = (e, message) => {
     e.preventDefault();
     toast.info(message);
   };
-
   return (
     <div className="sidebar-bg sidebar-text min-h-screen flex justify-center">
       <div className="max-w-4xl w-full p-8">
-        {/* Header */}
         <h1 className="text-3xl font-bold mb-8 sidebar-text">Meet</h1>
-
-        {/* Action Buttons */}
         <div className="flex flex-col sm:flex-row gap-4 mb-12">
           <button
             onClick={() => handleButtonClick("create-link")}
@@ -39,7 +31,6 @@ export default function Meet() {
             <Link2 className="h-5 w-5" />
             <span>Create a meeting link</span>
           </button>
-
           <button
             onClick={() => handleButtonClick("schedule")}
             className={`${baseBtn} ${
@@ -49,7 +40,6 @@ export default function Meet() {
             <Calendar className="h-5 w-5" />
             <span>Schedule a meeting</span>
           </button>
-
           <button
             onClick={() => handleButtonClick("join-id")}
             className={`${baseBtn} ${
@@ -61,14 +51,12 @@ export default function Meet() {
           </button>
         </div>
 
-        {/* Meeting Links Section */}
         <div className="mb-8">
           <h2 className="text-xl font-semibold sidebar-text mb-4">
             Meeting links
           </h2>
           <div className="rounded-xl p-6 shadow-lg sidebar-card-bg sidebar-card-border border">
             <div className="flex items-start gap-4">
-              {/* Colorful icon similar to the image */}
               <div className="flex-shrink-0">
                 <div className="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 via-orange-400 to-yellow-400 flex items-center justify-center">
                   <Link2 className="h-6 w-6 text-white" />
@@ -93,7 +81,6 @@ export default function Meet() {
           </div>
         </div>
 
-        {/* Scheduled Meetings Section */}
         <div>
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold sidebar-text">
@@ -110,7 +97,6 @@ export default function Meet() {
               View in calendar
             </a>
           </div>
-          {/* Placeholder for scheduled meetings list */}
           <div className="rounded-xl p-6 shadow-lg sidebar-card-bg sidebar-card-border border">
             <p className="sidebar-card-secondary-text text-sm">
               No scheduled meetings

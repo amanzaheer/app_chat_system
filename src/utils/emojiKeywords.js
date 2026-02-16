@@ -1,5 +1,4 @@
 export const emojiKeywords = [
-  // Emotions & Feelings - Premium emojis
   { keyword: "happy", emoji: "😊", category: "emotions" },
   { keyword: "sad", emoji: "😢", category: "emotions" },
   { keyword: "angry", emoji: "😠", category: "emotions" },
@@ -56,8 +55,6 @@ export const emojiKeywords = [
   { keyword: "shush", emoji: "🤫", category: "emotions" },
   { keyword: "quiet", emoji: "🤫", category: "emotions" },
   { keyword: "hush", emoji: "🤫", category: "emotions" },
-
-  // Greetings & Common - Premium emojis
   { keyword: "hello", emoji: "👋", category: "greetings" },
   { keyword: "hi", emoji: "👋", category: "greetings" },
   { keyword: "hey", emoji: "👋", category: "greetings" },
@@ -73,8 +70,6 @@ export const emojiKeywords = [
   { keyword: "welcome", emoji: "👋", category: "greetings" },
   { keyword: "good", emoji: "👍", category: "greetings" },
   { keyword: "nice", emoji: "👍", category: "greetings" },
-
-  // Time & Status
   { keyword: "morning", emoji: "🌅", category: "time" },
   { keyword: "good morning", emoji: "🌅", category: "time" },
   { keyword: "afternoon", emoji: "☀️", category: "time" },
@@ -87,8 +82,6 @@ export const emojiKeywords = [
   { keyword: "work", emoji: "💼", category: "time" },
   { keyword: "working", emoji: "💼", category: "time" },
   { keyword: "busy", emoji: "💼", category: "time" },
-
-  // Food & Drink
   { keyword: "food", emoji: "🍔", category: "food" },
   { keyword: "eat", emoji: "🍽️", category: "food" },
   { keyword: "eating", emoji: "🍽️", category: "food" },
@@ -100,8 +93,6 @@ export const emojiKeywords = [
   { keyword: "drink", emoji: "🥤", category: "food" },
   { keyword: "cake", emoji: "🎂", category: "food" },
   { keyword: "birthday", emoji: "🎂", category: "food" },
-
-  // Activities
   { keyword: "game", emoji: "🎮", category: "activities" },
   { keyword: "gaming", emoji: "🎮", category: "activities" },
   { keyword: "play", emoji: "🎮", category: "activities" },
@@ -116,8 +107,6 @@ export const emojiKeywords = [
   { keyword: "plane", emoji: "✈️", category: "activities" },
   { keyword: "car", emoji: "🚗", category: "activities" },
   { keyword: "bike", emoji: "🚲", category: "activities" },
-
-  // Weather
   { keyword: "sun", emoji: "☀️", category: "weather" },
   { keyword: "sunny", emoji: "☀️", category: "weather" },
   { keyword: "rain", emoji: "🌧️", category: "weather" },
@@ -130,8 +119,6 @@ export const emojiKeywords = [
   { keyword: "snowy", emoji: "❄️", category: "weather" },
   { keyword: "storm", emoji: "⛈️", category: "weather" },
   { keyword: "thunder", emoji: "⛈️", category: "weather" },
-
-  // Objects & Things
   { keyword: "money", emoji: "💰", category: "objects" },
   { keyword: "dollar", emoji: "💰", category: "objects" },
   { keyword: "gift", emoji: "🎁", category: "objects" },
@@ -144,8 +131,6 @@ export const emojiKeywords = [
   { keyword: "email", emoji: "📧", category: "objects" },
   { keyword: "message", emoji: "💬", category: "objects" },
   { keyword: "chat", emoji: "💬", category: "objects" },
-
-  // Animals
   { keyword: "dog", emoji: "🐶", category: "animals" },
   { keyword: "cat", emoji: "🐱", category: "animals" },
   { keyword: "bird", emoji: "🐦", category: "animals" },
@@ -154,8 +139,6 @@ export const emojiKeywords = [
   { keyword: "tiger", emoji: "🐯", category: "animals" },
   { keyword: "bear", emoji: "🐻", category: "animals" },
   { keyword: "panda", emoji: "🐼", category: "animals" },
-
-  // Common Reactions - Premium emojis
   { keyword: "yes", emoji: "✅", category: "reactions" },
   { keyword: "no", emoji: "❌", category: "reactions" },
   { keyword: "check", emoji: "✅", category: "reactions" },
@@ -195,12 +178,7 @@ export const emojiKeywords = [
   { keyword: "glowing", emoji: "⭐", category: "reactions" },
 ];
 
-/**
- * Find emoji suggestions based on a word
- * @param {string} word - The word to search for
- * @param {number} maxResults - Maximum number of suggestions to return
- * @returns {Array} Array of emoji objects matching the word (deduplicated)
- */
+
 export function findEmojiSuggestions(word, maxResults = 8) {
   if (!word || word.trim().length === 0) {
     return [];
@@ -246,12 +224,7 @@ export function findEmojiSuggestions(word, maxResults = 8) {
   return uniqueEmojis.slice(0, maxResults);
 }
 
-/**
- * Extract the last word from text at cursor position
- * @param {string} text - The full text
- * @param {number} cursorPosition - Current cursor position
- * @returns {Object|null} Object with word and startIndex, or null if no word found
- */
+
 export function extractLastWord(text, cursorPosition) {
   if (!text || cursorPosition < 0) {
     return null;

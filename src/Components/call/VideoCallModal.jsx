@@ -27,12 +27,11 @@ import { useCallContext } from "../../contexts/CallContext";
 import userService from "../../services/userService";
 import socketService from "../../services/socketService";
 
-// ---------------- UTILITY ----------------
+
 function pad(n) {
   return n < 10 ? `0${n}` : n;
 }
 
-// ---------------- INNER VIDEO COMPONENT ----------------
 function InnerVideoComponents({
   isMicOn,
   isVideoOn,
@@ -55,7 +54,7 @@ function InnerVideoComponents({
   const [newJoins, setNewJoins] = useState({});
   const [participants, setParticipants] = useState([]);
 
-  // ---------------- LOCAL MEDIA CONTROL ----------------
+
   useEffect(() => {
     if (!roomConnected || !localParticipant) return;
     localParticipant.setMicrophoneEnabled(isMicOn);
@@ -71,7 +70,7 @@ function InnerVideoComponents({
     localParticipant.setScreenShareEnabled(isSharingScreen);
   }, [roomConnected, isSharingScreen, localParticipant]);
 
-  // ---------------- HIGHLIGHT NEW PARTICIPANTS ----------------
+  
   useEffect(() => {
     if (!room) return;
 
@@ -93,7 +92,7 @@ function InnerVideoComponents({
     room.on("participantConnected", handleParticipantConnected);
     room.on("participantDisconnected", handleParticipantLeft);
 
-    // initial participants
+   
     setParticipants(Array.from(room.participants.values()));
 
     return () => {
@@ -173,7 +172,7 @@ function InnerVideoComponents({
         </Draggable>
       )}
 
-      {/* ---------------- CONTROLS ---------------- */}
+      
       <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-3 bg-black/50 p-2 rounded items-center">
         <button onClick={toggleMic} className="text-white">{isMicOn ? <Mic /> : <MicOff />}</button>
         <button onClick={toggleVideo} className="text-white">{isVideoOn ? <Video /> : <VideoOff />}</button>
@@ -217,7 +216,7 @@ function InnerVideoComponents({
   );
 }
 
-// ---------------- MAIN COMPONENT ----------------
+
 export default function VideoCallModal({
   open,
   onClose,
@@ -235,7 +234,7 @@ export default function VideoCallModal({
   const [callId, setCallId] = useState("");
   const [connected, setConnected] = useState(false);
   const [showChat, setShowChatState] = useState(() => {
-    // Initialize from localStorage
+    
     try {
       const saved = localStorage.getItem("callChatPanelOpen");
       return saved ? JSON.parse(saved) : false;
@@ -255,8 +254,6 @@ export default function VideoCallModal({
   const intervalRef = useRef(null);
   const roomRef = useRef(null);
   const isForceLeavingRef = useRef(false);
-
-  // Wrapper to persist showChat state
   const setShowChat = (value) => {
     const newValue = typeof value === "function" ? value(showChat) : value;
     setShowChatState(newValue);
@@ -266,33 +263,13 @@ export default function VideoCallModal({
   const { darkMode } = useTheme();
   const { minimizeCall, updateMinimizedCall } = useCallContext();
   const { endMinimizedCall } = useCallContext();
-
-  // ---------------- INIT ----------------
-  // useEffect(() => {
-  //   if (open && chatHeadId) initializeCall();
-  //   if (!open) cleanupCall();
-  //   return cleanupCall;
-  // }, [open, chatHeadId]);
-
-
-//   useEffect(() => {
-//   if (open && chatHeadId) {
-//     setIsVisuallyHidden(false); // ✅ reset from previous call
-//     initializeCall();
-//   }
-
-//   if (!open) cleanupCall();
-
-//   return cleanupCall;
-// }, [open, chatHeadId]);
-
 useEffect(() => {
   if (isForceLeavingRef.current) return;
 
   if (open && chatHeadId) {
     setIsVisuallyHidden(false);
 
-    // ✅ DO NOT re-init if already connected
+   
     if (!connected && !liveKitToken) {
       initializeCall();
     }
@@ -310,7 +287,7 @@ useEffect(() => {
   const handleGlobalLeave = async (e) => {
     console.log("Global leave call triggered:", e.detail);
 
-    await handleLeaveCall(); // SAME function used by button
+    await handleLeaveCall(); 
   };
 
   window.addEventListener("leave-call", handleGlobalLeave);
@@ -321,15 +298,7 @@ useEffect(() => {
 }, [callId]);
 
 
-// useEffect(() => {
-//   const handleGlobalLeave = async () => {
-//     isForceLeavingRef.current = true;
-//     await handleLeaveCall();
-//   };
 
-//   window.addEventListener("leave-call", handleGlobalLeave);
-//   return () => window.removeEventListener("leave-call", handleGlobalLeave);
-// }, [callId]);
 
 
 
@@ -344,7 +313,7 @@ useEffect(() => {
     if (data.showChat !== undefined) {
       setShowChat(data.showChat);
     } else {
-      // Restore from localStorage if not provided in event
+  
       try {
         const saved = localStorage.getItem("callChatPanelOpen");
         if (saved) {
@@ -361,27 +330,6 @@ useEffect(() => {
     window.removeEventListener("restore-call", handleRestoreCall);
 }, [showChat]);
 
-
-// useEffect(() => {
-//   const handleGlobalLeave = async (e) => {
-//     console.log("Global leave triggered:", e.detail);
-
-//     endMinimizedCall();        // ✅ reset minimized state
-//     setIsVisuallyHidden(false); // ✅ reset UI visibility
-
-//     await handleLeaveCall();   // socket + cleanup
-//   };
-
-//   window.addEventListener("leave-call", handleGlobalLeave);
-
-//   return () => {
-//     window.removeEventListener("leave-call", handleGlobalLeave);
-//   };
-// }, [callId]);
-
-
-
-  // ---------------- TIMER ----------------
   useEffect(() => {
     if (open && connected) {
       intervalRef.current = setInterval(() => setSeconds((s) => s + 1), 1000);
@@ -393,7 +341,7 @@ useEffect(() => {
     if (connected) updateMinimizedCall({ duration: seconds });
   }, [seconds, connected]);
 
-  // ---------------- SOCKET LISTENERS ----------------
+ 
   useEffect(() => {
     if (!open) return;
 
@@ -420,7 +368,7 @@ useEffect(() => {
     };
   }, [open]);
 
-  // ---------------- CALL INIT ----------------
+ 
   const initializeCall = async () => {
     try {
       const res = await socketService.startCall({ chatHeadId, callType: "video" });
@@ -434,86 +382,6 @@ useEffect(() => {
       onClose();
     }
   };
-
-  // ---------------- LEAVE CALL ----------------
-  // const handleLeaveCall = async () => {
-  //   if (!callId) return cleanupCall();
-
-  //   try {
-  //     await socketService.leaveCall(callId);
-  //   } catch (err) {
-  //     console.warn("Error leaving call:", err);
-  //   } finally {
-  //     cleanupCall();
-  //     onClose();
-  //   }
-  // };
-
-
-const handleLeaveCall = async () => {
-  if (!callId) return cleanupCall();
-
-  try {
-    await socketService.leaveCall(callId);
-  } catch (err) {
-    console.warn("Error leaving call:", err);
-  } finally {
-    endMinimizedCall(); // 👈 ensures minimized UI disappears
-    cleanupCall();
-    onClose();
-  }
-};
-
-
-
-// const handleLeaveCall = async () => {
-//   isForceLeavingRef.current = true;
-
-//   if (!callId) {
-//     cleanupCall();
-//     onClose();
-//     return;
-//   }
-
-//   try {
-//     await socketService.leaveCall(callId);
-//   } catch (err) {
-//     console.warn("Error leaving call:", err);
-//   } finally {
-//     endMinimizedCall();
-//     cleanupCall();
-//     onClose();
-//   }
-// };
-
-
-
-  // ---------------- CLEANUP CALL ----------------
-  // const cleanupCall = async () => {
-  //   clearInterval(intervalRef.current);
-  //   setSeconds(0);
-  //   setConnected(false);
-  //   setRoomConnected(false);
-  //   setLiveKitToken("");
-  //   setLiveKitUrl("");
-  //   setCallId("");
-  //   setIsSharingScreen(false);
-  //   setIsMicOn(true);
-  //   setIsVideoOn(true);
-  //   setRaisedHands({});
-  //   setIsRecording(false);
-
-  //   if (roomRef.current) {
-  //     try {
-  //       await roomRef.current.disconnect();
-  //     } catch (err) {
-  //       console.warn("Failed to disconnect LiveKit room:", err);
-  //     }
-  //     roomRef.current = null;
-  //   }
-  // };
-
-
   const cleanupCall = async () => {
   clearInterval(intervalRef.current);
 
@@ -530,11 +398,11 @@ const handleLeaveCall = async () => {
   setRaisedHands({});
   setIsRecording(false);
 
-  setIsVisuallyHidden(false); // ✅ VERY IMPORTANT
-  // setIsVisuallyHidden(true);
+  setIsVisuallyHidden(false); 
+ 
 
 
-  endMinimizedCall(); // ✅ always clear minimized call
+  endMinimizedCall(); 
 
   if (roomRef.current) {
     try {
@@ -548,7 +416,7 @@ const handleLeaveCall = async () => {
 
 
 
-  // ---------------- UI HANDLERS ----------------
+ 
   const toggleMic = () => setIsMicOn((prev) => !prev);
   const toggleVideo = () => setIsVideoOn((prev) => !prev);
   const toggleScreenShare = () => setIsSharingScreen((prev) => !prev);
@@ -671,7 +539,7 @@ const handleLeaveCall = async () => {
               toggleVideo={toggleVideo}
               toggleScreenShare={toggleScreenShare}
               handleAddParticipant={handleAddParticipant}
-              handleLeaveCall={handleLeaveCall} // <- new prop
+              handleLeaveCall={handleLeaveCall} 
             />
           </LiveKitRoom>
         )}

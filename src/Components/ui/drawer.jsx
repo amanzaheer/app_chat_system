@@ -3,7 +3,7 @@ import { X } from "lucide-react";
 import { cn } from "../../lib/utils";
 
 const Drawer = ({ open, onOpenChange, children }) => {
-  // Pass open and onOpenChange to children via React.cloneElement
+  
   return (
     <>
       {React.Children.map(children, (child) => {
@@ -60,12 +60,9 @@ const DrawerContent = React.forwardRef(
     React.useEffect(() => {
       if (open) {
         setIsMounted(true);
-        // Small delay to ensure initial state is set before animation
         requestAnimationFrame(() => {
-          // Animation will trigger via CSS
         });
       } else {
-        // Wait for animation to complete before unmounting
         const timer = setTimeout(() => {
           setIsMounted(false);
         }, 300); // Match transition duration

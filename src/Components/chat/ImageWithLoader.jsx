@@ -37,8 +37,7 @@ const ImageWithLoader = ({
   };
 
   const handleImageError = () => {
-    // Retry a few times with cache-busting before showing failure.
-    // This fixes intermittent failures where refresh succeeds.
+   
     const MAX_RETRIES = 3;
     if (!src) {
       setHasError(true);

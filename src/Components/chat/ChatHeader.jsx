@@ -30,10 +30,10 @@ import GroupDetailsDropdown from "./GroupDetailsDropdown";
 import MessageSearch from "./MessageSearch";
 
 const headerActions = [
-  { icon: Phone, onClick: () => {}, label: "call" },
-  { icon: Video, onClick: () => {}, label: "video" },
+  { icon: Phone, onClick: () => { }, label: "call" },
+  { icon: Video, onClick: () => { }, label: "video" },
   { icon: Search, onClick: null, label: "search-toggle" },
-  { icon: MoreHorizontal, onClick: () => {}, label: "more" },
+  { icon: MoreHorizontal, onClick: () => { }, label: "more" },
 ];
 
 export default function ChatHeader({
@@ -56,7 +56,7 @@ export default function ChatHeader({
   onBack,
   chatHeadId,
   onDeleteChat,
-  // New chat search props
+
   isNewChatMode,
   userSearchQuery,
   setUserSearchQuery,
@@ -69,7 +69,7 @@ export default function ChatHeader({
   nameLoading = false,
   currentUserId,
   isLeft = false,
-  // Message search navigation props
+
   messages = [],
   messageRefs = { current: {} },
 }) {
@@ -102,20 +102,15 @@ export default function ChatHeader({
   });
   const groupDetailsButtonRef = useRef(null);
 
-  // Check if this is a group chat
-  const isGroupChat = Array.isArray(selectedUser);
 
-  // Use Redux for user status management
+  const isGroupChat = Array.isArray(selectedUser)
   const { getUserStatus: getReduxUserStatus } = useUserStatus();
-
-  // Get real-time user status from Redux
   const userStatus = selectedUserId ? getReduxUserStatus(selectedUserId) : null;
   const rawStatus =
     userStatus?.status ||
     (typeof status === "string" ? status.toLowerCase() : "offline");
   const isOnline = rawStatus === "online";
 
-  // WhatsApp-like last seen formatter
   const formatLastSeen = (iso) => {
     try {
       const d = new Date(iso);
@@ -143,7 +138,6 @@ export default function ChatHeader({
     }
   };
 
-  // Display text rules per WhatsApp style
   const displayStatus = (() => {
     if (!userStatus) return status;
     if (isOnline) return "Online";
@@ -151,9 +145,6 @@ export default function ChatHeader({
     return "Offline";
   })();
 
-  // Outside clicks for header menu
-  // Note: MessageSearch handles its own outside clicks
-  // Note: MeetNowDropdown and GroupDetailsDropdown handle their own outside clicks
   useEffect(() => {
     const handle = (e) => {
       if (
@@ -164,7 +155,7 @@ export default function ChatHeader({
       ) {
         setShowHeaderMenu(false);
       }
-      // Removed meetNowDropdown handling - it's handled by the component itself
+
     };
     document.addEventListener("mousedown", handle);
     return () => document.removeEventListener("mousedown", handle);
@@ -175,16 +166,16 @@ export default function ChatHeader({
     setSearchQuery("");
   };
 
-  // Handle CTRL+F / CMD+F keyboard shortcut to open search
+
   useEffect(() => {
     const handleKeyDown = (e) => {
-      // Check for CTRL+F (Windows/Linux) or CMD+F (Mac)
+
       if ((e.ctrlKey || e.metaKey) && e.key === "f") {
         e.preventDefault();
-        // Open search if not already open
+
         if (!showSearch) {
           setShowSearch(true);
-          // Focus will be handled by MessageSearch component's useEffect
+
         }
       }
     };
@@ -192,8 +183,6 @@ export default function ChatHeader({
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [showSearch, setShowSearch]);
-
-  // Determine if Mac for tooltip text
   const isMac =
     navigator.platform.toLowerCase().includes("mac") ||
     navigator.userAgent.toLowerCase().includes("mac");
@@ -202,19 +191,19 @@ export default function ChatHeader({
   const updateMenuPosition = useCallback(() => {
     if (!headerMenuButtonRef.current) return;
     const rect = headerMenuButtonRef.current.getBoundingClientRect();
-    const menuWidth = 200; // minWidth from menu
+    const menuWidth = 200;
     const windowWidth = window.innerWidth;
-    const margin = 8; // Small gap from right edge
+    const margin = 8;
 
-    // Position menu aligned to right edge of button
+
     let x = rect.right - menuWidth;
 
-    // Ensure menu doesn't go off-screen on the left
+
     if (x < margin) {
       x = margin;
     }
 
-    // Ensure menu doesn't go off-screen on the right
+
     if (x + menuWidth > windowWidth - margin) {
       x = windowWidth - menuWidth - margin;
     }
@@ -229,7 +218,7 @@ export default function ChatHeader({
     setShowHeaderMenu((v) => !v);
   };
 
-  // Update menu position on window resize when menu is open
+
   useEffect(() => {
     if (!showHeaderMenu) return;
 
@@ -260,14 +249,14 @@ export default function ChatHeader({
     try {
       localStorage.setItem("blockedUsers", JSON.stringify(arr));
       window.dispatchEvent(new CustomEvent("blocked-updated"));
-    } catch {}
+    } catch { }
   };
 
   const isBlocked = !!(
     selectedUserId && getBlockedUsers().includes(selectedUserId)
   );
 
-  // Resolve group photo for active chat from localStorage chatList
+
   const [groupPhotoUrl, setGroupPhotoUrl] = useState("");
   const [isGroupPhotoUpdating, setIsGroupPhotoUpdating] = useState(false);
   const [expectedNewPhotoUrl, setExpectedNewPhotoUrl] = useState(null);
@@ -288,13 +277,13 @@ export default function ChatHeader({
         } else {
           setGroupPhotoUrl("");
         }
-      } catch {}
+      } catch { }
     };
     resolve();
     const handler = () => resolve();
     window.addEventListener("chat-list-updated", handler);
 
-    // Listen for group photo update events
+
     const handleGroupPhotoUpdating = (event) => {
       const { chatHeadId: updatingChatHeadId } = event.detail || {};
       if (updatingChatHeadId === chatHeadId) {
@@ -305,13 +294,13 @@ export default function ChatHeader({
     const handleGroupPhotoUpdated = (event) => {
       const { chatHeadId: updatedChatHeadId, photoUrl } = event.detail || {};
       if (updatedChatHeadId === chatHeadId) {
-        // Store the expected new photo URL
+
         if (photoUrl) {
           setExpectedNewPhotoUrl(photoUrl);
         }
-        // Resolve the new photo URL from localStorage
+
         resolve();
-        // Don't clear loader here - wait for image to actually load
+
       }
     };
 
@@ -331,20 +320,18 @@ export default function ChatHeader({
     };
   }, [chatHeadId]);
 
-  // Clear loader when the expected new image loads
   useEffect(() => {
     if (!isGroupPhotoUpdating || !expectedNewPhotoUrl) return;
 
-    // Check if the current photo URL matches the expected new URL
     if (groupPhotoUrl === expectedNewPhotoUrl) {
-      // Wait for the image to actually load
+
       const img = new Image();
       img.onload = () => {
         setIsGroupPhotoUpdating(false);
         setExpectedNewPhotoUrl(null);
       };
       img.onerror = () => {
-        // Even on error, clear the loader after a delay
+
         setTimeout(() => {
           setIsGroupPhotoUpdating(false);
           setExpectedNewPhotoUrl(null);
@@ -354,7 +341,7 @@ export default function ChatHeader({
     }
   }, [groupPhotoUrl, expectedNewPhotoUrl, isGroupPhotoUpdating]);
 
-  // Resolve user profile image for one-to-one chats
+
   const [userAvatarUrl, setUserAvatarUrl] = useState("");
   useEffect(() => {
     const resolve = () => {
@@ -376,7 +363,7 @@ export default function ChatHeader({
             setUserAvatarUrl("");
           }
         }
-      } catch {}
+      } catch { }
     };
     resolve();
     const handler = () => resolve();
@@ -393,16 +380,16 @@ export default function ChatHeader({
       if (!selectedUserId) return;
       setIsBlocking(true);
 
-      // Optimistically update blocked state immediately for instant UI feedback
+
       const next = Array.from(new Set([...getBlockedUsers(), selectedUserId]));
       setBlockedUsers(next);
 
-      // Then call the API
+
       await socketService.blockUser(selectedUserId);
 
       toast.success("User blocked successfully");
     } catch (e) {
-      // Revert optimistic update on failure
+
       const current = getBlockedUsers();
       const reverted = current.filter((id) => id !== selectedUserId);
       setBlockedUsers(reverted);
@@ -419,16 +406,16 @@ export default function ChatHeader({
       if (!selectedUserId) return;
       setIsUnblocking(true);
 
-      // Optimistically update unblocked state immediately for instant UI feedback
+
       const next = getBlockedUsers().filter((id) => id !== selectedUserId);
       setBlockedUsers(next);
 
-      // Then call the API
+
       await socketService.unblockUser(selectedUserId);
 
       toast.success("User unblocked successfully");
     } catch (e) {
-      // Revert optimistic update on failure
+
       const current = getBlockedUsers();
       const reverted = Array.from(new Set([...current, selectedUserId]));
       setBlockedUsers(reverted);
@@ -446,12 +433,10 @@ export default function ChatHeader({
         toast.error("Error: No chat ID found");
         return;
       }
-
-      // Call the delete chat head function
       const result = await socketService.deleteChatHead(chatHeadId);
 
       if (result.status) {
-        // Remove the chat from local storage immediately
+
         const savedChatList = localStorage.getItem("chatList");
         if (savedChatList) {
           const chatList = JSON.parse(savedChatList);
@@ -464,25 +449,21 @@ export default function ChatHeader({
           localStorage.setItem("chatList", JSON.stringify(updatedList));
         }
 
-        // Trigger chat list refresh event immediately
         window.dispatchEvent(new Event("chat-list-updated"));
 
-        // Also trigger a custom event for immediate UI update
         window.dispatchEvent(
           new CustomEvent("chat-deleted-immediate", {
             detail: { chatHeadId, success: true },
           }),
         );
 
-        // Call the onDeleteChat callback if provided
         if (onDeleteChat) {
           onDeleteChat();
         } else {
-          // Navigate to chat window without specific chat to show default state
+
           window.location.href = "/chatwindow";
         }
 
-        // Show success message
         toast.success("Chat deleted successfully!");
       } else {
         toast.error(`Failed to delete chat: ${result.message}`);
@@ -504,7 +485,7 @@ export default function ChatHeader({
 
       setIsLeaving(true);
 
-      // Get current user ID from localStorage
+
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       const currentUserId = user._id || user.id;
 
@@ -516,7 +497,6 @@ export default function ChatHeader({
         return;
       }
 
-      // Get socket service
       if (!socketService.socket || !socketService.socket.connected) {
         toast.error("Connection error. Please try again.");
         setIsLeaving(false);
@@ -525,18 +505,17 @@ export default function ChatHeader({
         return;
       }
 
-      // Set up one-time listeners for success and error
       const successHandler = (data) => {
         if (data.status) {
-          // Update the chat in localStorage with isLeft: true instead of removing it
+
           const savedChatList = localStorage.getItem("chatList");
           if (savedChatList) {
             try {
               const chatList = JSON.parse(savedChatList);
               const updatedList = chatList.map((chat) =>
                 chat._id === chatHeadId ||
-                chat.chatHeadId === chatHeadId ||
-                chat.id === chatHeadId
+                  chat.chatHeadId === chatHeadId ||
+                  chat.id === chatHeadId
                   ? { ...chat, isLeft: true }
                   : chat,
               );
@@ -546,25 +525,21 @@ export default function ChatHeader({
             }
           }
 
-          // Trigger chat list refresh event immediately
           window.dispatchEvent(new Event("chat-list-updated"));
 
-          // Dispatch event to refresh messages to show the "left the group" system message
           window.dispatchEvent(
             new CustomEvent("refresh-messages", {
               detail: { chatHeadId },
             }),
           );
 
-          // Show success message
+
           toast.success("Left group successfully!");
 
-          // Note: We stay on the chat window - no navigation
-          // The isLeft state will be updated via chat-list-updated event
-          // All UI elements will be disabled based on isLeft condition
+
         }
 
-        // Clean up listeners
+
         if (socketService.socket) {
           socketService.socket.off("left_group", successHandler);
           socketService.socket.off("group_update_error", errorHandler);
@@ -578,7 +553,7 @@ export default function ChatHeader({
         const errorMessage = errorData?.message || "Failed to leave group";
         toast.error(errorMessage);
 
-        // Clean up listeners
+
         if (socketService.socket) {
           socketService.socket.off("left_group", successHandler);
           socketService.socket.off("group_update_error", errorHandler);
@@ -587,12 +562,9 @@ export default function ChatHeader({
         setShowLeaveConfirm(false);
         setShowHeaderMenu(false);
       };
-
-      // Register listeners (using once to auto-cleanup after first event)
       socketService.socket.once("left_group", successHandler);
       socketService.socket.once("group_update_error", errorHandler);
 
-      // Emit the socket event
       socketService.socket.emit("leave_group", {
         chatHeadId,
         userId: currentUserId,
@@ -623,33 +595,31 @@ export default function ChatHeader({
             : "flex items-center gap-4"
         }
       >
-        {/* Back button (mobile only). Shown for requests or when a chat is open on small screens. */}
         {(onBack ||
           (typeof window !== "undefined" && window.innerWidth < 768)) && (
-          <button
-            onClick={() => {
-              if (onBack) return onBack();
-              // Default mobile back: navigate to chats list route
-              try {
-                if (window.location.pathname.startsWith("/chatwindow/")) {
-                  window.history.pushState({}, "", "/chatwindow");
-                  // Trigger a popstate-like refresh for SPA routers if needed
-                  window.dispatchEvent(new Event("pushstate"));
-                  window.dispatchEvent(new Event("chat-list-updated"));
-                }
-              } catch {}
-            }}
-            className="p-1 rounded sidebar-hover sidebar-secondary-text"
-            aria-label="Back"
-          >
-            <ArrowLeft className="h-6 w-6" />
-          </button>
-        )}
+            <button
+              onClick={() => {
+                if (onBack) return onBack();
+
+                try {
+                  if (window.location.pathname.startsWith("/chatwindow/")) {
+                    window.history.pushState({}, "", "/chatwindow");
+
+                    window.dispatchEvent(new Event("pushstate"));
+                    window.dispatchEvent(new Event("chat-list-updated"));
+                  }
+                } catch { }
+              }}
+              className="p-1 rounded sidebar-hover sidebar-secondary-text"
+              aria-label="Back"
+            >
+              <ArrowLeft className="h-6 w-6" />
+            </button>
+          )}
 
         {isNewChatMode ? (
-          // New chat mode - show search bar (Teams style)
+
           <div className="flex-1 relative">
-            {/* Centered input container, compact and clean */}
             <div className="relative w-[60%] max-w-[720px] mx-auto rounded-2xl border sidebar-card-border sidebar-card-bg shadow-sm">
               <input
                 type="text"
@@ -660,11 +630,10 @@ export default function ChatHeader({
               />
             </div>
 
-            {/* Search results dropdown - Teams style */}
             {showUserSearch && userSearchQuery.trim().length > 0 && (
               <div className="absolute top-full left-1/2 -translate-x-1/2 w-[60%] max-w-[720px] mt-3 rounded-lg shadow-2xl z-[100] max-h-64 overflow-y-auto p-1 sidebar-card-bg border sidebar-card-border">
                 {loadingUsers ? (
-                  // Skeleton loaders while searching
+
                   <>
                     {[1, 2].map((index) => (
                       <div
@@ -680,7 +649,7 @@ export default function ChatHeader({
                     ))}
                   </>
                 ) : searchResults.length > 0 ? (
-                  // Actual search results
+
                   searchResults.map((user) => (
                     <button
                       key={user._id}
@@ -697,9 +666,8 @@ export default function ChatHeader({
                       </div>
                       <div className="min-w-0">
                         <div className="font-medium sidebar-text leading-5 truncate">
-                          {`${user.firstName || ""} ${
-                            user.lastName || ""
-                          }`.trim() ||
+                          {`${user.firstName || ""} ${user.lastName || ""
+                            }`.trim() ||
                             user.username ||
                             user.email}
                         </div>
@@ -712,7 +680,7 @@ export default function ChatHeader({
                     </button>
                   ))
                 ) : (
-                  // No users found
+
                   <div className="px-4 py-3 text-center sidebar-secondary-text">
                     No users found
                   </div>
@@ -721,9 +689,8 @@ export default function ChatHeader({
             )}
           </div>
         ) : (
-          // Regular chat mode
+
           <>
-            {/* Avatar: single letter for user; composite for groups (two initials) */}
             {nameLoading ? (
               <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse flex-shrink-0" />
             ) : Array.isArray(selectedUser) ? (
@@ -734,11 +701,10 @@ export default function ChatHeader({
                       setShowChooseGroupPictureModal(true);
                     }
                   }}
-                  className={`rounded-full transition-transform relative ${
-                    !isLeft
-                      ? "hover:scale-105 cursor-pointer"
-                      : "cursor-default"
-                  }`}
+                  className={`rounded-full transition-transform relative ${!isLeft
+                    ? "hover:scale-105 cursor-pointer"
+                    : "cursor-default"
+                    }`}
                   disabled={isLeft}
                   aria-label="Choose group picture"
                 >
@@ -748,13 +714,12 @@ export default function ChatHeader({
                     </div>
                   )}
                   <ImageAvatar
-                    key={groupPhotoUrl} // Force remount when URL changes to trigger internal loader
+                    key={groupPhotoUrl}
                     src={groupPhotoUrl}
                     alt={selectedUser.label || "Group"}
                     size={48}
-                    className={`shadow border sidebar-border transition-opacity duration-300 ${
-                      isGroupPhotoUpdating ? "opacity-30" : "opacity-100"
-                    }`}
+                    className={`shadow border sidebar-border transition-opacity duration-300 ${isGroupPhotoUpdating ? "opacity-30" : "opacity-100"
+                      }`}
                     fallbackInitial={(selectedUser.label || "G").charAt(0)}
                   />
                 </button>
@@ -765,11 +730,10 @@ export default function ChatHeader({
                       setShowChooseGroupPictureModal(true);
                     }
                   }}
-                  className={`w-12 h-12 relative transition-transform ${
-                    !isLeft
-                      ? "hover:scale-105 cursor-pointer"
-                      : "cursor-default"
-                  }`}
+                  className={`w-12 h-12 relative transition-transform ${!isLeft
+                    ? "hover:scale-105 cursor-pointer"
+                    : "cursor-default"
+                    }`}
                   disabled={isLeft}
                   aria-label="Choose group picture"
                 >
@@ -779,15 +743,11 @@ export default function ChatHeader({
                     </div>
                   )}
                   <div
-                    className={`transition-opacity duration-300 ${
-                      isGroupPhotoUpdating ? "opacity-30" : "opacity-100"
-                    }`}
+                    className={`transition-opacity duration-300 ${isGroupPhotoUpdating ? "opacity-30" : "opacity-100"
+                      }`}
                   >
-                    {/* Get group name initial as fallback (never use "U") */}
                     {(() => {
-                      // Check if we have valid member data
-                      // selectedUser[0] and selectedUser[1] should be non-empty strings (member names)
-                      // If they're missing or invalid, show skeleton loader
+
                       const hasValidMemberData =
                         Array.isArray(selectedUser) &&
                         selectedUser.length >= 2 &&
@@ -796,23 +756,17 @@ export default function ChatHeader({
                         typeof selectedUser[1] === "string" &&
                         selectedUser[1].trim().length > 0;
 
-                      // Get group name initial for comparison
                       const groupNameInitial =
                         selectedUser.label && selectedUser.label.trim()
                           ? selectedUser.label.trim()[0].toUpperCase()
                           : "G";
 
-                      // Calculate initials from member names
                       const firstInitial =
                         selectedUser[0]?.[0]?.toUpperCase() || groupNameInitial;
                       const secondInitial =
                         selectedUser[1]?.[0]?.toUpperCase() || groupNameInitial;
 
-                      // Check if we're using fallback initials (when no members found)
-                      // This happens when ChatWindow.jsx falls back to groupNameInitial twice
-                      // We detect this by checking if both member names are single characters
-                      // and match the group name initial, OR if both initials are the same
-                      // as the group name initial and the member names are very short (likely fallbacks)
+
                       const firstMemberName = selectedUser[0]?.trim() || "";
                       const secondMemberName = selectedUser[1]?.trim() || "";
                       const isUsingFallbackInitials =
@@ -822,14 +776,12 @@ export default function ChatHeader({
                           firstInitial === groupNameInitial &&
                           secondInitial === groupNameInitial);
 
-                      // Show skeleton loader if we don't have valid data or are using fallbacks
+
                       if (isUsingFallbackInitials) {
                         return (
                           <div className="w-12 h-12 rounded-full bg-gray-200 dark:bg-gray-700 animate-pulse flex-shrink-0" />
                         );
                       }
-
-                      // We have valid member data with actual member names, show initials
                       return (
                         <>
                           <div className="absolute -left-1 top-1 w-8 h-8 rounded-full bg-gradient-to-br from-blue-500 to-blue-600 flex items-center justify-center text-sm font-bold text-white shadow-lg">
@@ -868,7 +820,7 @@ export default function ChatHeader({
                     selectedUser
                   )}
                 </h2>
-                {/* Pencil icon for group chats - hide if user has left */}
+              
                 {Array.isArray(selectedUser) && !nameLoading && !isLeft && (
                   <button
                     ref={editGroupNameButtonRef}
@@ -878,14 +830,14 @@ export default function ChatHeader({
                       if (editGroupNameButtonRef.current) {
                         const buttonRect =
                           editGroupNameButtonRef.current.getBoundingClientRect();
-                        // Find the header container (parent with relative positioning)
+
                         const headerContainer =
                           e.currentTarget.closest(".relative");
                         const headerRect =
                           headerContainer?.getBoundingClientRect();
 
                         if (headerRect) {
-                          // Calculate position relative to header container
+
                           const relativeX =
                             buttonRect.left -
                             headerRect.left +
@@ -897,7 +849,7 @@ export default function ChatHeader({
                             y: relativeY,
                           });
                         } else {
-                          // Fallback to viewport-relative positioning
+
                           setEditGroupNamePosition({
                             x: buttonRect.left + buttonRect.width / 2,
                             y: buttonRect.bottom + 8,
@@ -932,10 +884,10 @@ export default function ChatHeader({
       </div>
       {!isNewChatMode && (
         <div className="flex items-center gap-2">
-          {/* For group chats: Show Meet now and People */}
+          
           {isGroupChat ? (
             <>
-              {/* Meet now button - only show if user hasn't left the group */}
+             
               {!isLeft && (
                 <div className="relative">
                   <button
@@ -943,16 +895,15 @@ export default function ChatHeader({
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      // toast.info("This functionality is coming soon");
+
                       if (meetNowButtonRef.current) {
                         const buttonRect =
                           meetNowButtonRef.current.getBoundingClientRect();
 
-                        // Use viewport coordinates (getBoundingClientRect) for fixed positioning
-                        // Position dropdown below the button
+
                         setMeetNowPosition({
-                          x: buttonRect.left, // Left edge of button (viewport coordinate)
-                          y: buttonRect.bottom + 8, // Below button with 8px gap
+                          x: buttonRect.left,
+                          y: buttonRect.bottom + 8,
                         });
                       }
                       setShowMeetNowDropdown((v) => !v);
@@ -1012,13 +963,9 @@ export default function ChatHeader({
                         e.currentTarget.closest(".relative");
                       const headerRect =
                         headerContainer?.getBoundingClientRect();
-
-                      // Use viewport coordinates (getBoundingClientRect) for fixed positioning
-                      // Position dropdown to the LEFT of the button
-                      // buttonRect.right is the right edge of the button in viewport coordinates
                       setGroupDetailsPosition({
-                        x: buttonRect.right, // Right edge of button (viewport coordinate)
-                        y: buttonRect.bottom + 8, // Below button with 8px gap
+                        x: buttonRect.right,
+                        y: buttonRect.bottom + 8,
                       });
                     }
                     setShowGroupDetailsDropdown((v) => !v);
@@ -1059,7 +1006,7 @@ export default function ChatHeader({
               </div>
             </>
           ) : (
-            /* For individual chats: Show regular Phone, Video, Search, and More icons */
+
             <>
               {onVoiceCall && (
                 <button
@@ -1133,7 +1080,6 @@ export default function ChatHeader({
             </>
           )}
 
-          {/* For group chats: Show Search and More menu */}
           {isGroupChat && (
             <>
               <button
@@ -1191,7 +1137,7 @@ export default function ChatHeader({
           )}
         </div>
       )}
-      {/* Message Search Component */}
+      
       <MessageSearch
         showSearch={showSearch}
         setShowSearch={setShowSearch}
@@ -1201,7 +1147,7 @@ export default function ChatHeader({
         messageRefs={messageRefs}
       />
 
-      {/* Chat header menu dropdown/modal */}
+    
       {showHeaderMenu && (
         <div
           ref={headerMenuRef}
@@ -1212,11 +1158,8 @@ export default function ChatHeader({
             minWidth: 200,
           }}
         >
-          {/* User info button - commented out per requirements */}
-          {/* <button className="w-full flex items-center gap-3 px-4 py-2.5 sidebar-text hover:bg-sidebar-hover transition text-left">
-            <User className="h-4 w-4 sidebar-secondary-text" />
-            User info
-          </button> */}
+
+         
           <button
             onClick={() => {
               setShowHeaderMenu(false);
@@ -1227,18 +1170,6 @@ export default function ChatHeader({
             <FileText className="h-4 w-4 sidebar-secondary-text" />
             Media, links and docs
           </button>
-          {/* Starred messages button - commented out per requirements */}
-          {/* <button className="w-full flex items-center gap-3 px-4 py-2.5 sidebar-text hover:bg-sidebar-hover transition text-left">
-            <Star className="h-4 w-4 sidebar-secondary-text" />
-            Starred messages
-          </button> */}
-          {/* Separator after Starred messages - commented out per requirements */}
-          {/* <div className="my-1 border-t sidebar-border" /> */}
-          {/* Report user button - commented out per requirements */}
-          {/* <button className="w-full flex items-center gap-3 px-4 py-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition text-left">
-            <Flag className="h-4 w-4" />
-            Report user
-          </button> */}
           {!Array.isArray(selectedUser) && (
             <button
               className="w-full flex items-center gap-3 px-4 py-2.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 transition text-left"
@@ -1252,12 +1183,6 @@ export default function ChatHeader({
               {isBlocked ? "Unblock user" : "Block user"}
             </button>
           )}
-          {/* Share user profile button - commented out per requirements */}
-          {/* <button className="w-full flex items-center gap-3 px-4 py-2.5 sidebar-text hover:bg-sidebar-hover transition text-left">
-            <Share2 className="h-4 w-4 sidebar-secondary-text" />
-            Share user profile
-          </button> */}
-          {/* Leave group button - only for group chats and if user hasn't left */}
           {isGroupChat && !isLeft && (
             <>
               <div className="my-1 border-t sidebar-border" />
@@ -1287,7 +1212,6 @@ export default function ChatHeader({
         </div>
       )}
 
-      {/* Block confirm modal */}
       {showBlockConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-[440px] rounded-lg p-5 sidebar-bg sidebar-text border sidebar-border">
@@ -1320,7 +1244,6 @@ export default function ChatHeader({
         </div>
       )}
 
-      {/* Unblock confirm modal */}
       {showUnblockConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-[380px] rounded-lg p-5 sidebar-bg sidebar-text border sidebar-border">
@@ -1349,7 +1272,6 @@ export default function ChatHeader({
         </div>
       )}
 
-      {/* Delete chat confirm modal */}
       {showDeleteConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-[440px] rounded-lg p-5 sidebar-bg sidebar-text border sidebar-border">
@@ -1379,14 +1301,12 @@ export default function ChatHeader({
         </div>
       )}
 
-      {/* Media, Links and Docs Modal */}
       <MediaLinksDocsModal
         open={showMediaLinksDocsModal}
         onClose={() => setShowMediaLinksDocsModal(false)}
         darkMode={darkMode}
       />
 
-      {/* Edit Group Name Modal */}
       <EditGroupNameModal
         open={showEditGroupNameModal}
         onClose={() => setShowEditGroupNameModal(false)}
@@ -1395,7 +1315,6 @@ export default function ChatHeader({
         position={editGroupNamePosition}
       />
 
-      {/* Choose Group Picture Modal */}
       {isGroupChat && (
         <ChooseGroupPictureModal
           open={showChooseGroupPictureModal}
@@ -1405,35 +1324,35 @@ export default function ChatHeader({
           chatHeadId={chatHeadId}
           onSave={async (chatHeadId, file) => {
             try {
-              // Dispatch event to notify components that photo is being updated
+
               window.dispatchEvent(
                 new CustomEvent("group-photo-updating", {
                   detail: { chatHeadId },
                 }),
               );
 
-              // Upload the file first
+
               const uploadedFile = await fileService.uploadFile(file);
 
-              // Get the file URL using fileService helper method
+
               const photoUrl = fileService.getFileUrl(uploadedFile);
 
               if (!photoUrl) {
                 throw new Error("Failed to get file URL after upload");
               }
 
-              // Get current group name to preserve it
+
               const currentGroupName = Array.isArray(selectedUser)
                 ? selectedUser.label
                 : "";
 
-              // Get current user ID from localStorage
+
               const user = JSON.parse(localStorage.getItem("user") || "{}");
               const currentUserId = user._id || user.id;
 
               if (!currentUserId) {
                 toast.error("User not found. Please log in again.");
-                // Clear loading state on error
+
                 window.dispatchEvent(
                   new CustomEvent("group-photo-updated", {
                     detail: { chatHeadId },
@@ -1442,10 +1361,9 @@ export default function ChatHeader({
                 throw new Error("User not found");
               }
 
-              // Get socket service
               if (!socketService.socket || !socketService.socket.connected) {
                 toast.error("Connection error. Please try again.");
-                // Clear loading state on error
+
                 window.dispatchEvent(
                   new CustomEvent("group-photo-updated", {
                     detail: { chatHeadId },
@@ -1454,10 +1372,10 @@ export default function ChatHeader({
                 throw new Error("Connection error");
               }
 
-              // Set up one-time listeners for success and error
+
               const successHandler = (data) => {
                 if (data.status) {
-                  // Update localStorage chatList
+
                   try {
                     const savedChatList = localStorage.getItem("chatList");
                     if (savedChatList) {
@@ -1477,17 +1395,16 @@ export default function ChatHeader({
                         JSON.stringify(updatedList),
                       );
 
-                      // Trigger chat list update event to refresh UI
                       window.dispatchEvent(new Event("chat-list-updated"));
 
-                      // Dispatch event to notify components that photo update is complete
+
                       window.dispatchEvent(
                         new CustomEvent("group-photo-updated", {
                           detail: { chatHeadId, photoUrl },
                         }),
                       );
 
-                      // Dispatch event to refresh messages to show system message
+
                       window.dispatchEvent(
                         new CustomEvent("refresh-messages", {
                           detail: { chatHeadId },
@@ -1495,13 +1412,12 @@ export default function ChatHeader({
                       );
                     }
                   } catch (error) {
-                    // Failed to update localStorage, but socket call succeeded
+
                   }
 
                   toast.success("Group picture updated successfully");
                 }
 
-                // Clean up listeners
                 if (socketService.socket) {
                   socketService.socket.off(
                     "group_chat_updated",
@@ -1516,14 +1432,14 @@ export default function ChatHeader({
                   errorData?.message || "Failed to update group picture";
                 toast.error(errorMessage);
 
-                // Clear loading state on error
+
                 window.dispatchEvent(
                   new CustomEvent("group-photo-updated", {
                     detail: { chatHeadId },
                   }),
                 );
 
-                // Clean up listeners
+
                 if (socketService.socket) {
                   socketService.socket.off(
                     "group_chat_updated",
@@ -1534,11 +1450,11 @@ export default function ChatHeader({
                 throw new Error(errorMessage);
               };
 
-              // Register listeners (using once to auto-cleanup after first event)
+
               socketService.socket.once("group_chat_updated", successHandler);
               socketService.socket.once("group_update_error", errorHandler);
 
-              // Emit the socket event - send both groupName and groupPhoto
+
               socketService.socket.emit("update_group_chat", {
                 chatHeadId,
                 groupName: currentGroupName,
@@ -1546,7 +1462,7 @@ export default function ChatHeader({
                 userId: currentUserId,
               });
             } catch (error) {
-              // Clear loading state on error
+
               window.dispatchEvent(
                 new CustomEvent("group-photo-updated", {
                   detail: { chatHeadId },
@@ -1557,17 +1473,17 @@ export default function ChatHeader({
                 error?.message ||
                 "Failed to update group picture";
               toast.error(errorMessage);
-              throw error; // Re-throw to let modal handle loading state
+              throw error;
             }
           }}
           onRemove={async (chatHeadId) => {
             try {
-              // Get current group name to preserve it
+
               const currentGroupName = Array.isArray(selectedUser)
                 ? selectedUser.label
                 : "";
 
-              // Get current user ID from localStorage
+
               const user = JSON.parse(localStorage.getItem("user") || "{}");
               const currentUserId = user._id || user.id;
 
@@ -1576,16 +1492,16 @@ export default function ChatHeader({
                 throw new Error("User not found");
               }
 
-              // Get socket service
+
               if (!socketService.socket || !socketService.socket.connected) {
                 toast.error("Connection error. Please try again.");
                 throw new Error("Connection error");
               }
 
-              // Set up one-time listeners for success and error
+
               const successHandler = (data) => {
                 if (data.status) {
-                  // Update localStorage chatList
+
                   try {
                     const savedChatList = localStorage.getItem("chatList");
                     if (savedChatList) {
@@ -1605,10 +1521,10 @@ export default function ChatHeader({
                         JSON.stringify(updatedList),
                       );
 
-                      // Trigger chat list update event to refresh UI
+
                       window.dispatchEvent(new Event("chat-list-updated"));
 
-                      // Dispatch event to refresh messages to show system message
+
                       window.dispatchEvent(
                         new CustomEvent("refresh-messages", {
                           detail: { chatHeadId },
@@ -1616,13 +1532,13 @@ export default function ChatHeader({
                       );
                     }
                   } catch (error) {
-                    // Failed to update localStorage, but socket call succeeded
+                    succeeded
                   }
 
-                  toast.success("Group picture removed successfully");
+
                 }
 
-                // Clean up listeners
+
                 if (socketService.socket) {
                   socketService.socket.off(
                     "group_chat_updated",
@@ -1636,8 +1552,6 @@ export default function ChatHeader({
                 const errorMessage =
                   errorData?.message || "Failed to remove group picture";
                 toast.error(errorMessage);
-
-                // Clean up listeners
                 if (socketService.socket) {
                   socketService.socket.off(
                     "group_chat_updated",
@@ -1648,11 +1562,10 @@ export default function ChatHeader({
                 throw new Error(errorMessage);
               };
 
-              // Register listeners (using once to auto-cleanup after first event)
+
               socketService.socket.once("group_chat_updated", successHandler);
               socketService.socket.once("group_update_error", errorHandler);
 
-              // Emit the socket event - send groupName and empty string for groupPhoto
               socketService.socket.emit("update_group_chat", {
                 chatHeadId,
                 groupName: currentGroupName,
@@ -1665,13 +1578,12 @@ export default function ChatHeader({
                 error?.message ||
                 "Failed to remove group picture";
               toast.error(errorMessage);
-              throw error; // Re-throw to let modal handle loading state
+              throw error;
             }
           }}
         />
       )}
 
-      {/* Leave group confirm modal */}
       {showLeaveConfirm && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50">
           <div className="w-[440px] rounded-lg p-5 sidebar-bg sidebar-text border sidebar-border">

@@ -5,6 +5,7 @@ export { teamMemberService } from "./teamMemberService";
 export { departmentService } from "./departmentService";
 export { projectService } from "./projectService";
 export { taskService } from "./taskService";
+export { taskStatusService } from "./taskStatusService";
 export { taskAssignmentService } from "./taskAssignmentService";
 export { userTaskService } from "./userTaskService";
 export { default as merchantService } from "./merchantService";

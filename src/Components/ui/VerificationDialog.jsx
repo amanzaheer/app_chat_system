@@ -43,7 +43,6 @@ const VerificationDialog = ({ isOpen, onVerify, onDismiss, email }) => {
           </DialogDescription>
         </DialogHeader>
 
-        {/* Email Display */}
         <div className="bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-4 my-4">
           <div className="flex items-center">
             <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mr-3">
@@ -59,8 +58,6 @@ const VerificationDialog = ({ isOpen, onVerify, onDismiss, email }) => {
             </div>
           </div>
         </div>
-
-        {/* Action Buttons */}
         <div className="flex flex-col space-y-3">
           <button
             onClick={handleVerify}
@@ -74,7 +71,6 @@ const VerificationDialog = ({ isOpen, onVerify, onDismiss, email }) => {
             )}
             <span>{isLoading ? "Sending..." : "Send Verification Email"}</span>
           </button>
-
           <button
             onClick={onDismiss}
             disabled={isLoading}
@@ -87,5 +83,4 @@ const VerificationDialog = ({ isOpen, onVerify, onDismiss, email }) => {
     </Dialog>
   );
 };
-
 export default VerificationDialog;

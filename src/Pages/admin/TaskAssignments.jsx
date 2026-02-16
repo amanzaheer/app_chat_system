@@ -36,16 +36,13 @@ export default function TaskAssignments() {
     taskId: [],
   });
 
-  // AG Grid ref for export functionality
   const gridRef = useRef(null);
 
-  // Export functionality
   const handleExport = () => {
     const columns = colDefs.filter((col) => col.field && col.headerName);
     exportGridToCSV(gridRef, columns, "task_assignments");
   };
 
-  // Handle search with AG Grid quick filter
   const handleSearch = (value) => {
     setSearch(value);
     if (gridRef.current && gridRef.current.api) {
@@ -53,7 +50,6 @@ export default function TaskAssignments() {
     }
   };
 
-  // Fetch task assignments, tasks, and users on component mount
   const fetchData = async () => {
     try {
       setLoading(true);
@@ -65,7 +61,6 @@ export default function TaskAssignments() {
         ]);
 
       if (assignmentsResponse.success) {
-        // Ensure taskAssignments is always an array
         const assignmentsData = Array.isArray(assignmentsResponse.data)
           ? assignmentsResponse.data
           : [];
@@ -75,7 +70,6 @@ export default function TaskAssignments() {
       }
 
       if (tasksResponse.success) {
-        // Ensure tasks is always an array
         const tasksData = Array.isArray(tasksResponse.data)
           ? tasksResponse.data
           : [];
@@ -85,7 +79,6 @@ export default function TaskAssignments() {
       }
 
       if (usersResponse.success) {
-        // Extract users from the message field based on API response structure
         const usersArray =
           usersResponse &&
           usersResponse.success &&
@@ -97,16 +90,13 @@ export default function TaskAssignments() {
             ? usersResponse.data
             : [];
 
-        // Transform the data to flatten the nested userInfo structure
         const transformedUsers = usersArray.map((user) => ({
           _id: user._id,
           id: user._id,
           email: user.email,
-          // Extract data from userInfo if it exists
           firstName: user.userInfo?.firstName || "",
           lastName: user.userInfo?.lastName || "",
           phoneNumber: user.userInfo?.phoneNumber || "",
-          // Role can be at both levels, prefer userInfo.role if available
           role: user.userInfo?.role || user.role || "",
         }));
 
@@ -125,11 +115,9 @@ export default function TaskAssignments() {
     fetchData();
   }, []);
 
-  // Helper functions to get user and task names
   const getUserName = (userId) => {
     if (!userId) return "Not Assigned";
 
-    // Handle populated user object from API
     if (userId.email) {
       const displayName =
         userId.firstName && userId.lastName
@@ -138,7 +126,6 @@ export default function TaskAssignments() {
       return displayName;
     }
 
-    // Fallback to ID lookup
     if (Array.isArray(users)) {
       const user = users.find((u) => u._id === userId || u.id === userId);
       if (user) {
@@ -157,15 +144,12 @@ export default function TaskAssignments() {
   const getTaskNames = (taskIds) => {
     if (!taskIds || taskIds.length === 0) return "No Tasks";
 
-    // Handle populated task objects from API
     if (Array.isArray(taskIds) && taskIds.length > 0 && taskIds[0].name) {
       return taskIds.map((task) => task.name).join(", ");
     }
 
-    // Fallback to ID lookup
     if (Array.isArray(tasks)) {
       const taskNames = taskIds.map((taskId) => {
-        // Try multiple ways to find the task
         const task = tasks.find(
           (t) =>
             t._id === taskId ||
@@ -181,9 +165,7 @@ export default function TaskAssignments() {
     return "No Tasks";
   };
 
-  // Remove filtered logic as we'll use AG Grid's quick filter
 
-  // Input/select common classes
   const formControl =
     "w-full px-3 py-2 rounded-md outline-none focus:ring-2 focus:ring-indigo-500 sidebar-input sidebar-auth-text sidebar-auth-placeholder sidebar-auth-bg sidebar-auth-border border";
 
@@ -267,7 +249,6 @@ export default function TaskAssignments() {
         sortable: false,
         filter: false,
         cellRenderer: (params) => {
-          // Add leading zero for single digits (01, 02, 03, etc.)
           const serialNumber = params.value || params.rowIndex + 1;
           return serialNumber < 10
             ? `0${serialNumber}`
@@ -333,11 +314,10 @@ export default function TaskAssignments() {
     [users, tasks]
   );
 
-  // Row Data: The data to be displayed with serial numbers.
   const rowData = useMemo(() => {
     return taskAssignments.map((assignment, index) => ({
       ...assignment,
-      srNumber: index + 1, // Add serial number to each row
+      srNumber: index + 1, 
     }));
   }, [taskAssignments]);
 
@@ -373,7 +353,6 @@ export default function TaskAssignments() {
         </div>
       </div>
 
-      {/* AG Grid Table with Loading State */}
       <div className="ag-theme-alpine w-full rounded-lg shadow sidebar-table-bg h-[600px] overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">
@@ -412,7 +391,6 @@ export default function TaskAssignments() {
         )}
       </div>
 
-      {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50">
           <div className="w-full max-w-md p-6 rounded-lg shadow-lg sidebar-modal-bg sidebar-modal-text relative">
@@ -427,7 +405,6 @@ export default function TaskAssignments() {
               {editingId ? "Edit Task Assignment" : "Assign Tasks to User"}
             </h3>
             <form onSubmit={handleSubmit} className="space-y-4">
-              {/* User */}
               <div>
                 <label className="block text-sm font-medium mb-1 sidebar-auth-text">
                   User
@@ -487,7 +464,6 @@ export default function TaskAssignments() {
                   Hold Ctrl (or Cmd on Mac) to select multiple tasks
                 </p>
               </div>
-              {/* Actions */}
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"

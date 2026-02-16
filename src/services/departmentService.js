@@ -1,7 +1,5 @@
 import api from "./api";
-
 export const departmentService = {
-  // Get all departments
   getAll: async () => {
     try {
       const response = await api.get("/masters/getDepartment");
@@ -11,7 +9,6 @@ export const departmentService = {
     }
   },
 
-  // Get department by ID
   getById: async (id) => {
     try {
       const response = await api.get(`/masters/getDepartment/${id}`);
@@ -20,8 +17,6 @@ export const departmentService = {
       throw error;
     }
   },
-
-  // Create new department
   create: async (data) => {
     try {
       const response = await api.post("/masters/addDepartment", data);
@@ -31,7 +26,6 @@ export const departmentService = {
     }
   },
 
-  // Update department
   update: async (id, data) => {
     try {
       const response = await api.put(`/masters/updateDepartment/${id}`, data);
@@ -41,10 +35,9 @@ export const departmentService = {
     }
   },
 
-  // Delete department
   delete: async (id) => {
     try {
-      const response = await api.delete(`/masters/deleteDepartment/${id}`);
+      const response = await api.delete(`/masters/getDepartment/${id}`);
       return response.data;
     } catch (error) {
       throw error;

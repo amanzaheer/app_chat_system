@@ -6,11 +6,8 @@ import { AgGridReact } from "ag-grid-react";
 import { AllCommunityModule, ModuleRegistry } from "ag-grid-community";
 import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
-// API calls commented out - using static data temporarily
-// import { projectService } from "../../services/projectService";
-// import { teamMemberService } from "../../services/teamMemberService";
-// import { departmentService } from "../../services/departmentService";
-import { staticProjectsData, staticReferenceData } from "../../assets/data";
+import { projectService, departmentService, teamMemberService } from "../../services";
+import { toast } from "react-toastify";
 import {
   exportToCSV,
   exportGridToCSV,
@@ -20,23 +17,17 @@ import {
   getTableClasses,
 } from "../../utils/tableUtils";
 
-// Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
 
 export default function ProjectsTable() {
   const { hasPermission } = usePermissions();
-  // State - Initialize with static data
-  const [projects, setProjects] = useState([...staticProjectsData]);
-  const [teamMembers, setTeamMembers] = useState([
-    ...staticReferenceData.teamMembers,
-  ]);
-  const [departments, setDepartments] = useState([
-    ...staticReferenceData.departments,
-  ]);
+  const [projects, setProjects] = useState([]);
+  const [teamMembers, setTeamMembers] = useState([]);
+  const [departments, setDepartments] = useState([]);
   const [search, setSearch] = useState("");
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingId, setEditingId] = useState(null);
-  const [loading, setLoading] = useState(false); // No loading needed for static data
+  const [loading, setLoading] = useState(true);
   const [loadingTeamMembers, setLoadingTeamMembers] = useState(false);
   const [loadingDepartments, setLoadingDepartments] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -53,80 +44,11 @@ export default function ProjectsTable() {
     description: "",
   });
 
-  // AG Grid ref for export functionality
   const gridRef = useRef(null);
-
-  // API calls commented out - using static data temporarily
-  // Load static data on component mount (no API calls)
-  // useEffect(() => {
-  //   const loadData = async () => {
-  //     try {
-  //       setLoading(true);
-  //       // Load team members and departments first, then projects
-  //       await Promise.all([fetchTeamMembers(), fetchDepartments()]);
-  //       await fetchProjects();
-  //     } catch (error) {
-  //       console.error("Error loading data:", error);
-  //       setError("Failed to load data. Please refresh the page.");
-  //     } finally {
-  //       setLoading(false);
-  //     }
-  //   };
-  //   loadData();
-  // }, []);
-
-  // Fetch all projects - COMMENTED OUT (using static data)
-  // const fetchProjects = async () => {
-  //   try {
-  //     setError("");
-  //     const response = await projectService.getAll();
-  //     console.log("Projects response:", response);
-  //     if (response.success) {
-  //       console.log("Projects data:", response.data);
-  //       setProjects(response.data || []);
-  //     } else {
-  //       setError(response.message || "Failed to fetch projects");
-  //     }
-  //   } catch (error) {
-  //     console.error("Error fetching projects:", error);
-  //     setError("Failed to fetch projects. Please try again.");
-  //   }
-  // };
-
-  // Fetch all team members - COMMENTED OUT (using static data)
-  // const fetchTeamMembers = async () => {
-  //   try {
-  //     setLoadingTeamMembers(true);
-  //     const response = await teamMemberService.getAll();
-  //     console.log("Team members response:", response);
-  //     ... rest of the function
-  //   } catch (error) {
-  //     console.error("Error fetching team members:", error);
-  //     setTeamMembers([]);
-  //   } finally {
-  //     setLoadingTeamMembers(false);
-  //   }
-  // };
-
-  // Fetch all departments - COMMENTED OUT (using static data)
-  // const fetchDepartments = async () => {
-  //   try {
-  //     setLoadingDepartments(true);
-  //     const response = await departmentService.getAll();
-  //     ... rest of the function
-  //   } catch (error) {
-  //     console.error("Error fetching departments:", error);
-  //     setDepartments([]);
-  //   } finally {
-  //     setLoadingDepartments(false);
-  //   }
-  // };
-
-  // Get team member name by ID with fallback
   const getTeamMemberNameById = (teamMemberId) => {
     if (!teamMemberId) return "Not Assigned";
 
-    // Handle populated team member object from API
+    
     if (typeof teamMemberId === "object" && teamMemberId._id) {
       const userInfo = teamMemberId.userId?.userInfo || {};
       if (userInfo.firstName || userInfo.lastName) {
@@ -140,7 +62,7 @@ export default function ProjectsTable() {
       if (teamMemberId.userId?.email) return teamMemberId.userId.email;
     }
 
-    // teamMemberId is a string; look up in team members array
+  
     if (Array.isArray(teamMembers)) {
       const teamMember = teamMembers.find(
         (tm) => tm._id === teamMemberId || tm.id === teamMemberId
@@ -158,13 +80,10 @@ export default function ProjectsTable() {
     return "Not Assigned";
   };
 
-  // Get department name by ID with fallback
   const getDepartmentNameById = (departmentId) => {
     if (!departmentId) return "Not Assigned";
 
-    // Handle populated department object from API
     if (typeof departmentId === "object" && departmentId._id) {
-      // If it's a populated department object, get name from it
       if (departmentId.departmentName) {
         return departmentId.departmentName;
       } else if (departmentId.name) {
@@ -172,7 +91,6 @@ export default function ProjectsTable() {
       }
     }
 
-    // Look up department in the departments array to get the name
     if (Array.isArray(departments) && departmentId) {
       const department = departments.find(
         (d) => d._id === departmentId || d.id === departmentId
@@ -185,13 +103,11 @@ export default function ProjectsTable() {
     return "Not Assigned";
   };
 
-  // Export functionality
   const handleExport = () => {
     const columns = colDefs.filter((col) => col.field && col.headerName);
     exportGridToCSV(gridRef, columns, "projects");
   };
 
-  // Handle search with AG Grid quick filter
   const handleSearch = (value) => {
     setSearch(value);
     if (gridRef.current && gridRef.current.api) {
@@ -199,7 +115,39 @@ export default function ProjectsTable() {
     }
   };
 
-  // Handlers
+  // Fetch projects, team members, and departments
+  const fetchData = async () => {
+    try {
+      setLoading(true);
+      const [projectsResponse, departmentsResponse, teamMembersResponse] = await Promise.all([
+        projectService.getAll(),
+        departmentService.getAll(),
+        teamMemberService.getAll(),
+      ]);
+
+      if (projectsResponse?.success && projectsResponse?.data) {
+        setProjects(Array.isArray(projectsResponse.data) ? projectsResponse.data : []);
+      }
+
+      if (departmentsResponse?.success && departmentsResponse?.data) {
+        setDepartments(Array.isArray(departmentsResponse.data) ? departmentsResponse.data : []);
+      }
+
+      if (teamMembersResponse?.success && teamMembersResponse?.data) {
+        setTeamMembers(Array.isArray(teamMembersResponse.data) ? teamMembersResponse.data : []);
+      }
+    } catch (error) {
+      console.error("Error fetching data:", error);
+      toast.error("Failed to load data. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchData();
+  }, []);
+
   const openAdd = () => {
     setEditingId(null);
     setForm({
@@ -237,19 +185,16 @@ export default function ProjectsTable() {
   const handleDelete = async (id) => {
     if (window.confirm("Are you sure you want to delete this project?")) {
       try {
-        // API call commented out - using local state management
-        // setLoading(true);
-        // const response = await projectService.delete(id);
-        // if (response.success) {
-        //   setProjects((prev) => prev.filter((p) => p._id !== id));
-        // } else {
-        //   setError(response.message || "Failed to delete project");
-        // }
-
-        // Local state management for static data
-        setProjects((prev) => prev.filter((p) => p._id !== id));
+        const response = await projectService.delete(id);
+        if (response?.success) {
+          toast.success("Project deleted successfully");
+          await fetchData();
+        } else {
+          toast.error(response?.message || "Failed to delete project");
+        }
       } catch (error) {
-        setError("Failed to delete project. Please try again.");
+        console.error("Delete error:", error);
+        toast.error(error?.response?.data?.message || "Failed to delete project. Please try again.");
       }
     }
   };
@@ -278,55 +223,39 @@ export default function ProjectsTable() {
       setError("");
 
       const projectData = {
-        _id: editingId || `proj_${Date.now()}`, // Generate ID for new projects
         projectName: projectName.trim(),
-        clientName: clientName.trim(),
-        startDate,
-        endDate,
-        totalCost: totalCost ? Number(totalCost) : 0,
-        billingType,
-        projectManager: projectManager || null,
-        department: department || null,
+        clientName: clientName.trim() || undefined,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
+        totalCost: totalCost ? Number(totalCost) : undefined,
+        billingType: billingType || undefined,
+        projectManager: projectManager || undefined,
+        department: department || undefined,
         description: description.trim(),
       };
 
-      // API calls commented out - using local state management
-      // let response;
-      // if (editingId) {
-      //   response = await projectService.update(editingId, projectData);
-      // } else {
-      //   response = await projectService.create(projectData);
-      // }
-      // if (response.success) {
-      //   await fetchProjects();
-      //   setIsModalOpen(false);
-      // } else {
-      //   setError(response.message || `Failed to ${editingId ? "update" : "create"} project`);
-      // }
-
-      // Local state management for static data
+      let response;
       if (editingId) {
-        // Update existing project
-        setProjects((prev) =>
-          prev.map((p) => (p._id === editingId ? projectData : p))
-        );
+        response = await projectService.update(editingId, projectData);
       } else {
-        // Add new project
-        setProjects((prev) => [...prev, projectData]);
+        response = await projectService.create(projectData);
       }
-      setIsModalOpen(false);
+
+      if (response?.success) {
+        toast.success(editingId ? "Project updated successfully" : "Project created successfully");
+        setIsModalOpen(false);
+        await fetchData();
+      } else {
+        setError(response?.message || `Failed to ${editingId ? "update" : "create"} project`);
+      }
     } catch (error) {
-      setError(
-        `Failed to ${
-          editingId ? "update" : "create"
-        } project. Please try again.`
-      );
+      console.error("Submit error:", error);
+      setError(error?.response?.data?.message || `Failed to ${editingId ? "update" : "create"} project. Please try again.`);
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Column Definitions: Defines the columns to be displayed.
   const colDefs = useMemo(
     () => [
       {
@@ -337,7 +266,6 @@ export default function ProjectsTable() {
         sortable: false,
         filter: false,
         cellRenderer: (params) => {
-          // Add leading zero for single digits (01, 02, 03, etc.)
           const serialNumber = params.value || params.rowIndex + 1;
           return serialNumber < 10
             ? `0${serialNumber}`
@@ -458,17 +386,15 @@ export default function ProjectsTable() {
     [loading, teamMembers, departments]
   );
 
-  // Row Data: The data to be displayed with serial numbers.
   const rowData = useMemo(() => {
     return projects.map((project, index) => ({
       ...project,
-      srNumber: index + 1, // Add serial number to each row
+      srNumber: index + 1, 
     }));
   }, [projects]);
 
   return (
     <div className="p-4 h-screen px-10 sidebar-bg sidebar-text">
-      {/* Top Bar */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between my-6">
         <h2 className="text-xl font-semibold">Projects</h2>
         <div className="flex flex-col sm:flex-row items-center gap-4 mt-4 md:mt-0">
@@ -503,14 +429,12 @@ export default function ProjectsTable() {
         </div>
       </div>
 
-      {/* Error Message */}
       {error && (
         <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
           {error}
         </div>
       )}
 
-      {/* AG Grid Table with Loading State */}
       <div className="ag-theme-alpine w-full rounded-lg shadow sidebar-table-bg h-[600px] overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">
@@ -549,7 +473,6 @@ export default function ProjectsTable() {
         )}
       </div>
 
-      {/* Add/Edit Modal */}
       {isModalOpen && (
         <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
           <div className="w-full max-w-4xl p-6 rounded-lg shadow-lg relative sidebar-modal-bg sidebar-modal-text max-h-[90vh] overflow-y-auto">
@@ -564,7 +487,6 @@ export default function ProjectsTable() {
               {editingId ? "Edit Project" : "Add New Project"}
             </h3>
 
-            {/* Error Message in Modal */}
             {error && (
               <div className="mb-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-md">
                 {error}
@@ -572,7 +494,6 @@ export default function ProjectsTable() {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* First Row - Project Name and Client Name */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block mb-2 text-sm font-medium sidebar-text">
@@ -614,7 +535,6 @@ export default function ProjectsTable() {
                 </div>
               </div>
 
-              {/* Second Row - Project Manager and Department */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block mb-2 text-sm font-medium sidebar-text">
@@ -683,7 +603,6 @@ export default function ProjectsTable() {
                 </div>
               </div>
 
-              {/* Third Row - Total Cost and Billing Type */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block mb-2 text-sm font-medium sidebar-text">
@@ -726,7 +645,6 @@ export default function ProjectsTable() {
                 </div>
               </div>
 
-              {/* Fourth Row - Start Date and End Date */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <label className="block mb-2 text-sm font-medium sidebar-text">
@@ -765,7 +683,6 @@ export default function ProjectsTable() {
                 </div>
               </div>
 
-              {/* Fifth Row - Description (Full Width) */}
               <div>
                 <label className="block mb-2 text-sm font-medium sidebar-text">
                   Description *
@@ -786,7 +703,6 @@ export default function ProjectsTable() {
                 />
               </div>
 
-              {/* Action Buttons */}
               <div className="flex justify-end space-x-3 pt-4 border-t border-gray-200 dark:border-gray-700">
                 <button
                   type="button"

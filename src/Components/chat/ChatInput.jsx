@@ -44,7 +44,7 @@ export default function ChatInput({
   const emojiSuggestionsRef = useRef(null);
   const giftPickerRef = useRef(null);
   
-  // Emoji suggestion state
+  
   const [emojiSuggestions, setEmojiSuggestions] = useState({
     show: false,
     suggestions: [],
@@ -59,7 +59,7 @@ export default function ChatInput({
   const [giftPickerSearchTerm, setGiftPickerSearchTerm] = useState("");
   const [giftPreviewUrl, setGiftPreviewUrl] = useState(null);
 
-  // Detect emoji suggestions from input text
+  
   const detectEmojiSuggestions = useCallback((text, cursorPosition) => {
     if (!text || cursorPosition === undefined) {
       setEmojiSuggestions({
@@ -144,14 +144,13 @@ export default function ChatInput({
     const before = input.substring(0, startIndex);
     const after = input.substring(endIndex);
     
-    // Replace the word with the emoji
+    
     const newValue = before + emoji.emoji + " " + after;
     const newCursorPosition = before.length + emoji.emoji.length + 1;
 
-    // Update input
     setInput(newValue);
     
-    // Update cursor position
+    
     setTimeout(() => {
       if (textarea) {
         textarea.setSelectionRange(newCursorPosition, newCursorPosition);
@@ -169,23 +168,21 @@ export default function ChatInput({
     });
   }, [input, emojiSuggestions, setInput]);
 
-  // Value shown in the textarea: strip any [GIFT:...] markup so user never sees raw URL
-  // But preserve the user's actual typed text exactly as they type it, including all spaces
+  
+
   const displayInput = useMemo(() => {
     if (!input || typeof input !== "string") return "";
-    // Remove only the [GIFT:...] markup pattern, preserve everything else exactly
-    // This ensures the displayed value matches what user typed, preventing cursor jumps
+
     let result = input.replace(/\[GIFT:[^\]]+\]/g, "");
-    // Trim any trailing space that was added before gift markup
-    // But preserve all other spaces the user typed
+   
     return result;
   }, [input]);
   const handlePlusClickInSuggestions = useCallback(() => {
-    // Get the current search word from emoji suggestions
+   
     const searchWord = emojiSuggestions.word || "";
     setGiftPickerSearchTerm(searchWord);
     setShowGiftPicker(true);
-    // Hide emoji suggestions
+ 
     setEmojiSuggestions({
       show: false,
       suggestions: [],
@@ -200,7 +197,7 @@ export default function ChatInput({
     (gift) => {
       if (!textareaRef.current) return;
 
-      // Close gift picker
+     
       setShowGiftPicker(false);
       setGiftPickerSearchTerm("");
 
@@ -209,9 +206,6 @@ export default function ChatInput({
       const before = input.substring(0, cursorPosition);
       const after = input.substring(cursorPosition);
 
-      // Insert special GIFT markup that we render as an image in ChatMessages.
-      // This markup is used when sending, but we’ll also show a visual preview
-      // so the user doesn't have to look at the raw URL.
       const url = gift.previewUrl || gift.url;
       const giftMarkup = `[GIFT:${url}]`;
       const needsSpaceBefore = before && !before.endsWith(" ");
@@ -222,7 +216,6 @@ export default function ChatInput({
       setInput(newValue);
       setGiftPreviewUrl(url);
 
-      // Move cursor to after the inserted gift markup
       setTimeout(() => {
         if (textarea) {
           textarea.setSelectionRange(newCursorPosition, newCursorPosition);
@@ -233,7 +226,6 @@ export default function ChatInput({
     [input, setInput, setShowGiftPicker, setGiftPickerSearchTerm, textareaRef]
   );
 
-  // Keep gift preview in sync with input content (e.g., after send or manual delete)
   useEffect(() => {
     if (!input || typeof input !== "string") {
       setGiftPreviewUrl(null);
@@ -249,7 +241,7 @@ export default function ChatInput({
   }, [input]);
 
   const handleRemoveGiftPreview = () => {
-    // Remove first [GIFT:...] token (and surrounding spaces) from input text
+
     const giftTokenRegex = /\s*\[GIFT:(.+?)\]\s*/;
     const newValue = (input || "").replace(giftTokenRegex, " ").replace(/\s{2,}/g, " ");
     setInput(newValue.trimStart());
@@ -309,15 +301,12 @@ export default function ChatInput({
 
   const handleEnhancedChange = useCallback(
     (value, newMentions) => {
-      // value is the textarea content (displayInput - without gift markup)
-      // This is what the user actually typed, preserve it exactly
+     
       let userText = value || "";
       
-      // If there's a gift selected, append it directly without space during typing
-      // The space will be added when sending the message
       let finalValue = userText;
       if (giftPreviewUrl) {
-        // Append gift markup directly - no space during typing to avoid cursor issues
+     
         finalValue = `${userText}[GIFT:${giftPreviewUrl}]`;
       }
 
@@ -326,8 +315,6 @@ export default function ChatInput({
         setMentions(newMentions || []);
       }
 
-      // Don't touch cursor position - let browser handle it naturally during typing
-      // Only detect emoji suggestions after a delay
       if (textareaRef.current) {
         setTimeout(() => {
           if (textareaRef.current) {
@@ -504,14 +491,12 @@ export default function ChatInput({
           </div>
         )}
 
-        {/* File Preview inside input area */}
         {pendingImage && (
           <div
             className="flex items-center mb-2 bg-sidebar-input rounded-lg p-2 relative max-w-full"
             style={{ minHeight: 64 }}
           >
             {pendingImage.url ? (
-              // Image preview
               <img
                 src={pendingImage.url}
                 alt="Preview"
@@ -519,7 +504,6 @@ export default function ChatInput({
                 style={{ background: "#222", border: "none" }}
               />
             ) : (
-              // Non-image file preview
               <div className="flex items-center gap-3 p-2 bg-gray-100 dark:bg-gray-700 rounded-lg">
                 <span className="text-2xl">
                   {pendingImage.fileInfo?.icon || "📎"}
@@ -545,7 +529,6 @@ export default function ChatInput({
           </div>
         )}
 
-        {/* Gift preview for [GIFT:...] markup so user sees image instead of raw link */}
         {giftPreviewUrl && !pendingImage && (
           <div
             className="flex items-center mb-2 bg-sidebar-input rounded-lg p-2 relative max-w-full"
@@ -568,7 +551,6 @@ export default function ChatInput({
           </div>
         )}
         <div className="flex items-center space-x-3 relative" ref={containerRef}>
-          {/* Emoji Button */}
           <button
             onClick={toggleEmoji}
             aria-label="emoji-toggle"
@@ -577,7 +559,6 @@ export default function ChatInput({
             <Smile className="h-6 w-6 sidebar-secondary-text" />
           </button>
           
-          {/* Attachment Button */}
           <button
             onClick={toggleAttachment}
             aria-label="attachment-toggle"
@@ -594,7 +575,6 @@ export default function ChatInput({
             />
           </button>
 
-          {/* Plus Button - Only show if onCreatePoll is provided */}
           {onCreatePoll && (
             <button
               onClick={togglePlus}
@@ -659,7 +639,6 @@ export default function ChatInput({
             </div>
           )}
           <div className="flex-1 relative">
-            {/* Emoji Suggestions - Show above input with premium styling */}
             {emojiSuggestions.show && emojiSuggestions.suggestions.length > 0 && (
               <div
                 ref={emojiSuggestionsRef}
@@ -678,7 +657,6 @@ export default function ChatInput({
                 />
               </div>
             )}
-            {/* Gift Picker - Show above input when plus icon is clicked */}
             {showGiftPicker && (
               <div
                 ref={giftPickerRef}

@@ -4,18 +4,15 @@ import { toast } from "react-toastify";
 import { useTheme } from "../../store/useTheme";
 
 const Setting = () => {
-  // Get theme from Redux store
   const { darkMode, toggleTheme } = useTheme();
 
-  // State for toggles and inputs
-  const [notifications, setNotifications] = useState(true);
+   const [notifications, setNotifications] = useState(true);
   const [sound, setSound] = useState(true);
   const [messagePreview, setMessagePreview] = useState(true);
   const [lastSeen, setLastSeen] = useState(true);
   const [readReceipts, setReadReceipts] = useState(true);
   const [language, setLanguage] = useState("en");
 
-  // Theme toggle handler
   const handleThemeToggle = () => {
     toggleTheme();
     toast.success(
@@ -23,7 +20,6 @@ const Setting = () => {
     );
   };
 
-  // Toggle handlers with toast notifications
   const handleNotificationToggle = () => {
     setNotifications(!notifications);
     toast.success(
@@ -56,12 +52,10 @@ const Setting = () => {
   };
 
   const handleChangePassword = () => {
-    // TODO: Implement change password
     toast.info("Change password functionality coming soon!");
   };
 
   const handleDeleteAccount = () => {
-    // TODO: Implement delete account
     if (
       window.confirm(
         "Are you sure you want to delete your account? This action cannot be undone."
@@ -71,7 +65,6 @@ const Setting = () => {
     }
   };
 
-  // Toggle switch component
   const Toggle = ({ checked, onChange, label, icon }) => (
     <label className="flex items-center gap-3 cursor-pointer select-none">
       {icon && <span className="text-xl">{icon}</span>}
@@ -100,7 +93,6 @@ const Setting = () => {
       <div className="w-full max-w-3xl space-y-8">
         <h1 className="text-3xl font-bold mb-6 sidebar-text">Settings</h1>
 
-        {/* Theme Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold sidebar-text">Theme</h2>
@@ -122,7 +114,6 @@ const Setting = () => {
           />
         </section>
 
-        {/* Notifications Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 space-y-4">
           <h2 className="text-xl font-semibold mb-2 sidebar-text">
             Notifications
@@ -146,7 +137,6 @@ const Setting = () => {
           </div>
         </section>
 
-        {/* Privacy Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 space-y-4">
           <h2 className="text-xl font-semibold mb-2 sidebar-text">Privacy</h2>
           <div className="flex flex-col gap-4">
@@ -163,7 +153,6 @@ const Setting = () => {
           </div>
         </section>
 
-        {/* Account Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 space-y-4">
           <h2 className="text-xl font-semibold mb-2 sidebar-text">Account</h2>
           <div className="flex flex-wrap gap-4">
@@ -182,7 +171,6 @@ const Setting = () => {
           </div>
         </section>
 
-        {/* Language Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 flex items-center justify-between">
           <div>
             <h2 className="text-xl font-semibold sidebar-text">Language</h2>
@@ -203,7 +191,6 @@ const Setting = () => {
           </select>
         </section>
 
-        {/* About Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8">
           <h2 className="text-xl font-semibold mb-2 sidebar-text">About</h2>
           <p className="text-sm sidebar-secondary-text">

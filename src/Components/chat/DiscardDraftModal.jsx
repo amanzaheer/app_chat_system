@@ -1,9 +1,7 @@
 import React from "react";
 import { X } from "lucide-react";
-
 export default function DiscardDraftModal({ open, onClose, onDiscard }) {
   if (!open) return null;
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />

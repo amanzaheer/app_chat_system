@@ -16,10 +16,8 @@ import { permissionsService } from "../../services";
 import usePermissions from "../../lib/userPermission";
 import { subPermissionMap } from "../../config/subPermissionMap";
 
-// Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
 
-// Helper function to format date
 const formatDate = (dateString) => {
   if (!dateString) return "-";
   try {
@@ -37,7 +35,6 @@ const formatDate = (dateString) => {
   }
 };
 
-// Helper function to map API response to table format
 const mapPermissionToTableFormat = (apiPermission) => {
   return {
     id: apiPermission._id,
@@ -82,9 +79,7 @@ export default function Permissions() {
   });
   const [subForm, setSubForm] = useState({ name: "", sequence: 1 });
   const [subPermissions, setSubPermissions] = useState([]);
-  // Track original sub-permissions when editing (to detect changes)
   const [originalSubPermissions, setOriginalSubPermissions] = useState([]);
-  // Nested sub-permission add state
   const [nestedForm, setNestedForm] = useState({
     parentIndex: null,
     name: "",
@@ -92,11 +87,9 @@ export default function Permissions() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const searchTimeoutRef = useRef(null);
-  // Delete confirmation modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [permissionToDelete, setPermissionToDelete] = useState(null);
 
-  // Load permissions from API
   const loadPermissions = async (params = {}) => {
     try {
       setLoading(true);
@@ -125,7 +118,6 @@ export default function Permissions() {
           ? permissionsArray
           : [];
 
-        // Map API response to table format
         const mappedPermissions = permissionsData.map(
           mapPermissionToTableFormat
         );
@@ -151,12 +143,10 @@ export default function Permissions() {
     }
   };
 
-  // Load permissions on component mount
   useEffect(() => {
     loadPermissions();
   }, []);
 
-  // Cleanup search timeout on unmount
   useEffect(() => {
     return () => {
       if (searchTimeoutRef.current) {
@@ -165,13 +155,11 @@ export default function Permissions() {
     };
   }, []);
 
-  // Export
   const handleExport = () => {
     const columns = colDefs.filter((c) => c.field && c.headerName);
     exportGridToCSV(gridRef, columns, "permissions");
   };
 
-  // Drawer mount/unmount for animation
   useEffect(() => {
     if (isDrawerOpen) setShowDrawerMount(true);
     else if (showDrawerMount) {
@@ -197,7 +185,6 @@ export default function Permissions() {
       ? row.subPermissions
       : [];
     setSubPermissions(subPerms);
-    // Store original sub-permissions to track changes
     setOriginalSubPermissions(subPerms.map((sp) => ({ ...sp })));
     setIsDrawerOpen(true);
   };
@@ -216,23 +203,19 @@ export default function Permissions() {
         permissionToDelete.id
       );
 
-      // Delete API returns: { "message": "Permission deleted successfully." }
       const isSuccess =
         deleteResponse &&
         (deleteResponse.message?.toLowerCase().includes("success") ||
           deleteResponse.message?.toLowerCase().includes("deleted"));
 
       if (isSuccess) {
-        // Show API success message if available, otherwise use default
         const successMessage =
           deleteResponse?.message || "Permission deleted successfully!";
         toast.success(successMessage);
         setIsDeleteModalOpen(false);
         setPermissionToDelete(null);
-        // Reload permissions list to reflect the deletion
         await loadPermissions();
       } else {
-        // Extract exact error message from response
         const errorMessage =
           deleteResponse?.message ||
           deleteResponse?.error ||
@@ -243,7 +226,6 @@ export default function Permissions() {
       }
     } catch (error) {
       console.error("Failed to delete permission:", error);
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -261,7 +243,6 @@ export default function Permissions() {
 
   const addSubPermission = () => {
     if (!subForm.name.trim()) return;
-    // Just add to local state - will be saved when Update is clicked
     setSubPermissions((prev) => [
       ...prev,
       {
@@ -275,11 +256,9 @@ export default function Permissions() {
   };
 
   const removeSubPermission = (index) => {
-    // Just remove from local state - will be saved when Update is clicked
     setSubPermissions((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Nested controls
   const startAddNested = (parentIndex) => {
     setNestedForm({ parentIndex, name: "", sequence: 1 });
   };
@@ -334,8 +313,6 @@ export default function Permissions() {
     setIsSubmitting(true);
     try {
       if (editingId) {
-        // Update existing permission - batch all changes
-        // 1. Update permission name and sequence
         const apiPayload = {
           permissionName: form.name.trim(),
           permissionSequence: Number(form.sequence) || 1,
@@ -346,7 +323,6 @@ export default function Permissions() {
           apiPayload
         );
 
-        // Check for success
         const isUpdateSuccess =
           updateResponse &&
           (updateResponse.success === true ||
@@ -358,7 +334,6 @@ export default function Permissions() {
 
         if (!isUpdateSuccess) {
           console.error("Update failed - Response:", updateResponse);
-          // Extract exact error message from response
           const errorMessage =
             updateResponse?.message ||
             updateResponse?.error ||
@@ -369,10 +344,8 @@ export default function Permissions() {
           return;
         }
 
-        // 2. Find sub-permissions to add (new ones without _id)
         const newSubPermissions = subPermissions.filter((sp) => !sp._id);
 
-        // 3. Find sub-permissions to remove (ones in original but not in current)
         const originalKeys = new Set(
           originalSubPermissions.map((sp) => sp.key || sp._id)
         );
@@ -383,7 +356,6 @@ export default function Permissions() {
           (sp) => !currentKeys.has(sp.key || sp._id)
         );
 
-        // 4. Add new sub-permissions
         for (const subPerm of newSubPermissions) {
           try {
             const subPermissionData = {
@@ -422,11 +394,9 @@ export default function Permissions() {
               error.message ||
               `Failed to add sub-permission: ${subPerm.name}`;
             toast.error(errorMsg);
-            // Continue with other operations even if one fails
           }
         }
 
-        // 5. Remove deleted sub-permissions
         for (const subPerm of removedSubPermissions) {
           try {
             const removeResponse = await permissionsService.removeSubPermission(
@@ -461,15 +431,12 @@ export default function Permissions() {
               error.message ||
               `Failed to remove sub-permission: ${subPerm.name}`;
             toast.error(errorMsg);
-            // Continue with other operations even if one fails
           }
         }
 
-        // Show API success message if available, otherwise use default
         const successMessage =
           updateResponse?.message || "Permission updated successfully!";
         toast.success(successMessage);
-        // Reload permissions list to show updated data
         await loadPermissions();
         setIsDrawerOpen(false);
         setEditingId(null);
@@ -478,7 +445,6 @@ export default function Permissions() {
         setSubPermissions([]);
         setOriginalSubPermissions([]);
       } else {
-        // Create new permission
         const apiPayload = {
           permissionName: form.name.trim(),
           permissionSequence: Number(form.sequence) || 1,
@@ -492,7 +458,6 @@ export default function Permissions() {
           apiPayload
         );
 
-        // Check for success - handle different response structures
         const message = createResponse?.message || "";
         const hasError =
           createResponse?.error === true ||
@@ -516,11 +481,9 @@ export default function Permissions() {
             (!hasError && createResponse.success !== false));
 
         if (isSuccess) {
-          // Show API success message if available, otherwise use default
           const successMessage =
             createResponse?.message || "Permission created successfully!";
           toast.success(successMessage);
-          // Reload permissions list to show new permission (with loader)
           await loadPermissions();
           setIsDrawerOpen(false);
           setEditingId(null);
@@ -529,7 +492,6 @@ export default function Permissions() {
           setSubPermissions([]);
         } else {
           console.error("Create failed - Response:", createResponse);
-          // Extract exact error message from response
           const errorMessage =
             createResponse?.message ||
             createResponse?.error ||
@@ -544,7 +506,6 @@ export default function Permissions() {
         `Failed to ${editingId ? "update" : "create"} permission:`,
         error
       );
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -659,7 +620,6 @@ export default function Permissions() {
               onChange={(e) => {
                 const value = e.target.value;
                 setSearch(value);
-                // Debounce search API call
                 const timeoutId = setTimeout(() => {
                   loadPermissions({
                     page: 1,
@@ -667,7 +627,6 @@ export default function Permissions() {
                     search: value,
                   });
                 }, 500);
-                // Store timeout ID for cleanup if needed
                 if (searchTimeoutRef.current) {
                   clearTimeout(searchTimeoutRef.current);
                 }
@@ -997,18 +956,14 @@ export default function Permissions() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          {/* Overlay */}
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
             onClick={cancelDelete}
           />
 
-          {/* Modal */}
           <div className="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 sidebar-modal-bg sidebar-modal-text">
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
               <div className="flex items-center gap-3">
                 <Trash2 className="w-5 h-5 text-red-600 dark:text-red-400" />
@@ -1025,7 +980,6 @@ export default function Permissions() {
               </button>
             </div>
 
-            {/* Body */}
             <div className="p-6">
               <p className="text-sm sidebar-secondary-text">
                 Are you sure you want to delete{" "}
@@ -1036,7 +990,6 @@ export default function Permissions() {
               </p>
             </div>
 
-            {/* Footer */}
             <div className="flex gap-3 justify-end px-6 py-4 border-t sidebar-border">
               <button
                 onClick={cancelDelete}

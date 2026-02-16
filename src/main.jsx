@@ -6,9 +6,6 @@ import "./styles/ag-grid-custom.css";
 import { HashRouter } from "react-router-dom";
 import { Provider } from "react-redux";
 import { store } from "./store";
-
-// HashRouter will handle routing naturally without interference
-
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <Provider store={store}>

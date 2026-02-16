@@ -8,11 +8,9 @@ import fileService from "../../services/fileService";
 import profileImg from "../../assets/profileimg.jpg";
 
 const Profile = () => {
-  // Get user data from Redux store
   const { user } = useAuth();
   const { currentUser } = useSocket();
 
-  // State for inputs
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -21,7 +19,6 @@ const Profile = () => {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  // Save profile handler
   const handleSaveProfile = async (e) => {
     e.preventDefault();
 
@@ -32,7 +29,6 @@ const Profile = () => {
 
     try {
       setSaving(true);
-      // Get user ID
       let userId = user?._id || user?.id || currentUser?._id || currentUser?.id;
 
       if (!userId) {
@@ -48,13 +44,11 @@ const Profile = () => {
         return;
       }
 
-      // Prepare update data
       const updateData = {
         firstName: firstName.trim(),
         lastName: lastName.trim(),
       };
 
-      // Validate required fields
       if (!updateData.firstName) {
         toast.error("First name is required");
         return;
@@ -65,7 +59,6 @@ const Profile = () => {
         return;
       }
 
-      // If a new avatar file is selected, upload to S3 first
       if (avatar instanceof File) {
         try {
           const uploaded = await fileService.uploadFile(avatar);
@@ -75,11 +68,9 @@ const Profile = () => {
           }
         } catch (e) {
           toast.error(e.message || "Failed to upload profile picture.");
-          // Continue updating name if provided, do not abort entirely
         }
       }
 
-      // Call update API
       const response = await userService.updateUser(userId, updateData);
 
       if (response.success) {
@@ -87,7 +78,6 @@ const Profile = () => {
         if (updateData.profileImage) {
           setAvatarPreviewUrl(updateData.profileImage);
         }
-        // Update local storage user for immediate UI reflection
         try {
           const stored = localStorage.getItem("user");
           if (stored) {
@@ -108,7 +98,6 @@ const Profile = () => {
             localStorage.setItem("user", JSON.stringify(updated));
           }
         } catch {}
-        // Notify sidebar/avatar listeners for immediate refresh
         try {
           window.dispatchEvent(
             new CustomEvent("user-profile-updated", {
@@ -120,7 +109,6 @@ const Profile = () => {
             })
           );
         } catch {}
-        // Clear pending avatar after successful save
         setAvatar(null);
       } else {
         toast.error("Failed to update profile. Please try again.");
@@ -135,7 +123,6 @@ const Profile = () => {
   const handleAvatarChange = (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
-    // Only preview and stage the file for upload; actual upload happens on Save
     try {
       const url = URL.createObjectURL(file);
       setAvatarPreviewUrl(url);
@@ -143,25 +130,21 @@ const Profile = () => {
     setAvatar(file);
   };
 
-  // Fetch and populate user data on component mount
   useEffect(() => {
     const fetchUserData = async () => {
       try {
         setLoading(true);
 
-        // Get user ID from various sources
         let userId =
           user?._id || user?.id || currentUser?._id || currentUser?.id;
 
         if (!userId) {
-          // Try to get from localStorage as fallback
           const storedUser = localStorage.getItem("user");
           if (storedUser) {
             try {
               const parsedUser = JSON.parse(storedUser);
               userId = parsedUser._id || parsedUser.id;
             } catch (error) {
-              // Error parsing stored user
             }
           }
         }
@@ -174,30 +157,25 @@ const Profile = () => {
           return;
         }
 
-        // Fetch user dashboard data which includes user info
         const response = await userService.getUserDashboardData(userId);
 
         if (response.success && response.data) {
           const { user: userData, userInfo } = response.data;
 
-          // Populate form fields with user data
           setFirstName(userInfo?.firstName || userData?.firstName || "");
           setLastName(userInfo?.lastName || userData?.lastName || "");
           setEmail(userInfo?.email || userData?.email || "");
 
-          // Avatar from API (S3 stored URL)
           const apiAvatar =
             userInfo?.profileImage || userData?.userInfo?.profileImage || "";
           if (apiAvatar) setAvatarPreviewUrl(apiAvatar);
         } else {
-          // Fallback to Redux store data
           const fallbackUser = user || currentUser;
           setFirstName(fallbackUser?.firstName || "");
           setLastName(fallbackUser?.lastName || "");
           setEmail(fallbackUser?.email || "");
         }
       } catch (error) {
-        // Fallback to Redux store data on error
         const fallbackUser = user || currentUser;
         setFirstName(fallbackUser?.firstName || "");
         setLastName(fallbackUser?.lastName || "");
@@ -217,7 +195,6 @@ const Profile = () => {
       <div className="w-full max-w-3xl space-y-8">
         <h1 className="text-3xl font-bold mb-6 sidebar-text">Profile</h1>
 
-        {/* Profile Section */}
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 space-y-6">
           <h2 className="text-xl font-semibold mb-2 sidebar-text">Profile</h2>
           <form className="space-y-6" onSubmit={handleSaveProfile}>

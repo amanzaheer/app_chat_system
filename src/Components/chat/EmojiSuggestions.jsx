@@ -86,7 +86,6 @@ export default function EmojiSuggestions({
 
       </div>
 
-        {/* Plus Icon Button */}
         {onPlusClick && (
           <button
             onClick={onPlusClick}

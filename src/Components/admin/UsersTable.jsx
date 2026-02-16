@@ -30,10 +30,7 @@ import { toast } from "react-toastify";
 import { EMAIL_REGEX } from "../../utils/emailRegex";
 import usePermissions from "../../lib/userPermission";
 import { subPermissionMap } from "../../config/subPermissionMap";
-
-// Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
-
 export default function UsersTable() {
   const { hasPermission } = usePermissions();
   const [users, setUsers] = useState([]);
@@ -49,17 +46,13 @@ export default function UsersTable() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
   const [isAssignRoleModalOpen, setIsAssignRoleModalOpen] = useState(false);
-  // Delete confirmation modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [userToDelete, setUserToDelete] = useState(null);
-  // For smooth unmounting of the sliders
   const [showUserSlider, setShowUserSlider] = useState(false);
   const [showPasswordSlider, setShowPasswordSlider] = useState(false);
   const [showAssignRoleSlider, setShowAssignRoleSlider] = useState(false);
-  // Password visibility state
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  // Validation state
   const [touched, setTouched] = useState({});
   const [errors, setErrors] = useState({});
   const [editingUserId, setEditingUserId] = useState(null);
@@ -89,27 +82,19 @@ export default function UsersTable() {
   });
   const [roles, setRoles] = useState([]);
   const [loadingRoles, setLoadingRoles] = useState(false);
-
-  // AG Grid ref for export functionality
   const gridRef = useRef(null);
 
-  // Export functionality
   const handleExport = () => {
     const columns = colDefs.filter((col) => col.field && col.headerName);
     exportGridToCSV(gridRef, columns, "users");
   };
 
-  // Load users on component mount
   useEffect(() => {
     loadUsers();
   }, []);
-
-  // Load users when pagination or search changes
   useEffect(() => {
     loadUsers();
   }, [pagination.page, pagination.limit]);
-
-  // Cleanup search timeout on unmount
   useEffect(() => {
     return () => {
       if (searchTimeoutRef.current) {
@@ -117,54 +102,41 @@ export default function UsersTable() {
       }
     };
   }, []);
-
-  // Handle AG Grid pagination change
   const handlePaginationChanged = (event) => {
-    // Only handle user-initiated pagination changes, not programmatic ones
+    
     if (event.newPage !== undefined && gridRef.current && gridRef.current.api) {
       const currentPage = gridRef.current.api.paginationGetCurrentPage() + 1; // AG Grid uses 0-based indexing
       const pageSize = gridRef.current.api.paginationGetPageSize();
-
-      // Only reload if page or page size actually changed
       if (currentPage !== pagination.page || pageSize !== pagination.limit) {
         loadUsers({ page: currentPage, limit: pageSize, search });
       }
     }
   };
-
-  // Handle mounting/unmounting for smooth user slider animation
   useEffect(() => {
     if (isModalOpen) {
       setShowUserSlider(true);
     } else if (showUserSlider) {
-      // Wait for animation before unmounting
       const timeout = setTimeout(() => setShowUserSlider(false), 300);
       return () => clearTimeout(timeout);
     }
   }, [isModalOpen, showUserSlider]);
-
-  // Handle mounting/unmounting for smooth password slider animation
   useEffect(() => {
     if (isPasswordModalOpen) {
       setShowPasswordSlider(true);
     } else if (showPasswordSlider) {
-      // Wait for animation before unmounting
+    
       const timeout = setTimeout(() => setShowPasswordSlider(false), 300);
       return () => clearTimeout(timeout);
     }
   }, [isPasswordModalOpen, showPasswordSlider]);
-
-  // Handle mounting/unmounting for smooth assign role slider animation
   useEffect(() => {
     if (isAssignRoleModalOpen) {
       setShowAssignRoleSlider(true);
     } else if (showAssignRoleSlider) {
-      // Wait for animation before unmounting
       const timeout = setTimeout(() => setShowAssignRoleSlider(false), 300);
       return () => clearTimeout(timeout);
     }
   }, [isAssignRoleModalOpen, showAssignRoleSlider]);
-
   const loadUsers = async (params = {}) => {
     try {
       setLoading(true);
@@ -179,8 +151,6 @@ export default function UsersTable() {
         limit,
         search: searchQuery,
       });
-
-      // Handle new paginated API response structure
       if (response && response.success && response.data) {
         const {
           data: usersArray,
@@ -192,7 +162,6 @@ export default function UsersTable() {
 
         const usersData = Array.isArray(usersArray) ? usersArray : [];
 
-        // Transform the data to flatten the nested userInfo structure
         const transformedUsers = usersData.map((user) => ({
           _id: user._id,
           id: user._id,
@@ -206,13 +175,13 @@ export default function UsersTable() {
           lastSeen: user.lastSeen,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
-          // Extract data from userInfo if it exists
+          
           firstName: user.userInfo?.firstName || "",
           lastName: user.userInfo?.lastName || "",
           phoneNumber: user.userInfo?.phoneNumber || "",
           profileImage:
             user.userInfo?.profileImage || "https://example.com/profile.jpg",
-          // Extract roleId object (contains _id, name, type, etc.)
+        
           role: user.roleId || user.userInfo?.role || user.role || "",
         }));
 
@@ -224,21 +193,20 @@ export default function UsersTable() {
           totalPages: totalPages || 0,
         });
 
-        // Update AG Grid pagination after data loads
+       
         if (gridRef.current && gridRef.current.api) {
           setTimeout(() => {
             if (gridRef.current && gridRef.current.api) {
-              // Set current page (AG Grid uses 0-based, our API uses 1-based)
               const agGridPage = (currentPage || page) - 1;
               const currentAgGridPage =
                 gridRef.current.api.paginationGetCurrentPage();
 
-              // Only update if different to avoid infinite loops
+            
               if (currentAgGridPage !== agGridPage) {
                 gridRef.current.api.paginationGoToPage(agGridPage);
               }
 
-              // Set page size if it changed
+             
               const currentPageSize =
                 gridRef.current.api.paginationGetPageSize();
               if (currentPageSize !== (currentLimit || limit)) {
@@ -250,7 +218,6 @@ export default function UsersTable() {
           }, 0);
         }
       } else {
-        // Fallback for old API response structure
         const usersArray =
           response && response.success && Array.isArray(response.message)
             ? response.message
@@ -259,8 +226,6 @@ export default function UsersTable() {
             : response && Array.isArray(response.data)
             ? response.data
             : [];
-
-        // Transform the data to flatten the nested userInfo structure
         const transformedUsers = usersArray.map((user) => ({
           _id: user._id,
           id: user._id,
@@ -274,16 +239,13 @@ export default function UsersTable() {
           lastSeen: user.lastSeen,
           createdAt: user.createdAt,
           updatedAt: user.updatedAt,
-          // Extract data from userInfo if it exists
           firstName: user.userInfo?.firstName || "",
           lastName: user.userInfo?.lastName || "",
           phoneNumber: user.userInfo?.phoneNumber || "",
           profileImage:
             user.userInfo?.profileImage || "https://example.com/profile.jpg",
-          // Extract roleId object (contains _id, name, type, etc.)
           role: user.roleId || user.userInfo?.role || user.role || "",
         }));
-
         setUsers(transformedUsers);
         setPagination((prev) => ({ ...prev, total: 0, totalPages: 0 }));
       }
@@ -295,28 +257,22 @@ export default function UsersTable() {
       setLoading(false);
     }
   };
-
-  // Load roles from API - fetches all pages if needed
   const loadRoles = async () => {
     try {
       setLoadingRoles(true);
       let allRoles = [];
       let currentPage = 1;
       let hasMorePages = true;
-      const limit = 100; // Reasonable page size
-
-      // Fetch all pages of roles
+      const limit = 100; 
       while (hasMorePages) {
         const response = await rolesService.getAllRoles({
           page: currentPage,
           limit: limit,
           search: "",
         });
-
         if (response && response.success && response.data) {
           const rolesArray = response.data.roles || [];
           allRoles = [...allRoles, ...rolesArray];
-
           const totalPages = response.data.totalPages || 1;
           hasMorePages = currentPage < totalPages;
           currentPage++;
@@ -324,7 +280,6 @@ export default function UsersTable() {
           hasMorePages = false;
         }
       }
-
       setRoles(allRoles);
     } catch (error) {
       console.error("Failed to load roles:", error);
@@ -334,8 +289,6 @@ export default function UsersTable() {
       setLoadingRoles(false);
     }
   };
-
-  // Validation functions
   const validateField = (name, value) => {
     let error = "";
     switch (name) {
@@ -392,22 +345,18 @@ export default function UsersTable() {
     }
     return error;
   };
-
   const handleBlur = (fieldName) => {
     setTouched((prev) => ({ ...prev, [fieldName]: true }));
     const error = validateField(fieldName, formData[fieldName]);
     setErrors((prev) => ({ ...prev, [fieldName]: error }));
   };
-
   const handleFieldChange = (fieldName, value) => {
     setFormData((prev) => ({ ...prev, [fieldName]: value }));
-    // Validate on change if field has been touched
     if (touched[fieldName]) {
       const error = validateField(fieldName, value);
       setErrors((prev) => ({ ...prev, [fieldName]: error }));
     }
   };
-
   const openAddModal = () => {
     setEditingUserId(null);
     setFormData({
@@ -418,7 +367,7 @@ export default function UsersTable() {
       confirmPassword: "",
       role: "",
       phoneNumber: "",
-      profileImage: "https://example.com/profile.jpg", // Default dummy image
+      profileImage: "https://example.com/profile.jpg", 
     });
     setShowPassword(false);
     setShowConfirmPassword(false);
@@ -426,7 +375,6 @@ export default function UsersTable() {
     setErrors({});
     setIsModalOpen(true);
   };
-
   const openEditModal = (user) => {
     setEditingUserId(user._id || user.id);
     setFormData({
@@ -462,25 +410,21 @@ export default function UsersTable() {
       "Unknown User";
     setAssignRoleUserId(userId);
     setAssignRoleUserName(userName);
-    // Get current role - handle both object and string/ID formats
     const currentRole = user.role?._id || user.role || "";
     setAssignRoleData({
       role: currentRole,
     });
     setIsAssignRoleModalOpen(true);
-    // Load roles when modal opens
     loadRoles();
   };
 
   const handleDelete = (userOrId) => {
-    // Handle both user object and ID
     const user =
       typeof userOrId === "object"
         ? userOrId
         : users.find((u) => (u._id || u.id) === userOrId);
 
     if (!user) {
-      // If user not found, use ID as fallback
       const id =
         typeof userOrId === "string"
           ? userOrId
@@ -490,19 +434,17 @@ export default function UsersTable() {
       return;
     }
 
-    // Extract user identifier - prioritize full name, then email, then ID
     const fullName = `${user.firstName || ""} ${user.lastName || ""}`.trim();
     const email = user.email || "";
     const userId = user._id || user.id || "";
 
-    // Build meaningful name - never use "this user"
     let userName = "";
     if (fullName) {
       userName = fullName;
     } else if (email) {
       userName = email;
     } else if (userId) {
-      userName = `User (${userId.slice(-8)})`; // Show last 8 chars of ID
+      userName = `User (${userId.slice(-8)})`; 
     } else {
       userName = "Unknown User";
     }
@@ -517,7 +459,6 @@ export default function UsersTable() {
     try {
       const deleteResponse = await userService.deleteUser(userToDelete.id);
 
-      // Delete API returns: { "message": "User deleted successfully." }
       const message = deleteResponse?.message;
       const messageStr =
         typeof message === "string" ? message.toLowerCase() : "";
@@ -528,7 +469,6 @@ export default function UsersTable() {
           deleteResponse.success === true);
 
       if (isSuccess) {
-        // Show API success message if available, otherwise use default
         const successMessage =
           typeof deleteResponse?.message === "string" && deleteResponse.message
             ? deleteResponse.message
@@ -536,10 +476,8 @@ export default function UsersTable() {
         toast.success(successMessage);
         setIsDeleteModalOpen(false);
         setUserToDelete(null);
-        // Reload users list to reflect the deletion
         await loadUsers();
       } else {
-        // Extract exact error message from response
         const errorMessage =
           deleteResponse?.message ||
           deleteResponse?.error ||
@@ -550,7 +488,6 @@ export default function UsersTable() {
       }
     } catch (error) {
       console.error("Failed to delete user:", error);
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -579,7 +516,6 @@ export default function UsersTable() {
       profileImage,
     } = formData;
 
-    // Validate all fields
     const newErrors = {};
     const fieldsToValidate = editingUserId
       ? ["firstName", "lastName", "email"]
@@ -610,7 +546,6 @@ export default function UsersTable() {
       toast.error("Password is required");
       return;
     }
-    // Validate password confirmation for new users
     if (!editingUserId && password !== confirmPassword) {
       toast.error("Password and confirm password do not match");
       return;
@@ -619,14 +554,12 @@ export default function UsersTable() {
     setIsSubmitting(true);
     try {
       if (editingUserId) {
-        // Update existing user - only send editable fields (firstName, lastName)
         const updateResponse = await userService.updateUser(editingUserId, {
           firstName: firstName.trim(),
           lastName: lastName.trim(),
           profileImage: profileImage.trim(),
         });
 
-        // Update API returns: { "message": "User updated successfully", "user": {...} } or similar
         const message = updateResponse?.message;
         const messageStr =
           typeof message === "string" ? message.toLowerCase() : "";
@@ -641,14 +574,12 @@ export default function UsersTable() {
             updateResponse.success === true);
 
         if (isUpdateSuccess) {
-          // Show API success message if available, otherwise use default
           const successMessage =
             typeof updateResponse?.message === "string" &&
             updateResponse.message
               ? updateResponse.message
               : "User updated successfully!";
           toast.success(successMessage);
-          // Reload users list to show updated data
           await loadUsers();
           setIsModalOpen(false);
           setEditingUserId(null);
@@ -666,7 +597,6 @@ export default function UsersTable() {
           setErrors({});
         } else {
           console.error("Update failed - Response:", updateResponse);
-          // Extract exact error message from response
           const errorMessage =
             updateResponse?.message ||
             updateResponse?.error ||
@@ -676,7 +606,6 @@ export default function UsersTable() {
           toast.error(errorMessage);
         }
       } else {
-        // Add new user (without role and phoneNumber)
         const addResponse = await userService.addUser({
           firstName: firstName.trim(),
           lastName: lastName.trim(),
@@ -684,7 +613,6 @@ export default function UsersTable() {
           password: password.trim(),
           profileImage: profileImage.trim(),
         });
-
         if (addResponse && addResponse.success) {
           toast.success(addResponse.message || "User created successfully!");
           setIsModalOpen(false);
@@ -701,7 +629,7 @@ export default function UsersTable() {
           });
           setTouched({});
           setErrors({});
-          loadUsers(); // Reload the users list
+          loadUsers(); 
         } else {
           const errorMessage =
             addResponse?.message ||
@@ -724,12 +652,10 @@ export default function UsersTable() {
       setIsSubmitting(false);
     }
   };
-
   const handlePasswordSubmit = async (e) => {
     e.preventDefault();
     const { newPassword, confirmPassword } = passwordData;
 
-    // Validation
     if (!newPassword || !confirmPassword) {
       toast.error("Please fill in all password fields");
       return;
@@ -760,7 +686,6 @@ export default function UsersTable() {
         }
       );
 
-      // Check for success
       const message = resetResponse?.message;
       const messageStr =
         typeof message === "string" ? message.toLowerCase() : "";
@@ -775,15 +700,12 @@ export default function UsersTable() {
           resetResponse.id);
 
       if (isSuccess) {
-        // Show API success message if available, otherwise use default
         const successMessage =
           typeof resetResponse?.message === "string" && resetResponse.message
             ? resetResponse.message
             : "Password reset successfully!";
         toast.success(successMessage);
-        // Reload users list to reflect the change
         await loadUsers();
-        // Close modal and reset form
         setIsPasswordModalOpen(false);
         setPasswordChangeUserId(null);
         setPasswordData({
@@ -792,7 +714,6 @@ export default function UsersTable() {
           confirmPassword: "",
         });
       } else {
-        // Extract exact error message from response
         const errorMessage =
           resetResponse?.message ||
           resetResponse?.error ||
@@ -803,7 +724,6 @@ export default function UsersTable() {
       }
     } catch (error) {
       console.error("Failed to reset password:", error);
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -835,7 +755,6 @@ export default function UsersTable() {
     setErrors({});
     setIsSubmitting(false);
   };
-
   const closePasswordModal = () => {
     setIsPasswordModalOpen(false);
     setPasswordChangeUserId(null);
@@ -862,20 +781,16 @@ export default function UsersTable() {
       toast.error("Please select a role");
       return;
     }
-
     if (!assignRoleUserId) {
       toast.error("User ID is missing. Please try again.");
       return;
     }
-
     setIsAssigningRole(true);
     try {
       const response = await userService.assignRole(
         assignRoleUserId,
         assignRoleData.role.trim()
       );
-
-      // Check for success
       const isSuccess =
         response &&
         (response.success === true ||
@@ -885,11 +800,10 @@ export default function UsersTable() {
           response.data);
 
       if (isSuccess) {
-        // Show API response message
         const successMessage =
           response?.message || "Role assigned successfully!";
         toast.success(successMessage);
-        await loadUsers(); // Reload the users list
+        await loadUsers(); 
         closeAssignRoleModal();
       } else {
         const errorMessage =
@@ -914,7 +828,6 @@ export default function UsersTable() {
     }
   };
 
-  // Column Definitions: Defines the columns to be displayed.
   const colDefs = useMemo(
     () => [
       {
@@ -980,11 +893,9 @@ export default function UsersTable() {
         minWidth: 120,
         cellRenderer: (params) => {
           const value = params.value;
-          // Handle case where role is an object (roleId from API)
           if (value && typeof value === "object") {
             return value.type || value.name || value.roleName || "Unknown Role";
           }
-          // Handle case where role is a string/ID
           if (value) {
             return value;
           }
@@ -1050,7 +961,6 @@ export default function UsersTable() {
     []
   );
 
-  // Row Data: The data to be displayed.
   const rowData = useMemo(() => {
     return users;
   }, [users]);
@@ -1071,7 +981,6 @@ export default function UsersTable() {
               onChange={(e) => {
                 const value = e.target.value;
                 setSearch(value);
-                // Debounce search API call
                 const timeoutId = setTimeout(() => {
                   loadUsers({
                     page: 1,
@@ -1079,7 +988,6 @@ export default function UsersTable() {
                     search: value,
                   });
                 }, 500);
-                // Store timeout ID for cleanup if needed
                 if (searchTimeoutRef.current) {
                   clearTimeout(searchTimeoutRef.current);
                 }
@@ -1106,7 +1014,6 @@ export default function UsersTable() {
           )}
         </div>
       </div>
-      {/* AG Grid Table with Loading State */}
       <div className="ag-theme-alpine w-full rounded-lg shadow sidebar-table-bg h-[600px] overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">
@@ -1150,24 +1057,20 @@ export default function UsersTable() {
           />
         )}
       </div>
-      {/* User Modal - Right Side Slider */}
       {showUserSlider && (
         <div className="fixed inset-0 z-50 flex">
-          {/* Overlay */}
           <div
             className={`fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
               isModalOpen ? "opacity-100" : "opacity-0"
             }`}
             onClick={closeModal}
           />
-          {/* Right-side Drawer */}
           <div
             className={`relative ml-auto h-full w-full max-w-lg flex flex-col shadow-xl sidebar-modal-bg sidebar-modal-text transition-transform duration-300 ease-in-out transform ${
               isModalOpen ? "translate-x-0" : "translate-x-full"
             }`}
             style={{ minWidth: 400 }}
           >
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 {editingUserId ? (
@@ -1186,12 +1089,9 @@ export default function UsersTable() {
               </button>
             </div>
 
-            {/* Form */}
             <div className="flex-1 overflow-y-auto p-6">
               <form onSubmit={handleSubmit} className="space-y-6">
-                {/* First Name and Last Name Row */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {/* First Name Field */}
                   <div className="flex flex-col">
                     <label className="sidebar-text mb-1">First Name</label>
                     <input
@@ -1226,7 +1126,6 @@ export default function UsersTable() {
                       )}
                   </div>
 
-                  {/* Last Name Field */}
                   <div className="flex flex-col">
                     <label className="sidebar-text mb-1">Last Name</label>
                     <input
@@ -1262,7 +1161,6 @@ export default function UsersTable() {
                   </div>
                 </div>
 
-                {/* Email Field */}
                 <div className="flex flex-col">
                   <label className="sidebar-text mb-1">Email</label>
                   <input
@@ -1304,7 +1202,6 @@ export default function UsersTable() {
                     )}
                 </div>
 
-                {/* Password and Confirm Password Row - Only for Add User */}
                 {!editingUserId && (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Password Field */}
@@ -1355,7 +1252,6 @@ export default function UsersTable() {
                         )}
                     </div>
 
-                    {/* Confirm Password Field */}
                     <div className="flex flex-col">
                       <label className="sidebar-text mb-1">
                         Confirm Password
@@ -1410,7 +1306,6 @@ export default function UsersTable() {
                   </div>
                 )}
 
-                {/* Action Buttons */}
                 <div className="flex justify-end pt-4">
                   <button
                     type="button"
@@ -1442,24 +1337,20 @@ export default function UsersTable() {
           </div>
         </div>
       )}
-      {/* Assign Role Slider */}
       {showAssignRoleSlider && (
         <div className="fixed inset-0 z-50 flex">
-          {/* Overlay */}
           <div
             className={`fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
               isAssignRoleModalOpen ? "opacity-100" : "opacity-0"
             }`}
             onClick={closeAssignRoleModal}
           />
-          {/* Right-side Drawer */}
           <div
             className={`relative ml-auto h-full w-full max-w-md flex flex-col shadow-xl sidebar-modal-bg sidebar-modal-text transition-transform duration-300 ease-in-out transform ${
               isAssignRoleModalOpen ? "translate-x-0" : "translate-x-full"
             }`}
             style={{ minWidth: 380 }}
           >
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 <UserCog className="w-5 h-5 text-primary" />
@@ -1474,7 +1365,6 @@ export default function UsersTable() {
               </button>
             </div>
 
-            {/* User Info */}
             <div className="px-6 py-2 border-b sidebar-border">
               <p className="text-sm sidebar-secondary-text italic">
                 User:{" "}
@@ -1484,7 +1374,6 @@ export default function UsersTable() {
               </p>
             </div>
 
-            {/* Form */}
             <div className="flex-1 overflow-y-auto p-6">
               <form onSubmit={handleAssignRoleSubmit} className="space-y-4">
                 <div>
@@ -1550,24 +1439,20 @@ export default function UsersTable() {
         </div>
       )}
 
-      {/* Change Password Slider */}
       {showPasswordSlider && (
         <div className="fixed inset-0 z-50 flex">
-          {/* Overlay */}
           <div
             className={`fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity duration-300 ${
               isPasswordModalOpen ? "opacity-100" : "opacity-0"
             }`}
             onClick={closePasswordModal}
           />
-          {/* Right-side Drawer */}
           <div
             className={`relative ml-auto h-full w-full max-w-md flex flex-col shadow-xl sidebar-modal-bg sidebar-modal-text transition-transform duration-300 ease-in-out transform ${
               isPasswordModalOpen ? "translate-x-0" : "translate-x-full"
             }`}
             style={{ minWidth: 380 }}
           >
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
               <h2 className="text-xl font-bold flex items-center gap-2">
                 <Key className="w-5 h-5 text-primary" />
@@ -1582,7 +1467,6 @@ export default function UsersTable() {
               </button>
             </div>
 
-            {/* Form */}
             <div className="flex-1 overflow-y-auto p-6">
               <form onSubmit={handlePasswordSubmit} className="space-y-4">
                 <div>
@@ -1649,18 +1533,14 @@ export default function UsersTable() {
         </div>
       )}
 
-      {/* Delete Confirmation Modal */}
       {isDeleteModalOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
-          {/* Overlay */}
           <div
             className="fixed inset-0 bg-black/50 backdrop-blur-sm"
             onClick={cancelDelete}
           />
 
-          {/* Modal */}
           <div className="relative bg-white dark:bg-gray-800 rounded-lg shadow-xl max-w-md w-full mx-4 sidebar-modal-bg sidebar-modal-text">
-            {/* Header */}
             <div className="flex items-center justify-between px-6 py-4 border-b sidebar-border">
               <div className="flex items-center gap-3">
                 <Trash2 className="w-5 h-5 text-red-600 dark:text-red-400" />
@@ -1677,7 +1557,6 @@ export default function UsersTable() {
               </button>
             </div>
 
-            {/* Body */}
             <div className="p-6">
               <p className="text-sm sidebar-secondary-text">
                 Are you sure you want to delete{" "}
@@ -1688,7 +1567,6 @@ export default function UsersTable() {
               </p>
             </div>
 
-            {/* Footer */}
             <div className="flex gap-3 justify-end px-6 py-4 border-t sidebar-border">
               <button
                 onClick={cancelDelete}

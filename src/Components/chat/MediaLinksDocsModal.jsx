@@ -7,13 +7,9 @@ import {
   FileText,
   Download,
 } from "lucide-react";
-
 export default function MediaLinksDocsModal({ open, onClose, darkMode }) {
   const [activeTab, setActiveTab] = useState("media");
-
   if (!open) return null;
-
-  // Static sample data - will be replaced with API data later
   const mediaItems = [
     {
       id: 1,
@@ -64,7 +60,6 @@ export default function MediaLinksDocsModal({ open, onClose, darkMode }) {
       date: "2024-01-10",
     },
   ];
-
   const links = [
     {
       id: 1,
@@ -95,7 +90,6 @@ export default function MediaLinksDocsModal({ open, onClose, darkMode }) {
       date: "2024-01-12",
     },
   ];
-
   const documents = [
     {
       id: 1,
@@ -133,7 +127,6 @@ export default function MediaLinksDocsModal({ open, onClose, darkMode }) {
       type: "archive",
     },
   ];
-
   const formatDate = (dateString) => {
     try {
       const date = new Date(dateString);
@@ -186,7 +179,6 @@ export default function MediaLinksDocsModal({ open, onClose, darkMode }) {
             <X className="w-5 h-5 sm:w-6 sm:h-6" />
           </button>
         </div>
-
         {/* Tabs */}
         <div className="flex items-center gap-1 px-4 sm:px-6 border-b sidebar-border overflow-x-auto">
           <button

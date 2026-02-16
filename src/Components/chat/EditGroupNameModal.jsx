@@ -15,11 +15,10 @@ export default function EditGroupNameModal({
   const inputRef = useRef(null);
   const modalRef = useRef(null);
 
-  // Initialize group name when modal opens
   useEffect(() => {
     if (open) {
       setGroupName(currentGroupName || "");
-      // Focus input after a short delay to ensure modal is rendered
+
       setTimeout(() => {
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -27,7 +26,6 @@ export default function EditGroupNameModal({
     }
   }, [open, currentGroupName]);
 
-  // Handle outside click to close
   useEffect(() => {
     if (!open) return;
 
@@ -37,7 +35,6 @@ export default function EditGroupNameModal({
       }
     };
 
-    // Add listener after a short delay to avoid immediate close
     const timeoutId = setTimeout(() => {
       document.addEventListener("mousedown", handleClickOutside);
     }, 100);
@@ -48,7 +45,7 @@ export default function EditGroupNameModal({
     };
   }, [open, onClose]);
 
-  // Handle Escape key
+  
   useEffect(() => {
     if (!open) return;
 
@@ -64,14 +61,10 @@ export default function EditGroupNameModal({
 
   const handleSave = async () => {
     const trimmedName = groupName.trim();
-
-    // Validate group name
     if (!trimmedName) {
       toast.error("Group name cannot be empty");
       return;
     }
-
-    // Don't save if name hasn't changed
     if (trimmedName === currentGroupName) {
       onClose();
       return;
@@ -79,8 +72,6 @@ export default function EditGroupNameModal({
 
     try {
       setIsLoading(true);
-
-      // Get current user ID from localStorage
       const user = JSON.parse(localStorage.getItem("user") || "{}");
       const currentUserId = user._id || user.id;
 
@@ -90,19 +81,18 @@ export default function EditGroupNameModal({
         return;
       }
 
-      // Get socket service
       if (!socketService.socket || !socketService.socket.connected) {
         toast.error("Connection error. Please try again.");
         setIsLoading(false);
         return;
       }
 
-      // Set up one-time listeners for success and error
+      
       const successHandler = (data) => {
         if (data.status) {
           toast.success("Group name updated successfully");
 
-          // Update localStorage chatList
+          
           try {
             const savedChatList = localStorage.getItem("chatList");
             if (savedChatList) {
@@ -118,10 +108,8 @@ export default function EditGroupNameModal({
               });
               localStorage.setItem("chatList", JSON.stringify(updatedList));
 
-              // Trigger chat list update event to refresh UI
               window.dispatchEvent(new Event("chat-list-updated"));
 
-              // Dispatch event to refresh messages to show system message
               window.dispatchEvent(
                 new CustomEvent("refresh-messages", {
                   detail: { chatHeadId },
@@ -129,13 +117,11 @@ export default function EditGroupNameModal({
               );
             }
           } catch (error) {
-            // Failed to update localStorage, but socket call succeeded
           }
 
           onClose();
         }
 
-        // Clean up listeners
         if (socketService.socket) {
           socketService.socket.off("group_chat_updated", successHandler);
           socketService.socket.off("group_update_error", errorHandler);
@@ -148,7 +134,7 @@ export default function EditGroupNameModal({
           errorData?.message || "Failed to update group name";
         toast.error(errorMessage);
 
-        // Clean up listeners
+        
         if (socketService.socket) {
           socketService.socket.off("group_chat_updated", successHandler);
           socketService.socket.off("group_update_error", errorHandler);
@@ -156,11 +142,10 @@ export default function EditGroupNameModal({
         setIsLoading(false);
       };
 
-      // Register listeners (using once to auto-cleanup after first event)
+      
       socketService.socket.once("group_chat_updated", successHandler);
       socketService.socket.once("group_update_error", errorHandler);
 
-      // Emit the socket event - only send groupName, not groupPhoto
       socketService.socket.emit("update_group_chat", {
         chatHeadId,
         groupName: trimmedName,
@@ -185,29 +170,18 @@ export default function EditGroupNameModal({
 
   if (!open) return null;
 
-  // Calculate modal position (below the pencil icon, Teams-style)
-  // Position modal absolutely relative to the header container
-  // Modal should be positioned so ~80% is to the left of icon, ~20% to the right
-  const modalWidth = 380; // w-[380px]
+  const modalWidth = 380;
   const getModalLeft = () => {
     if (position?.x === undefined) return "0px";
-    // Position so that 80% of modal is to the left of icon center, 20% to the right
-    // This means: right edge of modal should be at iconX + (20% of modal width)
-    // So: left edge = iconX + (20% of modal) - modalWidth
-    // Which simplifies to: left edge = iconX - (80% of modal)
-    const leftOffset = modalWidth * 0.8; // 80% of modal width
+
+    const leftOffset = modalWidth * 0.8;
     const modalLeft = position.x - leftOffset;
 
-    // Ensure modal doesn't go off-screen (with some padding)
     const minLeft = 8;
-    // Get viewport width to ensure modal doesn't overflow
     const viewportWidth =
       typeof window !== "undefined" ? window.innerWidth : 1200;
-    const maxLeft = viewportWidth - modalWidth - 8;
-
-    // If modal would go off left edge, align to minimum
-    // If modal would go off right edge, adjust to fit
-    let finalLeft = Math.max(minLeft, Math.min(modalLeft, maxLeft));
+    const maxLeft = viewportWidth - modalWidth;
+    const finalLeft = Math.min(Math.max(modalLeft, minLeft), maxLeft);
 
     return `${finalLeft}px`;
   };
@@ -225,7 +199,6 @@ export default function EditGroupNameModal({
       className="absolute w-[380px] rounded-lg p-5 sidebar-bg sidebar-text border sidebar-border shadow-xl"
       style={modalStyle}
     >
-      {/* Header */}
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold sidebar-text">Group name</h3>
         <button
@@ -238,7 +211,6 @@ export default function EditGroupNameModal({
         </button>
       </div>
 
-      {/* Input field */}
       <div className="mb-5">
         <input
           ref={inputRef}
@@ -259,7 +231,6 @@ export default function EditGroupNameModal({
         />
       </div>
 
-      {/* Action buttons */}
       <div className="flex justify-end gap-2">
         <button
           onClick={handleCancel}

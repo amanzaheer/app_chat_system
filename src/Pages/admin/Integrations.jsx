@@ -10,14 +10,14 @@ const Integrations = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  // Fetch token and domain from API
+  
   useEffect(() => {
     const fetchTokenAndDomain = async () => {
       try {
         setLoading(true);
         setError(null);
 
-        // Get current user ID
+      
         const currentUser = authService.getCurrentUser();
         const userId = currentUser?._id || currentUser?.id;
 
@@ -25,12 +25,10 @@ const Integrations = () => {
           throw new Error("User ID not found. Please login again.");
         }
 
-        // Call API to get token and domain
+        
         const response = await merchantService.getTokenAndDomain(userId);
 
-        // Extract domain and token from response
-        // Response structure from merchantService (which returns response.data):
-        // { success: true, message: "...", data: { chatDomain: "...", token: "..." }, statusCode: 200 }
+        
         const responseData = response?.data || response;
         const fetchedDomain =
           responseData?.chatDomain ||
@@ -65,7 +63,7 @@ const Integrations = () => {
       await navigator.clipboard.writeText(token);
       toast.success("Token copied to clipboard!");
     } catch (err) {
-      // Fallback for older browsers
+    
       const textArea = document.createElement("textarea");
       textArea.value = token;
       textArea.style.position = "fixed";

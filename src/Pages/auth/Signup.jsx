@@ -7,14 +7,12 @@ import { Link } from "react-router-dom";
 import { Formik, Form, Field } from "formik";
 import * as Yup from "yup";
 import { EMAIL_REGEX } from "../../utils/emailRegex";
-
 const Signup = () => {
   const { darkMode } = useTheme();
   const { signup, loading, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-
   // Validation schema
   const SignupSchema = Yup.object().shape({
     firstName: Yup.string()
@@ -45,7 +43,6 @@ const Signup = () => {
       .oneOf([Yup.ref("password"), null], "Passwords must match")
       .required("Please confirm your password"),
   });
-
   useEffect(() => {
     // Check if user is already logged in
     if (isAuthenticated) {
@@ -53,12 +50,10 @@ const Signup = () => {
       return;
     }
   }, [navigate, isAuthenticated]);
-
   const handleSubmit = async (values, { setSubmitting }) => {
     await signup(values);
     setSubmitting(false);
   };
-
   return (
     <div className="p-8 max-md:m-6 border shadow-xl rounded-lg sidebar-auth-bg sidebar-auth-border sidebar-auth-text w-full max-w-4xl mx-auto">
       <div className="flex flex-col items-center justify-center">
@@ -124,7 +119,6 @@ const Signup = () => {
                     </div>
                   )}
                 </div>
-
                 {/* Last Name Field */}
                 <div className="flex flex-col">
                   <label className="sidebar-auth-text">Last Name</label>
@@ -157,7 +151,6 @@ const Signup = () => {
                   )}
                 </div>
               </div>
-
               {/* Email Field */}
               <div className="flex flex-col mb-6">
                 <label className="sidebar-auth-text">Email</label>
@@ -189,8 +182,6 @@ const Signup = () => {
                   </div>
                 )}
               </div>
-
-              {/* Password and Confirm Password Row */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
                 {/* Password Field */}
                 <div className="flex flex-col">
@@ -280,7 +271,6 @@ const Signup = () => {
                   )}
                 </div>
               </div>
-
               <button
                 type="submit"
                 disabled={loading || isSubmitting}
@@ -291,7 +281,6 @@ const Signup = () => {
             </Form>
           )}
         </Formik>
-
         <p className="mt-6 text-sm sidebar-secondary-text text-center">
           Already have an account?{" "}
           <Link
@@ -305,5 +294,4 @@ const Signup = () => {
     </div>
   );
 };
-
 export default Signup;

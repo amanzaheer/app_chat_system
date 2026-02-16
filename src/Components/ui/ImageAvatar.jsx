@@ -1,10 +1,10 @@
 import React, { useState } from "react";
 
-// Lightweight image avatar with loader and fallback initial
+
 export default function ImageAvatar({
   src,
   alt = "avatar",
-  size = 40, // px
+  size = 40, 
   className = "",
   fallbackInitial = "U",
   round = true,

@@ -4480,17 +4480,14 @@ export default function BigSidebar({ mode = "chats" }) {
                   return null; // hide archived from default list
                 }
 
-                // Get the other user's ID from participants (not the current user) - only for individual chats
                 const otherUserId = Array.isArray(participants)
                   ? participants.find((id) => id !== (chatUser?._id || ""))
                   : undefined;
 
                 const to = `/chatwindow/${_id}`;
 
-                // Fix selection logic: compare chatHeadId with the current URL chatHeadId
                 const isActive = activeChatId === _id;
                 
-                // If chat is active (user is viewing it), unread count should be 0
                 const unread = isActive ? 0 : (unreadCount || 0);
 
                 return (
@@ -4582,20 +4579,6 @@ export default function BigSidebar({ mode = "chats" }) {
           </nav>
         )}
       </div>
-
-      {/* User Profile Section - Bottom of Sidebar */}
-
-      {/* <div className="border-t sidebar-border bg-inherit">
-
-        <div className="px-6 py-4">
-
-          <UserProfile />
-
-        </div>
-
-      </div> */}
-
-      {/* Popovers only for chats mode */}
 
       {mode === "chats" && (
         <>

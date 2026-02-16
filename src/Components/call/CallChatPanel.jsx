@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X, Send, Paperclip, Smile, RotateCcw } from "lucide-react";
 import EmojiPicker from "emoji-picker-react";
 import { toast } from "react-toastify";
@@ -13,52 +7,22 @@ import { useChatContext } from "../../contexts/ChatContext";
 import { useChat } from "../../store/hooks/useChat";
 import fileService from "../../services/fileService";
 
-/* =========================================================
-   HELPERS
-   ========================================================= */
 const normalizeFile = (file) => {
   if (file?.name && file.name.includes(".")) return file;
   const ext = file.type?.split("/")[1] || "png";
   return new File([file], `pasted-${Date.now()}.${ext}`, { type: file.type });
 };
 
-// const isSystemMessage = (m) =>
-//   m.messageType === "system" ||
-//   [
-//     "Video call started",
-//     "Call ended",
-//     "Missed video call",
-//     "joined the call",
-//   ].some((t) => (m.text || m.message)?.includes(t));
-
-
-// const isSystemMessage = (m) =>
-//   m.messageType === "system" ||
-//   [
-//     "Video call started",
-//     "Audio call started",
-//     "Call ended",
-//     "Missed video call",
-//     "Missed audio call",
-//     "joined the call",
-//   ].includes(m.text || m.message);
-
-
-  const isUserChatMessage = (m) => {
-  // Explicit backend system message
+const isUserChatMessage = (m) => {
   if (m.messageType === "system") return false;
 
-  // File / image messages are real chat
   if (m.fileUrl || m.imageUrl || m.file || m.category) return true;
 
-  // Must have sender
   if (!m.senderId && !m.sender?._id) return false;
 
-  // Plain text typed by user
   if (typeof m.message === "string" && m.message.trim()) {
     const text = m.message.toLowerCase();
 
-    // ❌ reject call / status / join / leave
     if (
       text.includes("call") ||
       text.includes("joined") ||
@@ -76,10 +40,6 @@ const normalizeFile = (file) => {
 
 const isSystemMessage = (m) => !isUserChatMessage(m);
 
-
-/* =========================================================
-   COMPONENT
-   ========================================================= */
 export default function CallChatPanel({
   open,
   onClose,
@@ -97,8 +57,8 @@ export default function CallChatPanel({
   const fileInputRef = useRef(null);
   const messagesContainerRef = useRef(null);
   const scrollPositionRef = useRef(0);
-const shouldForceScrollRef = useRef(false);
-const [activeViewers, setActiveViewers] = useState(new Set());
+  const shouldForceScrollRef = useRef(false);
+  const [activeViewers, setActiveViewers] = useState(new Set());
 
   const currentUserId = useMemo(() => {
     try {
@@ -121,18 +81,18 @@ const [activeViewers, setActiveViewers] = useState(new Set());
     if (open && chatHeadId) loadMessages(chatHeadId);
   }, [open, chatHeadId, loadMessages]);
 
-  // Restore scroll position when panel opens
+  
   useEffect(() => {
     if (open && messagesContainerRef.current) {
       setTimeout(() => {
-        // Always scroll to bottom when opening chat
+       
         messagesContainerRef.current.scrollTop =
           messagesContainerRef.current.scrollHeight;
       }, 100);
     }
   }, [open]);
 
-  // Save scroll position when closing
+ 
   useEffect(() => {
     return () => {
       if (messagesContainerRef.current) {
@@ -141,7 +101,7 @@ const [activeViewers, setActiveViewers] = useState(new Set());
     };
   }, [open]);
 
-  // Auto-scroll to bottom when new messages arrive (only if user is at bottom)
+ 
  
 
   useEffect(() => {
@@ -160,7 +120,7 @@ const [activeViewers, setActiveViewers] = useState(new Set());
 }, [messages.length]);
 
 
-  /* ---------------- STAGE FILES ---------------- */
+
   const stageFiles = (files) => {
     const normalizedFiles = files.map(normalizeFile).filter(Boolean);
     const validFiles = [];
@@ -197,7 +157,6 @@ const [activeViewers, setActiveViewers] = useState(new Set());
     [chatHeadId],
   );
 
-  /* ---------------- SEND FILES ---------------- */
   const sendStagedFiles = async () => {
     if (!stagedFiles.length) return;
 
@@ -205,12 +164,11 @@ const [activeViewers, setActiveViewers] = useState(new Set());
 
     for (const fileObj of stagedFiles) {
       try {
-        // Call sendFileMessage hook which handles the entire upload process
-        // It will update Redux state with progress and optimistic message
+      
         await sendFileMessage(
           chatHeadId,
           fileObj.file,
-          2, // messageType
+          2, 
         );
       } catch (error) {
         console.error("File upload error:", error);
@@ -219,17 +177,16 @@ const [activeViewers, setActiveViewers] = useState(new Set());
     }
   };
 
-  /* ---------------- SEND TEXT ---------------- */
 
 
   const handleSend = async () => {
     if (input.trim()) {
-      shouldForceScrollRef.current = true; // 👈 force scroll
+      shouldForceScrollRef.current = true;
       await sendMessage(chatHeadId, input.trim(), 1);
     }
 
     if (stagedFiles.length) {
-      shouldForceScrollRef.current = true; // 👈 force scroll
+      shouldForceScrollRef.current = true; 
       await sendStagedFiles();
     }
 
@@ -249,12 +206,11 @@ const [activeViewers, setActiveViewers] = useState(new Set());
         ),
       );
 
-      // Call sendFileMessage hook which handles the entire upload process
+      
       await sendFileMessage(
         chatHeadId,
         failedItem.file,
-        2, // messageType
-      );
+        2,)
 
       setUploading((prev) => prev.filter((m) => m._id !== failedItem._id));
     } catch (error) {
@@ -268,7 +224,7 @@ const [activeViewers, setActiveViewers] = useState(new Set());
     }
   };
 
-  /* ---------------- REMOVE STAGED FILE ---------------- */
+
   const removeStagedFile = (id) => {
     setStagedFiles((prev) => prev.filter((f) => f._id !== id));
   };
@@ -282,24 +238,23 @@ const [activeViewers, setActiveViewers] = useState(new Set());
   }, []);
 
   const getSenderFullName = (m) => {
-    // 1️⃣ Best case: backend already sent it
+
     if (m.senderName && m.senderName !== "U") {
       return m.senderName;
     }
 
-    // 2️⃣ If message is mine
     if (m.senderId === currentUserId) {
       return currentUser?.name || "You";
     }
 
-    // 3️⃣ Resolve from readBy list
+  
     const user = m.readBy?.find((u) => u.userInfo?.userId === m.senderId);
 
     if (user?.userInfo) {
       return `${user.userInfo.firstName} ${user.userInfo.lastName}`;
     }
 
-    // 4️⃣ Final fallback
+   
     return "Unknown";
   };
 
@@ -320,20 +275,6 @@ const [activeViewers, setActiveViewers] = useState(new Set());
     });
   };
 }, [open, chatHeadId]);
-
-
-
-
-
-//   const getReadByUsers = (message, currentUserId) => {
-//   if (!Array.isArray(message.readBy)) return [];
-
-//   return message.readBy
-//     .map((r) => r.userInfo)
-//     .filter(Boolean)
-//     .filter((u) => u.userId !== currentUserId);
-// };
-
 const getReadByUsers = (message, currentUserId, activeViewers) => {
   const backendReaders = new Map();
 
@@ -345,8 +286,6 @@ const getReadByUsers = (message, currentUserId, activeViewers) => {
       }
     });
   }
-
-  // Merge active viewers (frontend read)
   activeViewers.forEach((uid) => {
     if (!backendReaders.has(String(uid))) {
       backendReaders.set(String(uid), {
@@ -356,8 +295,6 @@ const getReadByUsers = (message, currentUserId, activeViewers) => {
       });
     }
   });
-
-  // Remove sender
   backendReaders.delete(String(currentUserId));
 
   return Array.from(backendReaders.values());
@@ -366,10 +303,6 @@ const getReadByUsers = (message, currentUserId, activeViewers) => {
 
 
   if (!open) return null;
-
-  /* =========================================================
-     UI
-     ========================================================= */
   return (
     <div
       className="absolute right-0 w-[420px] bg-[#1b1b1f] flex flex-col z-50 shadow-2xl text-white"
@@ -412,22 +345,8 @@ const getReadByUsers = (message, currentUserId, activeViewers) => {
         {messages.map((m, i) => {
           const senderId = m.senderId || m.sender?._id;
           const isMe = senderId === currentUserId;
-
-          // if (isSystemMessage(m)) {
-          //   return (
-          //     <div
-          //       key={m._id || i}
-          //       className="text-center text-xs text-gray-400"
-          //     >
-          //       {m.text || m.message}
-          //     </div>
-          //   );
-          // }
-
           if (isSystemMessage(m)) {
   let text = m.text || m.message;
-
-  // Optional: customize messages
   if (text === "Audio call started") text = "📞 Audio call started";
   else if (text === "Missed audio call") text = "❌ Missed audio call";
   else if (text === "Call ended") text = "🔚 Call ended";
@@ -443,10 +362,6 @@ const getReadByUsers = (message, currentUserId, activeViewers) => {
     </div>
   );
 }
-
-
-          // const isImage =
-          //   m.file || m.imageUrl || m.fileType?.startsWith("image/");
           const isImage =
             m.category === "image" ||
             m.fileType?.startsWith("image/") ||
@@ -455,7 +370,7 @@ const getReadByUsers = (message, currentUserId, activeViewers) => {
             m.file?.type?.startsWith("image/");
 
           const senderName = getSenderFullName(m);
-          // const readByUsers = getReadByUsers(m, currentUserId);
+
           const readByUsers = getReadByUsers(
   m,
   currentUserId,
@@ -498,8 +413,6 @@ const isMyMessage = senderId === currentUserId;
       <span>{m.fileName || m.message}</span>
     )}
   </div>
-
-  {/* ✅ SEEN BY — HOVER ONLY */}
   {isMe && readByUsers.length > 0 && (
     <div
       className="
@@ -516,8 +429,7 @@ const isMyMessage = senderId === currentUserId;
     </div>
   )}
 </div>
-
-              {isMe && (
+               {isMe && (
                 <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-xs">
                   You
                 </div>
@@ -543,7 +455,7 @@ const isMyMessage = senderId === currentUserId;
 
       {/* COMPOSER */}
       <div className="border-t border-white/10 p-3 bg-[#1b1b1f]">
-        {/* Staged files preview */}
+       
         {stagedFiles.length > 0 && (
           <div className="mb-3 pb-3 border-b border-white/10">
             <div className="text-xs text-gray-400 mb-2">

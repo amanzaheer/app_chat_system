@@ -116,11 +116,7 @@ export default function ForwardMessageModal({
           return true;
         });
 
-        // console.log(
-        //   "✅ Transformed search results:",
-        //   transformed.length,
-        //   "users"
-        // );
+       
         setSearchResults(transformed);
       } catch (error) {
         console.error("❌ Failed to search users:", error);
@@ -129,15 +125,15 @@ export default function ForwardMessageModal({
       } finally {
         setLoadingUsers(false);
       }
-    }, 300); // 300ms debounce delay
+    }, 300); 
 
-    // Cleanup: cancel the API call if user continues typing
+    
     return () => {
       clearTimeout(debounceTimer);
     };
   }, [query, selected, currentUserId]);
 
-  // Use searchResults for filtered users
+
   const filteredUsers = useMemo(() => {
     return searchResults;
   }, [searchResults]);
@@ -277,7 +273,6 @@ export default function ForwardMessageModal({
               </div>
             )}
           </div>
-
           <div>
             <label className="block text-sm font-medium sidebar-secondary-text mb-1">
               Message preview

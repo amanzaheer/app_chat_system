@@ -23,8 +23,8 @@ export default function CreatePollModal({
 
   const [pollTitle, setPollTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [pollType, setPollType] = useState("single"); // "single" or "multiple"
-  const [options, setOptions] = useState(["", ""]); // Minimum 2 options
+  const [pollType, setPollType] = useState("single");
+  const [options, setOptions] = useState(["", ""]); 
   const [isCreating, setIsCreating] = useState(false);
 
   const handleAddOption = () => {
@@ -45,7 +45,6 @@ export default function CreatePollModal({
   };
 
   const handleCreatePoll = async () => {
-    // Validation
     if (!pollTitle.trim() || isCreating) {
       return;
     }
@@ -59,22 +58,19 @@ export default function CreatePollModal({
       return;
     }
 
-    // Set loading state
     setIsCreating(true);
 
     try {
-      // Create poll via socket event
       await socketService.createPoll({
         chatHeadId,
         question: pollTitle.trim(),
         description: description.trim() || undefined,
         options: validOptions,
         allowMultiple: pollType === "multiple",
-        expiresAt: null, // Can be extended later if needed
+        expiresAt: null, 
       });
 
-      // After successful creation, refresh message list API so the new poll message
-      // is fetched from backend (also visible in Network tab)
+    
       try {
         if (chatHeadId) {
           await loadMessagesForChat(chatHeadId);
@@ -83,7 +79,6 @@ export default function CreatePollModal({
         console.error("Failed to refresh messages after poll creation:", e);
       }
 
-      // Also refresh chat head list API for updated latest message / counts
       try {
         await messageService.getChatHeadListing({
           forceRefresh: Date.now(),
@@ -92,24 +87,19 @@ export default function CreatePollModal({
         console.error("Failed to refresh chat head listing after poll creation:", e);
       }
 
-      // Close modal and reset form on success
       handleClose();
     } catch (error) {
       console.error("Error creating poll:", error);
-      // Reset loading state on error so user can retry
       setIsCreating(false);
-      // Don't close modal on error so user can retry
     }
   };
 
   const handleClose = () => {
-    // Reset all form state
     setPollTitle("");
     setDescription("");
     setPollType("single");
     setOptions(["", ""]);
     setIsCreating(false);
-    // Close the modal by calling onClose
     onClose();
   };
 
@@ -136,7 +126,6 @@ export default function CreatePollModal({
         </DialogHeader>
 
         <div className="space-y-3">
-          {/* Poll Title */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Poll Title <span className="text-red-500">*</span>
@@ -150,7 +139,6 @@ export default function CreatePollModal({
             />
           </div>
 
-          {/* Description */}
           <div className="space-y-1.5">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Description (Optional)
@@ -163,14 +151,11 @@ export default function CreatePollModal({
               className="w-full px-3 py-2 text-sm rounded-lg border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all resize-y"
             />
           </div>
-
-          {/* Poll Type */}
           <div className="space-y-2">
             <label className="text-sm font-medium text-gray-700 dark:text-gray-300">
               Poll Type <span className="text-red-500">*</span>
             </label>
             <div className="space-y-2">
-              {/* Single Choice */}
               <label
                 className={cn(
                   "flex items-center gap-2.5 p-3 rounded-lg border-2 cursor-pointer transition-all",
@@ -197,7 +182,6 @@ export default function CreatePollModal({
                 </div>
               </label>
 
-              {/* Multiple Choice */}
               <label
                 className={cn(
                   "flex items-center gap-2.5 p-3 rounded-lg border-2 cursor-pointer transition-all",

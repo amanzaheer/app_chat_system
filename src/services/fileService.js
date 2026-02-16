@@ -1,18 +1,13 @@
 import api from "./api";
 
 class FileService {
-  // Upload single file to S3-backed backend
   async uploadFile(file, onProgress = null) {
     try {
-      // Validate file size (10MB limit)
       const maxSize = 10 * 1024 * 1024; // 10MB
       if (file.size > maxSize) {
         throw new Error("File size exceeds 10MB limit");
       }
 
-      // Validate file type
-      // Note: Supported file types are based on backend API acceptance
-      // These MIME types match what the backend /s3/upload endpoint accepts
       const allowedTypes = [
         "image/jpeg",
         "image/jpg",
@@ -28,31 +23,28 @@ class FileService {
         "application/vnd.ms-powerpoint",
         "application/vnd.openxmlformats-officedocument.presentationml.presentation",
         "application/zip",
-        "application/x-zip-compressed", // Additional ZIP MIME type variation
-        "application/x-zip", // Additional ZIP MIME type variation
+        "application/x-zip-compressed", 
+        "application/x-zip", 
         "application/x-rar-compressed",
-        "application/x-rar", // Additional RAR MIME type variation
+        "application/x-rar", 
         "video/mp4",
         "video/avi",
-        "video/mov", // MOV files (non-standard but commonly used)
-        "video/quicktime", // MOV files (standard MIME type)
-        "video/x-msvideo", // AVI alternative
-        "video/mpeg", // MPEG video
-        "video/x-m4v", // M4V files
-        "video/webm", // WebM video
+        "video/mov", 
+        "video/quicktime", 
+        "video/x-msvideo",
+        "video/mpeg", 
+        "video/x-m4v", 
+        "video/webm", 
         "audio/mp3",
         "audio/wav",
         "audio/mpeg",
       ];
 
-      // Check MIME type first
       if (!allowedTypes.includes(file.type)) {
-        // Fallback: Check file extension for ZIP/RAR/Video files (browsers sometimes report wrong MIME types)
         const fileName = file.name.toLowerCase();
         const zipExtensions = [".zip"];
         const rarExtensions = [".rar"];
         const videoExtensions = [".mp4", ".avi", ".mov", ".m4v", ".webm"];
-
         const isZipByExtension = zipExtensions.some((ext) =>
           fileName.endsWith(ext)
         );
@@ -62,18 +54,12 @@ class FileService {
         const isVideoByExtension = videoExtensions.some((ext) =>
           fileName.endsWith(ext)
         );
-
         if (!isZipByExtension && !isRarByExtension && !isVideoByExtension) {
           throw new Error("File type not supported");
         }
-        // If it's a ZIP/RAR/Video by extension, allow it even if MIME type doesn't match
       }
-
-      // Create FormData for file upload
       const formData = new FormData();
       formData.append("file", file);
-
-      // Make the upload request with progress tracking (S3 single upload)
       const response = await api.post("/s3/upload", formData, {
         headers: {
           "Content-Type": "multipart/form-data",
@@ -86,19 +72,14 @@ class FileService {
             onProgress(progress);
           }
         },
-        timeout: 60000, // 60 seconds timeout for file uploads
+        timeout: 60000,
       });
 
-      // Normalize shape to return the uploaded file object directly
-      // Expected response: { success, message, data: { message, file: { id,name,url,size,type,createdAt } } }
       const filePayload =
         response?.data?.data?.file || response?.data?.file || response?.data;
 
       return filePayload;
     } catch (error) {
-      // Handle specific error cases
-      // Check for response status in multiple possible locations
-      // Axios errors have error.response.status, but we check all possibilities
       const status =
         error?.response?.status ||
         error?.status ||
@@ -108,14 +89,12 @@ class FileService {
       const data = error?.response?.data || error?.data;
       const responseText = error?.response?.statusText || "";
 
-      // Check if it's a 413 error (Content Too Large)
       if (
         status === 413 ||
         responseText.includes("413") ||
         responseText.includes("Too Large") ||
         responseText.includes("Content Too Large")
       ) {
-        // Server rejected due to file size - check if server message provides more info
         const serverMessage = data?.message || data?.error || "";
         if (
           serverMessage.toLowerCase().includes("size") ||
@@ -142,10 +121,8 @@ class FileService {
       } else if (error.code === "ECONNABORTED") {
         throw new Error("Upload timeout. Please try again.");
       } else if (error.message && !error.message.includes("Network Error")) {
-        // If error already has a message and it's not the generic network error, use it
         throw error;
       } else {
-        // For network errors, provide more context
         const hasRequest = error?.request !== undefined;
         if (hasRequest && !error?.response) {
           throw new Error(
@@ -159,7 +136,6 @@ class FileService {
     }
   }
 
-  // Upload multiple files to S3-backed backend
   async uploadMultiple(files, onProgress = null) {
     try {
       const formData = new FormData();
@@ -171,7 +147,6 @@ class FileService {
         headers: {
           "Content-Type": "multipart/form-data",
         },
-        // Note: browsers do not provide per-file progress for multi-part batches reliably
         onUploadProgress: (progressEvent) => {
           if (onProgress && progressEvent.total) {
             const progress = Math.round(
@@ -183,12 +158,10 @@ class FileService {
         timeout: 120000,
       });
 
-      // Expected response: { success, data: { message, files: [ { id,name,url,size,type,createdAt }, ... ] } }
       const filesPayload =
         response?.data?.data?.files || response?.data?.files || [];
       return filesPayload;
     } catch (error) {
-      // Check for response status in multiple possible locations
       const status =
         error?.response?.status || error?.status || error?.statusCode;
       const data = error?.response?.data || error?.data;
@@ -203,7 +176,6 @@ class FileService {
             throw new Error(data?.message || "Multi-upload failed. Try again.");
         }
       } else if (error.message) {
-        // If error already has a message, use it
         throw error;
       } else {
         throw new Error("Network error during multi-upload.");
@@ -211,7 +183,6 @@ class FileService {
     }
   }
 
-  // Delete a file by id on S3-backed backend
   async deleteFile(fileId) {
     if (!fileId) throw new Error("fileId is required to delete file");
     try {
@@ -222,13 +193,11 @@ class FileService {
     }
   }
 
-  // Get file URL from backend response
   getFileUrl(fileData) {
     if (!fileData) {
       return null;
     }
 
-    // Handle different response formats - prioritize S3 URLs
     if (fileData.fileUrl) {
       return fileData.fileUrl;
     }
@@ -236,33 +205,22 @@ class FileService {
     if (fileData.url) {
       return fileData.url;
     }
-
     if (fileData.storagePath) {
-      // Handle Windows absolute path from your backend
-      // Convert: "C:\Users\hp\Downloads\replyway_backend3\uploads\document\file-17584745432"
-      // To: "http://localhost:8000/uploads/document/file-17584745432"
-
       let relativePath = fileData.storagePath;
 
-      // If it's a Windows absolute path, extract the relative part
       if (relativePath.includes("\\uploads\\")) {
-        // Extract everything after \uploads\
         const uploadsIndex = relativePath.indexOf("\\uploads\\");
         relativePath = relativePath.substring(uploadsIndex + 1); // +1 to include the \
-        // Convert backslashes to forward slashes
         relativePath = relativePath.replace(/\\/g, "/");
       } else if (relativePath.includes("/uploads/")) {
-        // If it's already using forward slashes, extract after /uploads/
         const uploadsIndex = relativePath.indexOf("/uploads/");
         relativePath = relativePath.substring(uploadsIndex);
       }
 
-      // Ensure it starts with /
       if (!relativePath.startsWith("/")) {
         relativePath = "/" + relativePath;
       }
 
-      // Construct full URL
       const apiBaseURL =
         import.meta.env.VITE_API_BASE_URL || "https://dev_api.replyway.com/api/v1";
       const baseURL = apiBaseURL.replace("/api/v1", "");
@@ -271,7 +229,6 @@ class FileService {
     }
 
     if (fileData.path) {
-      // If backend returns relative path, construct full URL
       const apiBaseURL =
         import.meta.env.VITE_API_BASE_URL || "https://dev_api.replyway.com/api/v1";
       const baseURL = apiBaseURL.replace("/api/v1", ""); // Remove /api/v1 for file URLs
@@ -281,7 +238,6 @@ class FileService {
       return `${baseURL}/${cleanPath}`;
     }
 
-    // Fallback: if message field contains a URL (for S3 responses)
     if (
       fileData.message &&
       typeof fileData.message === "string" &&
@@ -292,8 +248,6 @@ class FileService {
 
     return null;
   }
-
-  // Get file type category for UI display
   getFileTypeCategory(fileType) {
     if (fileType.startsWith("image/")) {
       return "image";
@@ -319,7 +273,6 @@ class FileService {
     }
   }
 
-  // Get file icon based on type
   getFileIcon(fileType) {
     const category = this.getFileTypeCategory(fileType);
 
@@ -338,7 +291,6 @@ class FileService {
     return icons[category] || icons.file;
   }
 
-  // Format file size for display
   formatFileSize(bytes) {
     if (bytes === 0) return "0 Bytes";
 
@@ -349,17 +301,13 @@ class FileService {
     return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + " " + sizes[i];
   }
 
-  // Get user-friendly list of supported file types
   getSupportedFileTypesMessage() {
-    // Shorter, more concise message
     return "Supported: Images, PDF, Office docs, Archives, Videos, Audio";
   }
 
-  // Validate file before upload
   validateFile(file) {
     const errors = [];
 
-    // Check file size (10MB limit)
     const maxSize = 10 * 1024 * 1024;
     if (file.size > maxSize) {
       errors.push(
@@ -367,9 +315,6 @@ class FileService {
       );
     }
 
-    // Check file type
-    // Note: Supported file types are based on backend API acceptance
-    // These MIME types match what the backend /s3/upload endpoint accepts
     const allowedTypes = [
       "image/jpeg",
       "image/jpg",
@@ -385,26 +330,24 @@ class FileService {
       "application/vnd.ms-powerpoint",
       "application/vnd.openxmlformats-officedocument.presentationml.presentation",
       "application/zip",
-      "application/x-zip-compressed", // Additional ZIP MIME type variation
-      "application/x-zip", // Additional ZIP MIME type variation
+      "application/x-zip-compressed", 
+      "application/x-zip", 
       "application/x-rar-compressed",
-      "application/x-rar", // Additional RAR MIME type variation
+      "application/x-rar", 
       "video/mp4",
       "video/avi",
-      "video/mov", // MOV files (non-standard but commonly used)
-      "video/quicktime", // MOV files (standard MIME type)
-      "video/x-msvideo", // AVI alternative
-      "video/mpeg", // MPEG video
-      "video/x-m4v", // M4V files
-      "video/webm", // WebM video
+      "video/mov", 
+      "video/quicktime", 
+      "video/x-msvideo", 
+      "video/mpeg", 
+      "video/x-m4v", 
+      "video/webm", 
       "audio/mp3",
       "audio/wav",
       "audio/mpeg",
     ];
 
-    // Check MIME type first
     if (!allowedTypes.includes(file.type)) {
-      // Fallback: Check file extension for ZIP/RAR/Video files (browsers sometimes report wrong MIME types)
       const fileName = file.name.toLowerCase();
       const zipExtensions = [".zip"];
       const rarExtensions = [".rar"];
