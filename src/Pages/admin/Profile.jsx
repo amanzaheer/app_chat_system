@@ -6,11 +6,9 @@ import { useSocket } from "../../store/hooks/useSocket";
 import { userService } from "../../services/userService";
 import fileService from "../../services/fileService";
 import profileImg from "../../assets/profileimg.jpg";
-
 const Profile = () => {
   const { user } = useAuth();
   const { currentUser } = useSocket();
-
   const [firstName, setFirstName] = useState("");
   const [lastName, setLastName] = useState("");
   const [email, setEmail] = useState("");
@@ -58,7 +56,6 @@ const Profile = () => {
         toast.error("Last name is required");
         return;
       }
-
       if (avatar instanceof File) {
         try {
           const uploaded = await fileService.uploadFile(avatar);
@@ -70,7 +67,6 @@ const Profile = () => {
           toast.error(e.message || "Failed to upload profile picture.");
         }
       }
-
       const response = await userService.updateUser(userId, updateData);
 
       if (response.success) {
@@ -97,7 +93,7 @@ const Profile = () => {
             };
             localStorage.setItem("user", JSON.stringify(updated));
           }
-        } catch {}
+        } catch { }
         try {
           window.dispatchEvent(
             new CustomEvent("user-profile-updated", {
@@ -108,7 +104,7 @@ const Profile = () => {
               },
             })
           );
-        } catch {}
+        } catch { }
         setAvatar(null);
       } else {
         toast.error("Failed to update profile. Please try again.");
@@ -126,7 +122,7 @@ const Profile = () => {
     try {
       const url = URL.createObjectURL(file);
       setAvatarPreviewUrl(url);
-    } catch {}
+    } catch { }
     setAvatar(file);
   };
 
@@ -156,12 +152,9 @@ const Profile = () => {
           setLoading(false);
           return;
         }
-
         const response = await userService.getUserDashboardData(userId);
-
         if (response.success && response.data) {
           const { user: userData, userInfo } = response.data;
-
           setFirstName(userInfo?.firstName || userData?.firstName || "");
           setLastName(userInfo?.lastName || userData?.lastName || "");
           setEmail(userInfo?.email || userData?.email || "");
@@ -186,15 +179,12 @@ const Profile = () => {
         setLoading(false);
       }
     };
-
     fetchUserData();
   }, [user, currentUser]);
-
   return (
     <div className="min-h-screen sidebar-bg sidebar-text py-10 px-2 flex justify-center">
       <div className="w-full max-w-3xl space-y-8">
         <h1 className="text-3xl font-bold mb-6 sidebar-text">Profile</h1>
-
         <section className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 space-y-6">
           <h2 className="text-xl font-semibold mb-2 sidebar-text">Profile</h2>
           <form className="space-y-6" onSubmit={handleSaveProfile}>
@@ -273,11 +263,10 @@ const Profile = () => {
               <button
                 type="submit"
                 disabled={loading || saving}
-                className={`flex items-center gap-2 px-6 py-2 rounded-lg font-semibold shadow transition-all focus:outline-none focus:ring-2 focus:ring-blue-400 ${
-                  loading || saving
+                className={`flex items-center gap-2 px-6 py-2 rounded-lg font-semibold shadow transition-all focus:outline-none focus:ring-2 focus:ring-blue-400 ${loading || saving
                     ? "bg-gray-400 text-gray-200 cursor-not-allowed"
                     : "bg-gradient-to-tr from-blue-600 to-indigo-500 text-white hover:from-blue-700 hover:to-indigo-600"
-                }`}
+                  }`}
               >
                 <Upload className="w-4 h-4" />
                 {loading || saving ? "Saving..." : "Save Profile"}

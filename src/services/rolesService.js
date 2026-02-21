@@ -1,8 +1,6 @@
 import api from "./api";
 
-// Roles Service - Handle all roles API operations
 export const rolesService = {
-  // Get all roles with pagination and search
   getAllRoles: async (params = {}) => {
     try {
       const { page = 1, limit = 10, search = "" } = params;
@@ -19,7 +17,6 @@ export const rolesService = {
     }
   },
 
-  // Get role by ID
   getRoleById: async (id) => {
     try {
       const response = await api.get(`/role/getRole/${id}`);
@@ -29,7 +26,6 @@ export const rolesService = {
     }
   },
 
-  // Add new role
   addRole: async (roleData) => {
     try {
       const response = await api.post("/role/create", roleData);
@@ -38,8 +34,6 @@ export const rolesService = {
       throw error;
     }
   },
-
-  // Update role
   updateRole: async (id, roleData) => {
     try {
       const response = await api.put(`/role/update/${id}`, roleData);
@@ -49,7 +43,6 @@ export const rolesService = {
     }
   },
 
-  // Delete role
   deleteRole: async (id) => {
     try {
       const response = await api.delete(`/role/delete/${id}`);
@@ -59,7 +52,6 @@ export const rolesService = {
     }
   },
 
-  // Update role permissions
   updatePermissions: async (id, permissions) => {
     try {
       const response = await api.put(`/role/updatePermissions/${id}`, {
@@ -71,7 +63,6 @@ export const rolesService = {
     }
   },
 
-  // Get current user's permissions
   getCurrentUserPermissions: async () => {
     try {
       const response = await api.get("/role/getPermission");

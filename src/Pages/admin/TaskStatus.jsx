@@ -320,7 +320,6 @@ export default function TaskStatus() {
         </div>
       </div>
 
-      {/* AG Grid Table with Loading State */}
       <div className="ag-theme-alpine w-full rounded-lg shadow sidebar-table-bg h-[600px] overflow-hidden">
         {loading ? (
           <div className="flex items-center justify-center h-full">

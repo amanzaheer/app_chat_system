@@ -1,7 +1,6 @@
 import api from "./api";
 
 export const teamMemberService = {
-  // Get all team members
   getAll: async () => {
     try {
       const response = await api.get("/teamMember/getTeamMembers");
@@ -11,7 +10,6 @@ export const teamMemberService = {
     }
   },
 
-  // Get team member by ID
   getById: async (id) => {
     try {
       const response = await api.get(`/teamMember/${id}`);
@@ -21,7 +19,6 @@ export const teamMemberService = {
     }
   },
 
-  // Create new team member
   create: async (data) => {
     try {
       const response = await api.post("/teamMember/create", data);

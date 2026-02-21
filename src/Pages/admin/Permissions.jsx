@@ -105,22 +105,30 @@ export default function Permissions() {
         search: searchQuery,
       });
 
-      if (response && response.success && response.data) {
-        const {
-          permissions: permissionsArray,
-          total,
-          page: currentPage,
-          limit: currentLimit,
-          totalPages,
-        } = response.data;
+    
+      const isSuccess = response?.success !== false; 
+      const payload = response?.data ?? response;
 
-        const permissionsData = Array.isArray(permissionsArray)
-          ? permissionsArray
-          : [];
+      const permissionsArray =
+        payload?.permissions ??
+        payload?.data?.permissions ??
+        payload?.data ??
+        payload;
 
-        const mappedPermissions = permissionsData.map(
-          mapPermissionToTableFormat
+      const permissionsData = Array.isArray(permissionsArray)
+        ? permissionsArray
+        : [];
+
+      if (isSuccess && permissionsData.length >= 0) {
+        const mappedPermissions = permissionsData.map((p) =>
+          mapPermissionToTableFormat(p || {})
         );
+
+        const total = payload?.total ?? payload?.data?.total ?? mappedPermissions.length;
+        const currentPage = payload?.page ?? payload?.data?.page ?? page;
+        const currentLimit = payload?.limit ?? payload?.data?.limit ?? limit;
+        const totalPages =
+          payload?.totalPages ?? payload?.data?.totalPages ?? Math.ceil((total || 0) / (currentLimit || 1));
 
         setItems(mappedPermissions);
         setPagination({
@@ -142,7 +150,6 @@ export default function Permissions() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     loadPermissions();
   }, []);
@@ -194,7 +201,6 @@ export default function Permissions() {
     setPermissionToDelete({ id, name: permission?.name || "this permission" });
     setIsDeleteModalOpen(true);
   };
-
   const confirmDelete = async () => {
     if (!permissionToDelete) return;
 
@@ -202,7 +208,6 @@ export default function Permissions() {
       const deleteResponse = await permissionsService.deletePermission(
         permissionToDelete.id
       );
-
       const isSuccess =
         deleteResponse &&
         (deleteResponse.message?.toLowerCase().includes("success") ||
@@ -457,7 +462,6 @@ export default function Permissions() {
         const createResponse = await permissionsService.createPermission(
           apiPayload
         );
-
         const message = createResponse?.message || "";
         const hasError =
           createResponse?.error === true ||
@@ -465,12 +469,10 @@ export default function Permissions() {
             (message.toLowerCase().includes("error") ||
               message.toLowerCase().includes("failed") ||
               message.toLowerCase().includes("fail")));
-
         const hasSuccessMessage =
           typeof message === "string" &&
           (message.toLowerCase().includes("success") ||
             message.toLowerCase().includes("created"));
-
         const isSuccess =
           createResponse &&
           (createResponse.success === true ||
@@ -479,7 +481,6 @@ export default function Permissions() {
             createResponse.id ||
             hasSuccessMessage ||
             (!hasError && createResponse.success !== false));
-
         if (isSuccess) {
           const successMessage =
             createResponse?.message || "Permission created successfully!";
@@ -519,7 +520,6 @@ export default function Permissions() {
       setIsSubmitting(false);
     }
   };
-
   const colDefs = useMemo(
     () => [
       {

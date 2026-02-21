@@ -1,8 +1,6 @@
 import api from "./api";
 
-// Permissions Service - Handle all permissions API operations
 export const permissionsService = {
-  // Get all permissions with pagination and search
   getAllPermissions: async (params = {}) => {
     try {
       const { page = 1, limit = 10, search = "" } = params;
@@ -21,7 +19,6 @@ export const permissionsService = {
     }
   },
 
-  // Create new permission
   createPermission: async (permissionData) => {
     try {
       const response = await api.post("/permission/create", permissionData);
@@ -30,8 +27,6 @@ export const permissionsService = {
       throw error;
     }
   },
-
-  // Update existing permission
   updatePermission: async (id, permissionData) => {
     try {
       const response = await api.put(
@@ -44,7 +39,6 @@ export const permissionsService = {
     }
   },
 
-  // Add sub-permission to existing permission
   addSubPermission: async (permissionId, subPermissionData) => {
     try {
       const response = await api.post(
@@ -59,7 +53,6 @@ export const permissionsService = {
     }
   },
 
-  // Remove sub-permission from existing permission
   removeSubPermission: async (permissionId, subPermissionKey) => {
     try {
       const response = await api.delete(
@@ -71,7 +64,6 @@ export const permissionsService = {
     }
   },
 
-  // Delete permission
   deletePermission: async (id) => {
     try {
       const response = await api.delete(`/permission/delete/${id}`);

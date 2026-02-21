@@ -6,12 +6,11 @@ class SocketService {
     this.isConnected = false;
     this.isAuthenticated = false;
     this.currentUser = null;
-    this.userStatuses = {}; // Store user online/offline statuses
-    this.statusCallbacks = []; // Callbacks for status updates
+    this.userStatuses = {}; 
+    this.statusCallbacks = []; 
     this.incomingCallListeners = [];
   }
 
-  // Initialize socket connection after login
   connect() {
     const user = JSON.parse(localStorage.getItem("user") || "{}");
     const token = localStorage.getItem("token");
@@ -21,7 +20,6 @@ class SocketService {
       return Promise.reject(new Error("No token or user found"));
     }
 
-    // Check if user changed - if socket is connected but user ID is different, disconnect and reconnect
     if (this.socket && this.socket.connected && this.currentUser) {
       const currentUserId = this.currentUser._id || this.currentUser.id;
       const newUserId = user._id || user.id;
@@ -31,7 +29,6 @@ class SocketService {
           "🔄 User changed, disconnecting old socket and reconnecting..."
         );
         this.disconnect();
-        // Continue to reconnect below
       } else if (currentUserId === newUserId) {
         console.log(
           "✅ SocketService: Already connected with same user, returning..."
@@ -40,13 +37,11 @@ class SocketService {
       }
     }
 
-    // If already connected with same user, return immediately
     if (this.socket && this.socket.connected) {
       console.log("✅ SocketService: Already connected, returning...");
       return Promise.resolve();
     }
 
-    // If socket exists but not connected, disconnect it first
     if (this.socket && !this.socket.connected) {
       console.log("🧹 SocketService: Disconnecting old socket...");
       this.socket.disconnect();
@@ -58,31 +53,21 @@ class SocketService {
       const socketUrl =
         import.meta.env.VITE_SOCKET_URL || "https://dev_api.replyway.com/";
 
-      // Get origin from URL
       const origin = window.location.origin;
       const parseUrl = new URL(origin);
       const hostname = parseUrl.hostname;
 
-      // Prepare extra headers based on origin
-      // Note: socket.io-client uses 'extraHeaders' not 'headers'
-      // extraHeaders only works reliably with polling transport
       const extraHeaders = {};
       if (
         hostname === "localhost" ||
         hostname === "localhost:5173" ||
         hostname.includes("localhost")
       ) {
-        // For localhost: send Custom-Origin with actual domain
-        // Backend checks both "custom-origin" and "Custom-Origin" (case-insensitive)
-        // Only set one to avoid duplication
         extraHeaders["Custom-Origin"] = "https://dev.replyway.com";
       } else {
-        // For non-localhost: send origin header
         extraHeaders["origin"] = origin;
       }
 
-      // For localhost, use polling transport to ensure custom headers are sent
-      // WebSocket cannot send custom headers, so polling is required
       const transports =
         hostname === "localhost" ||
         hostname === "localhost:5173" ||
@@ -107,27 +92,22 @@ class SocketService {
           this.currentUser = data.data;
           this.isAuthenticated = true;
           console.log("✅ User authenticated successfully");
-
-          // Fetch unread notification count after successful authentication
           const userId =
             this.currentUser?._id ||
             this.currentUser?.id ||
             user._id ||
             user.id;
           if (userId) {
-            // Call getUnreadNotificationCount after a short delay to ensure socket is fully ready
             setTimeout(() => {
               this.getUnreadNotificationCount({ userId }).catch((error) => {
                 console.error(
                   "Failed to fetch unread notification count on login:",
                   error
                 );
-                // Don't reject the connection promise if notification count fails
               });
             }, 500);
           }
 
-          // Dispatch custom event for components to listen to
           try {
             window.dispatchEvent(
               new CustomEvent("socket-authenticated", {
@@ -146,7 +126,6 @@ class SocketService {
         }
       });
 
-      // Listen for incoming call notifications from backend
       this.socket.on("incoming_call", (payload) => {
         console.log(
           "📞 Incoming call payload------------------------ 1:",
@@ -160,7 +139,6 @@ class SocketService {
           const callId = payload?.data?.callId;
           const chatName = payload?.data?.chatName;
           const callType = payload?.data?.callType;
-          // Persist pending call for quick join per chat if backend supplies chatHead in message in future
           if (callId) {
             try {
               localStorage.setItem(
@@ -169,7 +147,6 @@ class SocketService {
               );
             } catch {}
           }
-          // Fan out to subscribers (UI can show toast/open modal)
           this.incomingCallListeners.forEach((cb) => {
             try {
               cb(payload);
@@ -177,7 +154,6 @@ class SocketService {
               console.error(e);
             }
           });
-          // Also dispatch DOM event for non-subscribed consumers
           try {
             window.dispatchEvent(
               new CustomEvent("incoming-call", { detail: payload })
@@ -210,8 +186,6 @@ class SocketService {
         reject(err);
       });
 
-      // New: Backend provides other user's status in join_room response
-      // Remove legacy user_status_updated channel usage
       this.socket.on("join_room", (data) => {
         try {
           if (data && data.status && data.data && data.data.userId) {
@@ -228,7 +202,6 @@ class SocketService {
               timestamp: payload.timestamp,
             };
 
-            // Notify subscribers (e.g., Redux middleware)
             this.statusCallbacks.forEach((callback) => {
               try {
                 callback(payload);
@@ -242,11 +215,9 @@ class SocketService {
         }
       });
 
-      // Listen for chat deletion events from other users
       this.socket.on("delete_chatHead", (data) => {
         console.log("📡 Received delete_chatHead event:", data);
         if (data && data.status) {
-          // Dispatch a custom event to notify the UI components
           window.dispatchEvent(
             new CustomEvent("chat-deleted-by-other-user", {
               detail: {
@@ -260,19 +231,16 @@ class SocketService {
         }
       });
 
-      // Listen for message forward events (when messages are forwarded to chats)
       this.socket.on("on_forward", (data) => {
         console.log("📡 Received on_forward event:", data);
         try {
           if (data && data.status && data.data) {
-            // Extract target chat heads from the response
             const targetChatHeads =
               data.data.targetChatHeads ||
               data.data.chatHeads ||
               data.data.chatHeadIds ||
               (Array.isArray(data.data) ? data.data : []);
 
-            // Dispatch a custom event to notify the UI components
             window.dispatchEvent(
               new CustomEvent("message-forwarded", {
                 detail: {
@@ -297,7 +265,6 @@ class SocketService {
     });
   }
 
-  // Access chat function
   accessChat(otherUserId) {
     if (!this.socket || !this.isConnected) {
       return Promise.reject(new Error("Socket not connected"));
@@ -334,7 +301,6 @@ class SocketService {
     });
   }
 
-  // Join a chat room
   joinRoom(chatHeadId, userId) {
     if (!this.socket || !this.isConnected) {
       return Promise.reject(new Error("Socket not connected"));
@@ -354,7 +320,6 @@ class SocketService {
           console.log(
             "✅ Successfully joined room - user can now receive messages from other users in this chat head"
           );
-          // Note: Global listener above will broadcast status to subscribers
           resolve(data);
         } else {
           console.error(
@@ -365,7 +330,6 @@ class SocketService {
         }
       });
 
-      // Add timeout to prevent hanging
       setTimeout(() => {
         console.warn(
           "⚠️ Join room timeout - user may not be able to receive messages"
@@ -375,7 +339,6 @@ class SocketService {
     });
   }
 
-  // Send message in a chat
   sendMessage({
     senderId,
     chatHeadId,
@@ -398,8 +361,6 @@ class SocketService {
       replyTo,
       mentions,
     });
-
-    // Debug file data specifically
     if (fileData) {
       console.log("📤 File data being sent:", {
         fileUrl: fileData.fileUrl,
@@ -411,12 +372,10 @@ class SocketService {
       });
     }
 
-    // Debug mentions data
     if (mentions && mentions.length > 0) {
       console.log("📤 Mentions being sent:", mentions);
     }
 
-    // CRITICAL: Console log payload for @everyone and @online mentions
     const hasEveryoneMention = mentions?.some((m) => m?.type === "everyone");
     const hasOnlineMention = mentions?.some((m) => m?.type === "online");
     const hasOfflineMention = mentions?.some((m) => m?.type === "offline");
@@ -428,7 +387,7 @@ class SocketService {
       messageType,
       fileData,
       replyTo,
-      mentions: mentions || [], // Always send as array (empty if no mentions)
+      mentions: mentions || [], 
     };
 
     if (hasEveryoneMention) {

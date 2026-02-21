@@ -29,42 +29,29 @@ import {
   getDefaultColDef,
   getTableClasses,
 } from "../../utils/tableUtils";
-
-// Register all Community features
 ModuleRegistry.registerModules([AllCommunityModule]);
-
-// Role types supported by backend (scalable - add new types here)
 const ROLE_TYPES = [
   { value: "admin", label: "Admin" },
   { value: "user", label: "User" },
   { value: "merchant", label: "Merchant" },
 ];
-
 export default function RolesTable() {
   const { darkMode } = useTheme();
   const { hasPermission } = usePermissions();
-
-  // Roles data and pagination state
   const [roles, setRoles] = useState([]);
   const [loading, setLoading] = useState(false);
   const [search, setSearch] = useState("");
-
-  // Pagination state
   const [pagination, setPagination] = useState({
     page: 1,
     limit: 10,
     total: 0,
     totalPages: 0,
   });
-
-  // Search debounce timer
   const searchTimeoutRef = useRef(null);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isPermModalOpen, setIsPermModalOpen] = useState(false);
-  // Delete confirmation modal state
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [roleToDelete, setRoleToDelete] = useState(null);
-  // For smooth unmounting of the slider
   const [showPermSlider, setShowPermSlider] = useState(false);
   const [formData, setFormData] = useState({
     name: "",
@@ -78,39 +65,29 @@ export default function RolesTable() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSavingPermissions, setIsSavingPermissions] = useState(false);
   const [showRoleSlider, setShowRoleSlider] = useState(false);
-
   const [permissionsSearch, setPermissionsSearch] = useState("");
   const [expandedCategories, setExpandedCategories] = useState({});
   const [showOnlySelected, setShowOnlySelected] = useState(false);
   const [permissions, setPermissions] = useState([]);
   const [loadingPermissions, setLoadingPermissions] = useState(false);
-
   const [modalPosition, setModalPosition] = useState({ top: 0, left: 0 });
-
   const gridRef = useRef(null);
-
   const handleExport = () => {
     const columns = colDefs.filter((col) => col.field && col.headerName);
     exportGridToCSV(gridRef, columns, "roles");
   };
-
   const handleSearch = (value) => {
     setSearch(value);
-
     if (searchTimeoutRef.current) {
       clearTimeout(searchTimeoutRef.current);
     }
-
     searchTimeoutRef.current = setTimeout(() => {
       loadRoles({ page: 1, limit: pagination.limit, search: value });
     }, 500); 
   };
-
   const extractLastDigits = (roleId) => {
     if (!roleId) return "";
   };
-
-
   const loadRoles = async (params = {}) => {
     try {
       setLoading(true);
@@ -119,13 +96,11 @@ export default function RolesTable() {
         limit = pagination.limit,
         search: searchQuery = search,
       } = params;
-
       const response = await rolesService.getAllRoles({
         page,
         limit,
         search: searchQuery,
       });
-
       if (response && response.success && response.data) {
         const {
           roles: rolesArray,
@@ -134,11 +109,9 @@ export default function RolesTable() {
           limit: currentLimit,
           totalPages,
         } = response.data;
-
         const rolesData = Array.isArray(rolesArray) ? rolesArray : [];
         const currentLimitValue = currentLimit || limit;
         const totalValue = total || 0;
-
         setRoles(rolesData);
         setPagination({
           page: currentPage || page,
@@ -146,7 +119,6 @@ export default function RolesTable() {
           total: totalValue,
           totalPages: totalPages || 0,
         });
-
         if (gridRef.current && gridRef.current.api) {
           setTimeout(() => {
             if (gridRef.current && gridRef.current.api) {
@@ -157,7 +129,6 @@ export default function RolesTable() {
               if (currentAgGridPage !== agGridPage) {
                 gridRef.current.api.paginationGoToPage(agGridPage);
               }
-
               const currentPageSize =
                 gridRef.current.api.paginationGetPageSize();
               if (currentPageSize !== currentLimitValue) {
@@ -179,36 +150,27 @@ export default function RolesTable() {
       setLoading(false);
     }
   };
-
   useEffect(() => {
     loadRoles();
   }, [search, pagination.page, pagination.limit]);
-
   const handlePaginationChanged = (event) => {
     if (event.newPage !== undefined && gridRef.current && gridRef.current.api) {
-      const currentPage = gridRef.current.api.paginationGetCurrentPage() + 1; // AG Grid uses 0-based indexing
+      const currentPage = gridRef.current.api.paginationGetCurrentPage() + 1; 
       const pageSize = gridRef.current.api.paginationGetPageSize();
-
-      // Only reload if page or page size actually changed
       if (currentPage !== pagination.page || pageSize !== pagination.limit) {
         loadRoles({ page: currentPage, limit: pageSize, search });
       }
     }
   };
-
   const openAddModal = (event) => {
     const button = event.currentTarget;
     const rect = button.getBoundingClientRect();
-    const modalWidth = 400; // Increased width for description field
+    const modalWidth = 400; 
     const windowWidth = window.innerWidth;
-
-    // Check if modal would go outside the right edge
     let leftPosition = rect.left;
     if (rect.left + modalWidth > windowWidth) {
-      // Position modal to the left of the button
       leftPosition = rect.left - modalWidth;
     }
-
     setModalPosition({
       top: rect.bottom + 5,
       left: leftPosition,
@@ -226,13 +188,11 @@ export default function RolesTable() {
   const openEditModal = (role, event) => {
     const button = event.currentTarget;
     const rect = button.getBoundingClientRect();
-    const modalWidth = 400; // Increased width for description field
-    const padding = 20; // Add some padding from window edges
+    const modalWidth = 400; 
+    const padding = 20; 
 
-    // For edit buttons, always open to the left side
     let leftPosition = rect.left - modalWidth;
 
-    // If opening to the left would go outside the window, adjust to stay within bounds
     if (leftPosition < padding) {
       leftPosition = padding;
     }
@@ -251,16 +211,13 @@ export default function RolesTable() {
     setIsModalOpen(true);
   };
 
-  // Load permissions from API - fetches all pages if needed
   const loadPermissions = async () => {
     try {
       setLoadingPermissions(true);
       let allPermissions = [];
       let currentPage = 1;
       let hasMorePages = true;
-      const limit = 100; // Reasonable page size
-
-      // Fetch all pages of permissions
+      const limit = 100; 
       while (hasMorePages) {
         const response = await permissionsService.getAllPermissions({
           page: currentPage,
@@ -318,13 +275,10 @@ export default function RolesTable() {
     setPermissionsSearch("");
     setShowOnlySelected(false);
 
-    // Open modal immediately
     setIsPermModalOpen(true);
 
-    // Load permissions from API in the background
     loadPermissions();
   };
-
   const handleDelete = (id) => {
     const role = roles.find((r) => (r._id || r.id) === id);
     setRoleToDelete({ id, name: role?.name || "this role" });
@@ -337,23 +291,19 @@ export default function RolesTable() {
     try {
       const deleteResponse = await rolesService.deleteRole(roleToDelete.id);
 
-      // Delete API returns: { "message": "Role deleted successfully." }
       const isSuccess =
         deleteResponse &&
         (deleteResponse.message?.toLowerCase().includes("success") ||
           deleteResponse.message?.toLowerCase().includes("deleted"));
 
       if (isSuccess) {
-        // Show API success message if available, otherwise use default
         const successMessage =
           deleteResponse?.message || "Role deleted successfully!";
         toast.success(successMessage);
         setIsDeleteModalOpen(false);
         setRoleToDelete(null);
-        // Reload roles list to reflect the deletion
         await loadRoles();
       } else {
-        // Extract exact error message from response
         const errorMessage =
           deleteResponse?.message ||
           deleteResponse?.error ||
@@ -364,7 +314,6 @@ export default function RolesTable() {
       }
     } catch (error) {
       console.error("Failed to delete role:", error);
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -374,12 +323,10 @@ export default function RolesTable() {
       toast.error(errorMessage);
     }
   };
-
   const cancelDelete = () => {
     setIsDeleteModalOpen(false);
     setRoleToDelete(null);
   };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     const { name, type, level, description } = formData;
@@ -387,8 +334,6 @@ export default function RolesTable() {
       toast.error("Role name is required!");
       return;
     }
-
-    // Validate role type against backend allowed types
     const validTypes = ROLE_TYPES.map((rt) => rt.value);
     if (!validTypes.includes(type)) {
       toast.error(
@@ -396,19 +341,15 @@ export default function RolesTable() {
       );
       return;
     }
-
     setIsSubmitting(true);
     try {
       if (editingRoleId) {
-        // Update existing role
         const updateResponse = await rolesService.updateRole(editingRoleId, {
           name: name.trim(),
           type: type,
           level: level,
           description: description.trim() || undefined,
         });
-
-        // Update API returns: { "message": "Role updated successfully", "role": {...} }
         const isUpdateSuccess =
           updateResponse &&
           (updateResponse.message?.toLowerCase().includes("success") ||
@@ -418,11 +359,9 @@ export default function RolesTable() {
             updateResponse.id);
 
         if (isUpdateSuccess) {
-          // Show API success message if available, otherwise use default
           const successMessage =
             updateResponse?.message || "Role updated successfully!";
           toast.success(successMessage);
-          // Reload roles list to show updated data
           await loadRoles();
           setIsModalOpen(false);
           setEditingRoleId(null);
@@ -434,7 +373,6 @@ export default function RolesTable() {
           });
         } else {
           console.error("Update failed - Response:", updateResponse);
-          // Extract exact error message from response
           const errorMessage =
             updateResponse?.message ||
             updateResponse?.error ||
@@ -444,16 +382,12 @@ export default function RolesTable() {
           toast.error(errorMessage);
         }
       } else {
-        // Create new role
         const addResponse = await rolesService.addRole({
           name: name.trim(),
           type: type,
           level: level,
           description: description.trim() || undefined,
         });
-
-        // Check for success - default to success if response exists and no explicit error
-        // Check for explicit error indicators
         const message = addResponse?.message || "";
         const hasError =
           addResponse?.error === true ||
@@ -461,14 +395,10 @@ export default function RolesTable() {
             (message.toLowerCase().includes("error") ||
               message.toLowerCase().includes("failed") ||
               message.toLowerCase().includes("fail")));
-
-        // Check for success indicators
         const hasSuccessMessage =
           typeof message === "string" &&
           (message.toLowerCase().includes("success") ||
             message.toLowerCase().includes("created"));
-
-        // Success if: explicit success flag, has data/role id, success message, or no error
         const isSuccess =
           addResponse &&
           (addResponse.success === true ||
@@ -477,13 +407,10 @@ export default function RolesTable() {
             addResponse.id ||
             hasSuccessMessage ||
             (!hasError && addResponse.success !== false));
-
         if (isSuccess) {
-          // Show API success message if available, otherwise use default
           const successMessage =
             addResponse?.message || "Role created successfully!";
           toast.success(successMessage);
-          // Reload roles list to show new role (with loader)
           await loadRoles();
           setIsModalOpen(false);
           setEditingRoleId(null);
@@ -495,7 +422,6 @@ export default function RolesTable() {
           });
         } else {
           console.error("Add failed - Response:", addResponse);
-          // Extract exact error message from response
           const errorMessage =
             addResponse?.message ||
             addResponse?.error ||
@@ -507,7 +433,6 @@ export default function RolesTable() {
       }
     } catch (error) {
       console.error("Failed to save role:", error);
-      // Extract exact error message from API response
       const errorMessage =
         error.response?.data?.message ||
         error.response?.data?.error ||
@@ -532,44 +457,34 @@ export default function RolesTable() {
     setIsSubmitting(false);
   };
 
-  // Permissions modal functions
   const togglePermission = (permissionId) => {
     setSelPerms((prev) => {
       const isSelected = prev.includes(permissionId);
 
-      // Check if this is a parent category
       const category = permissions.find((cat) => cat.id === permissionId);
 
       if (category) {
-        // This is a parent category - toggle all sub-permissions
         if (category.subPermissions.length === 0) {
-          // Permission with no sub-permissions - just toggle itself
           return isSelected
             ? prev.filter((p) => p !== permissionId)
             : [...prev, permissionId];
         }
 
-        // Permission with sub-permissions
         if (isSelected) {
-          // Deselecting parent: remove parent and all its sub-permissions
           return prev.filter(
             (p) =>
               p !== permissionId &&
               !category.subPermissions.some((sub) => sub.id === p)
           );
         } else {
-          // Selecting parent: add parent and all its sub-permissions
           const subPermIds = category.subPermissions.map((sub) => sub.id);
           return [...prev, permissionId, ...subPermIds];
         }
       } else {
-        // This is a sub-permission - toggle just this permission
         const newPerms = isSelected
           ? prev.filter((p) => p !== permissionId)
           : [...prev, permissionId];
 
-        // Check if we need to update parent category state
-        // Find which category this sub-permission belongs to
         const parentCategory = permissions.find((cat) =>
           cat.subPermissions.some((sub) => sub.id === permissionId)
         );
@@ -582,11 +497,9 @@ export default function RolesTable() {
             newPerms.includes(sub.id)
           );
 
-          // If all sub-permissions are selected, ensure parent is selected
           if (allSubsSelected && !newPerms.includes(parentCategory.id)) {
             return [...newPerms, parentCategory.id];
           }
-          // If no sub-permissions are selected, ensure parent is deselected
           if (!someSubsSelected && newPerms.includes(parentCategory.id)) {
             return newPerms.filter((p) => p !== parentCategory.id);
           }
@@ -634,13 +547,11 @@ export default function RolesTable() {
     });
     setExpandedCategories(expandState);
   };
-
   const handlePermSave = async () => {
     if (!permRoleId) {
       toast.error("No role selected for permission update.");
       return;
     }
-
     setIsSavingPermissions(true);
     try {
       const updateResponse = await rolesService.updatePermissions(
@@ -686,7 +597,6 @@ export default function RolesTable() {
       setIsSavingPermissions(false);
     }
   };
-
   const filteredPermissions = useMemo(() => {
     const filtered = permissions.filter((category) => {
       const searchMatch =
@@ -694,7 +604,6 @@ export default function RolesTable() {
         category.subPermissions.some((subPerm) =>
           subPerm.name.toLowerCase().includes(permissionsSearch.toLowerCase())
         );
-
       if (showOnlySelected) {
         const isCategorySelected = selPerms.includes(category.id);
         const hasSelectedSubs = category.subPermissions.some((subPerm) =>
@@ -710,13 +619,12 @@ export default function RolesTable() {
       const aHasSubs = a.subPermissions.length > 0;
       const bHasSubs = b.subPermissions.length > 0;
 
-      if (aHasSubs && !bHasSubs) return -1; // a comes first
-      if (!aHasSubs && bHasSubs) return 1; // b comes first
-      return 0; // maintain original order for items in same group
+      if (aHasSubs && !bHasSubs) return -1; 
+      if (!aHasSubs && bHasSubs) return 1; 
+      return 0; 
     });
   }, [permissions, permissionsSearch, showOnlySelected, selPerms]);
 
-  // Handle mounting/unmounting for smooth slider animation
   useEffect(() => {
     if (isPermModalOpen) {
       setShowPermSlider(true);
@@ -1075,7 +983,6 @@ export default function RolesTable() {
           </div>
         </div>
       )}
-
       {showPermSlider && (
         <div className="fixed inset-0 z-50 flex">
           <div

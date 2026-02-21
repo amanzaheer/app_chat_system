@@ -5,7 +5,6 @@ class LiveKitService {
     this.API_BASE_URL = "http://localhost:8000/api/v1";
   }
 
-  // Get headers for API calls
   getHeaders(jwtToken) {
     return {
       "Content-Type": "application/json",
@@ -13,10 +12,8 @@ class LiveKitService {
     };
   }
 
-  // Start a new call or join existing call
   async startCall(jwtToken, chatHeadId, callType = "video") {
     try {
-      // First, check if there's an existing active call for this chatHeadId
       try {
         const historyResponse = await fetch(
           `${this.API_BASE_URL}/call/history/${chatHeadId}`,
@@ -32,7 +29,6 @@ class LiveKitService {
           historyData.data &&
           historyData.data.length > 0
         ) {
-          // Find active call
           const activeCall = historyData.data.find(
             (call) =>
               call.callStatus === "active" || call.callStatus === "ongoing"
@@ -43,10 +39,8 @@ class LiveKitService {
           }
         }
       } catch (historyError) {
-        // No call history or error checking history, starting new call
       }
 
-      // Start new call if no active call exists
       const response = await fetch(`${this.API_BASE_URL}/call/startCall`, {
         method: "POST",
         headers: this.getHeaders(jwtToken),
@@ -72,8 +66,6 @@ class LiveKitService {
       throw error;
     }
   }
-
-  // Join existing call
   async joinCall(jwtToken, callId) {
     try {
       const response = await fetch(
@@ -101,7 +93,6 @@ class LiveKitService {
     }
   }
 
-  // Leave call
   async leaveCall(jwtToken, callId) {
     try {
       const response = await fetch(
@@ -119,7 +110,6 @@ class LiveKitService {
     }
   }
 
-  // End call
   async endCall(jwtToken, callId) {
     try {
       const response = await fetch(
@@ -137,7 +127,6 @@ class LiveKitService {
     }
   }
 
-  // Add people to call
   async addPeopleToCall(jwtToken, callId, userIds) {
     try {
       const response = await fetch(`${this.API_BASE_URL}/call/addPeople`, {
@@ -213,7 +202,6 @@ class LiveKitService {
     }
   }
 
-  // Get call details
   async getCallDetails(jwtToken, callId) {
     try {
       const response = await fetch(
@@ -235,7 +223,6 @@ class LiveKitService {
     }
   }
 
-  // Get call history
   async getCallHistory(jwtToken, chatHeadId) {
     try {
       const response = await fetch(

@@ -297,7 +297,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
               options: poll.options.map(opt => opt.text || opt),
               pollId: poll._id || poll.id,
             };
-
             const processedMessage = {
               _id: message._id || message.id,
               id: message._id || message.id,
@@ -338,7 +337,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
           }
         });
       }
-
       if (!socketService.socket._pollUpdatedListener) {
         socketService.socket._pollUpdatedListener = true;
         socketService.socket.on("poll_updated", (data) => {
@@ -346,7 +344,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
           if (data?.pollId && data?.options) {
             const state = store.getState();
             const messages = state.chat.messages;
-            
             for (const [chatId, chatMessages] of Object.entries(messages)) {
               const pollMessage = chatMessages.find(
                 (msg) => {
@@ -357,7 +354,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
                   return msgPollId === data.pollId;
                 }
               );
-              
               if (pollMessage) {
                 console.log("📊 Updating poll message with new options:", data.options);
                 const sanitizedOptions = data.options.map(opt => ({
@@ -379,12 +375,10 @@ export const socketMiddleware = (store) => (next) => (action) => {
           }
         });
       }
-
       socketService.socket.on("on_receive", (data) => {
         if (data.status && data.data) {
           const incomingMessage = data.data;
           const currentUser = store.getState().socket.currentUser;
-
           const senderIdRaw =
             (incomingMessage.senderId && incomingMessage.senderId._id) ||
             incomingMessage.senderId;
@@ -411,7 +405,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
             incomingMessage.sender?.username ||
             incomingMessage.sender?.email ||
             undefined;
-
           const chatHeadId = incomingMessage.chatHeadId;
           if (!chatHeadId || typeof chatHeadId !== "string" || chatHeadId.trim() === "") {
             console.warn(
@@ -433,8 +426,7 @@ export const socketMiddleware = (store) => (next) => (action) => {
           const isImageUrl2 = /\.(png|jpg|jpeg|gif|webp)$/i.test(
             (inferredUrl2 || "").toLowerCase()
           );
-
-          const processedMessage = {
+           const processedMessage = {
             _id: incomingMessage._id,
             id: incomingMessage._id,
             text: incomingMessage.message,
@@ -596,15 +588,12 @@ export const socketMiddleware = (store) => (next) => (action) => {
             } catch (error) {
               console.error("Error getting chat name:", error);
             }
-
-           
             const { toast } = await import("react-toastify");
             const messagePreview = data.message
               ? data.message.length > 50
                 ? data.message.substring(0, 50) + "..."
                 : data.message
               : "mentioned you";
-
             toast.info(`${data.title}: ${messagePreview}`, {
               position: "top-right",
               autoClose: 5000,
@@ -613,7 +602,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
               pauseOnHover: true,
               draggable: true,
             });
-
             if (currentUser && currentUser._id) {
               try {
                 await socketService.getUnreadNotificationCount({
@@ -623,9 +611,7 @@ export const socketMiddleware = (store) => (next) => (action) => {
                 console.error("Failed to update notification count:", error);
               }
             }
-
             window.dispatchEvent(new CustomEvent("refresh-notifications"));
-
             const activeChat = store.getState().chat.activeChat;
             if (activeChat === data.chatHeadId) {
               store.dispatch(loadMessages(data.chatHeadId));
@@ -635,12 +621,10 @@ export const socketMiddleware = (store) => (next) => (action) => {
           console.error("Error handling mention notification:", error);
         }
       });
-
       socketService.socket.on("unread_notification_count", (data) => {
         if (data && data.status && data.data) {
           const { unreadCount } = data.data;
           console.log("🔔 Unread notification count updated:", unreadCount);
-
           window.dispatchEvent(
             new CustomEvent("unread-notification-count-updated", {
               detail: { count: unreadCount },
@@ -648,7 +632,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
           );
         }
       });
-
       socketService.socket.on("typing", (data) => {
         if (data.status && data.data) {
           store.dispatch(
@@ -659,7 +642,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
           );
         }
       });
-
       socketService.socket.on("stop_typing", (data) => {
         if (data.status && data.data) {
           store.dispatch(
@@ -674,11 +656,8 @@ export const socketMiddleware = (store) => (next) => (action) => {
       socketService.socket.on("on_reaction", async (data) => {
         if (data.status && data.data) {
           const currentUser = store.getState().socket?.currentUser;
-
-          
           const messageSenderId =
             data.data.senderId || data.data.messageSenderId;
-
           let isCurrentUserMessage = false;
           if (messageSenderId && currentUser) {
             isCurrentUserMessage =
@@ -702,13 +681,11 @@ export const socketMiddleware = (store) => (next) => (action) => {
               }
             }
           }
-
           const reactionsArray = data.data.reactions || [];
           const latestReaction =
             reactionsArray.length > 0
               ? reactionsArray[reactionsArray.length - 1]
               : null;
-
           let isReactionFromOtherUser = false;
           if (latestReaction && currentUser) {
             const reactionUserId =
@@ -737,7 +714,6 @@ export const socketMiddleware = (store) => (next) => (action) => {
             }
             window.dispatchEvent(new CustomEvent("refresh-notifications"));
           }
-// presents number of users who reacted with that emoji
 const reactionsMap = {};
 
 reactionsArray.forEach((reaction) => {
@@ -746,7 +722,6 @@ reactionsArray.forEach((reaction) => {
       (reactionsMap[reaction.emoji] || 0) + 1;
   }
 });
-
           const reactionsDetailArray = Array.isArray(data.data.reactions)
             ? data.data.reactions
                 .filter(Boolean)
@@ -806,7 +781,6 @@ reactionsArray.forEach((reaction) => {
           }
         }
       });
-
       socketService.socket.on("delete_chatHead", (data) => {
         if (data.status) {
           const savedChatList = localStorage.getItem("chatList");
@@ -818,7 +792,6 @@ reactionsArray.forEach((reaction) => {
           }
 
           window.dispatchEvent(new Event("chat-list-updated"));
-
           window.dispatchEvent(
             new CustomEvent("chat-deleted", {
               detail: { success: true, message: data.message },
@@ -832,7 +805,6 @@ reactionsArray.forEach((reaction) => {
           );
         }
       });
-
       if (!socketService.socket._userStatusListener) {
         socketService.socket._userStatusListener = true;
         socketService.socket.on("user_status_updated", (data) => {
@@ -844,7 +816,6 @@ reactionsArray.forEach((reaction) => {
                 lastSeen: data.data.lastSeen || null,
                 timestamp: data.data.timestamp || new Date().toISOString(),
               };
-
               store.dispatch(
                 setUserStatus({
                   userId: payload.userId,
@@ -853,7 +824,6 @@ reactionsArray.forEach((reaction) => {
                   timestamp: payload.timestamp,
                 })
               );
-
               const currentUser = store.getState().socket.currentUser;
               if (
                 currentUser &&

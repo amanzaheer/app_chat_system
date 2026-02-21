@@ -1,8 +1,6 @@
 import api from "./api";
 
-// User Service - Handle all user API operations
 export const userService = {
-  // Get all users with pagination and search
   getAllUsers: async (params = {}) => {
     try {
       const { page, limit, search } = params;
@@ -20,7 +18,6 @@ export const userService = {
     }
   },
 
-  // Search users by query (server-side search)
   searchUsers: async (query) => {
     try {
       const response = await api.get("/userInfo/getUserInfo", {
@@ -72,7 +69,6 @@ export const userService = {
     }
   },
 
-  // Reset user password
   resetPassword: async (userId, passwordData) => {
     try {
       const response = await api.put(
@@ -84,7 +80,6 @@ export const userService = {
       throw error;
     }
   },
-
   // Assign role to user
   assignRole: async (userId, roleId) => {
     try {
@@ -97,7 +92,6 @@ export const userService = {
       throw error;
     }
   },
-
   // Get user dashboard data with projects and tasks
   getUserDashboardData: async (userId) => {
     try {
@@ -111,7 +105,6 @@ export const userService = {
         const preservedTheme = localStorage.getItem("theme");
         const preservedThemeStorage = localStorage.getItem("theme-storage");
         const preservedViteUiTheme = localStorage.getItem("vite-ui-theme");
-
         // Cleanup socket connection if available
         try {
           const globalSocketManager = (await import("./globalSocketManager"))
@@ -125,7 +118,6 @@ export const userService = {
         } catch (socketError) {
           // Error during socket cleanup
         }
-
         // Clear all localStorage and sessionStorage
         localStorage.clear();
         sessionStorage.clear();
@@ -140,7 +132,6 @@ export const userService = {
         if (preservedViteUiTheme !== null) {
           localStorage.setItem("vite-ui-theme", preservedViteUiTheme);
         }
-
         // Redirect to login page
         window.location.href = "/login";
       }

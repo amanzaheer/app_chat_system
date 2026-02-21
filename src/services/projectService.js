@@ -1,7 +1,6 @@
 import api from "./api";
 
 export const projectService = {
-  // Get all projects
   getAll: async () => {
     try {
       const response = await api.get("/project/getProjects");
@@ -11,7 +10,6 @@ export const projectService = {
     }
   },
 
-  // Get project by ID
   getById: async (id) => {
     try {
       const response = await api.get(`/project/${id}`);
@@ -21,7 +19,6 @@ export const projectService = {
     }
   },
 
-  // Create new project
   create: async (data) => {
     try {
       const response = await api.post("/project/addProject", data);
@@ -31,7 +28,6 @@ export const projectService = {
     }
   },
 
-  // Update project
   update: async (id, data) => {
     try {
       const response = await api.put(`/project/${id}`, data);
@@ -40,8 +36,6 @@ export const projectService = {
       throw error;
     }
   },
-
-  // Delete project
   delete: async (id) => {
     try {
       const response = await api.delete(`/project/${id}`);

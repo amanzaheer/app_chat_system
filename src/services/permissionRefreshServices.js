@@ -47,9 +47,6 @@ class PermissionRefreshServices {
         this.lastRefreshTime = new Date();
 
         if (process.env.NODE_ENV === "development") {
-          // console.log(
-          //   `✅ Permissions refreshed at ${this.lastRefreshTime.toLocaleTimeString()}`
-          // );
         }
       }
     } catch (error) {

@@ -1,9 +1,7 @@
 import api from "./api";
 import { authService } from "./index";
 
-// Merchant Service - Handle all merchant API operations
 export const merchantService = {
-  // Get all merchants
   getAllMerchants: async (searchQuery = null) => {
     try {
       const params =
@@ -15,7 +13,6 @@ export const merchantService = {
     }
   },
 
-  // Approve merchant
   approveMerchant: async (merchantId) => {
     try {
       const response = await api.get(
@@ -27,7 +24,6 @@ export const merchantService = {
     }
   },
 
-  // Get token and domain for integrations
   getTokenAndDomain: async (userId) => {
     try {
       const currentUser = authService.getCurrentUser();
@@ -51,7 +47,6 @@ export const merchantService = {
     }
   },
 
-  // Get aggregated merchant and user counts for dashboard
   getMerchantUserCount: async (userId) => {
     try {
       const response = await api.get("/merchant/getMerchant/user/count", {

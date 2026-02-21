@@ -8,7 +8,6 @@ class GlobalSocketManager {
     this.connectionPromise = null;
   }
 
-  // Initialize socket connection globally (called after login)
   async initializeSocketConnection() {
     if (this.isInitialized) {
       return;
@@ -33,23 +32,18 @@ class GlobalSocketManager {
 
   async _establishConnection() {
     try {
-      // Connect socket using Redux
       await store.dispatch(connectSocket()).unwrap();
 
-      // Set current user as online and fetch all users' statuses
-      // This will be handled by the socket middleware when the connection is established
     } catch (error) {
       throw error;
     }
   }
 
-  // Check if socket is connected
   isConnected() {
     const state = store.getState();
     return state.socket.isConnected && state.socket.isAuthenticated;
   }
 
-  // Get current connection status
   getConnectionStatus() {
     const state = store.getState();
     return {
@@ -60,7 +54,6 @@ class GlobalSocketManager {
     };
   }
 
-  // Reconnect if disconnected
   async reconnect() {
     if (this.isConnected()) {
       return;
@@ -76,13 +69,11 @@ class GlobalSocketManager {
     }
   }
 
-  // Cleanup (called on logout)
   cleanup() {
     this.isInitialized = false;
     this.connectionPromise = null;
   }
 }
 
-// Create singleton instance
 const globalSocketManager = new GlobalSocketManager();
 export default globalSocketManager;

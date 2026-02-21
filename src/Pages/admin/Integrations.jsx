@@ -89,7 +89,6 @@ const Integrations = () => {
           Copy your authentication token below
         </p>
 
-        {/* Loading State */}
         {loading && (
           <div className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 flex items-center justify-center">
             <div className="flex flex-col items-center gap-3">
@@ -116,7 +115,6 @@ const Integrations = () => {
           </div>
         )}
 
-        {/* Form Card */}
         {!loading && !error && (
           <div className="sidebar-card-bg sidebar-card-border border rounded-2xl shadow-lg p-8 space-y-6">
             {/* Domain Field */}
@@ -141,7 +139,6 @@ const Integrations = () => {
               />
             </div>
 
-            {/* Copy Button */}
             <button
               onClick={handleCopyToken}
               className="w-full flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded-lg transition-colors duration-200"
@@ -150,7 +147,6 @@ const Integrations = () => {
               Copy Token
             </button>
 
-            {/* Security Warning */}
             <div className="flex items-start gap-3 p-4 bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-800 rounded-lg">
               <AlertTriangle className="w-5 h-5 text-yellow-600 dark:text-yellow-500 flex-shrink-0 mt-0.5" />
               <p className="text-sm sidebar-text">

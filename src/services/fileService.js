@@ -304,7 +304,6 @@ class FileService {
   getSupportedFileTypesMessage() {
     return "Supported: Images, PDF, Office docs, Archives, Videos, Audio";
   }
-
   validateFile(file) {
     const errors = [];
 
@@ -314,7 +313,6 @@ class FileService {
         `File size (${this.formatFileSize(file.size)}) exceeds 10MB limit`
       );
     }
-
     const allowedTypes = [
       "image/jpeg",
       "image/jpg",
@@ -346,13 +344,11 @@ class FileService {
       "audio/wav",
       "audio/mpeg",
     ];
-
     if (!allowedTypes.includes(file.type)) {
       const fileName = file.name.toLowerCase();
       const zipExtensions = [".zip"];
       const rarExtensions = [".rar"];
       const videoExtensions = [".mp4", ".avi", ".mov", ".m4v", ".webm"];
-
       const isZipByExtension = zipExtensions.some((ext) =>
         fileName.endsWith(ext)
       );

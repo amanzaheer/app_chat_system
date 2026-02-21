@@ -16,6 +16,7 @@ import Projects from "./Pages/admin/Projects";
 import Setting from "./Pages/admin/Setting";
 import Profile from "./Pages/admin/Profile";
 import Tasks from "./Pages/admin/Tasks";
+import TaskReport from "./Pages/admin/TaskReport";
 import TaskAssignments from "./Pages/admin/TaskAssignments";
 import UserTasks from "./Pages/admin/UserTasks";
 import TaskStatus from "./Pages/admin/TaskStatus";
@@ -252,6 +253,7 @@ const AppContent = () => {
           <Route path="activity" element={<Activity />} />
           <Route path="announcements" element={<Announcements />} />
           <Route path="tasks" element={<Tasks />} />
+          <Route path="task-report" element={<TaskReport />} />
           <Route path="task-status" element={<TaskStatus />} />
           <Route path="task-assignments" element={<TaskAssignments />} />
           <Route path="user-tasks" element={<UserTasks />} />

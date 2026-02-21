@@ -1,13 +1,5 @@
 import fileService from "./fileService";
 
-/**
- * File Upload Utilities
- *
- * This file provides utility functions for handling file uploads in the chat application.
- * It integrates with the existing UI components and follows the project's patterns.
- */
-
-// File upload handler for chat input
 export const handleFileUpload = async (
   file,
   chatId,
@@ -15,32 +7,27 @@ export const handleFileUpload = async (
   replyToMessage = null
 ) => {
   try {
-    // Validate file before upload
     const validation = fileService.validateFile(file);
     if (!validation.isValid) {
       throw new Error(validation.errors.join(", "));
     }
 
-    // Determine message type based on file category
     const fileCategory = fileService.getFileTypeCategory(file.type);
-    let messageType = 2; // Default file message type
+    let messageType = 2; 
 
-    // You can customize message types based on file categories
     switch (fileCategory) {
       case "image":
-        messageType = 2; // Image message
+        messageType = 2; 
         break;
       case "video":
-        messageType = 3; // Video message (if your backend supports it)
+        messageType = 3;
         break;
       case "audio":
-        messageType = 4; // Audio message (if your backend supports it)
+        messageType = 4; 
         break;
       default:
-        messageType = 2; // Generic file message
+        messageType = 2; 
     }
-
-    // Send file message using the chat hook
     await sendFileMessage(
       chatId,
       file,
@@ -54,8 +41,6 @@ export const handleFileUpload = async (
     throw error;
   }
 };
-
-// Handle multiple file uploads
 export const handleMultipleFileUpload = async (
   files,
   chatId,
@@ -65,10 +50,8 @@ export const handleMultipleFileUpload = async (
   const results = [];
 
   try {
-    // Prefer backend multi-upload to reduce round trips
     const uploaded = await fileService.uploadMultiple(files);
 
-    // Map uploaded payloads back to original File objects by name when possible
     const fileByName = new Map(files.map((f) => [f.name, f]));
 
     for (const uploadedItem of uploaded) {
@@ -80,7 +63,7 @@ export const handleMultipleFileUpload = async (
           messageType: 2,
           replyToMessageId: replyToMessage?._id || null,
           replyToMessage,
-          preUploadedData: uploadedItem, // skip re-upload
+          preUploadedData: uploadedItem, 
         });
         results.push({ file: uploadedItem.name, success: true });
       } catch (err) {
@@ -92,7 +75,6 @@ export const handleMultipleFileUpload = async (
       }
     }
   } catch (batchError) {
-    // Fallback to sequential single uploads if multi-upload fails
     for (const file of files) {
       try {
         const result = await handleFileUpload(
@@ -111,7 +93,6 @@ export const handleMultipleFileUpload = async (
   return results;
 };
 
-// Get file preview data for UI display
 export const getFilePreviewData = (file) => {
   return {
     name: file.name,
@@ -124,7 +105,6 @@ export const getFilePreviewData = (file) => {
   };
 };
 
-// Create file input element programmatically
 export const createFileInput = (options = {}) => {
   const input = document.createElement("input");
   input.type = "file";
@@ -135,7 +115,6 @@ export const createFileInput = (options = {}) => {
   return input;
 };
 
-// Handle file input change event
 export const handleFileInputChange = (
   event,
   chatId,
@@ -158,7 +137,6 @@ export const handleFileInputChange = (
   }
 };
 
-// Drag and drop handlers
 export const createDragDropHandlers = (
   chatId,
   sendFileMessage,
@@ -205,7 +183,6 @@ export const createDragDropHandlers = (
         );
       }
     } catch (error) {
-      // Drag and drop upload failed
     }
   };
 
@@ -217,12 +194,11 @@ export const createDragDropHandlers = (
   };
 };
 
-// File type filters for different upload scenarios
 export const FILE_TYPE_FILTERS = {
   images: {
     accept: "image/*",
     description: "Images (JPEG, PNG, GIF, WebP)",
-    maxSize: 10 * 1024 * 1024, // 10MB
+    maxSize: 10 * 1024 * 1024, 
   },
   documents: {
     accept: ".pdf,.doc,.docx,.txt,.xls,.xlsx,.ppt,.pptx",
@@ -241,13 +217,11 @@ export const FILE_TYPE_FILTERS = {
   },
 };
 
-// Utility to check if file type is supported
 export const isFileTypeSupported = (fileType) => {
   const validation = fileService.validateFile({ type: fileType, size: 0 });
   return validation.isValid;
 };
 
-// Utility to get file type description
 export const getFileTypeDescription = (fileType) => {
   const category = fileService.getFileTypeCategory(fileType);
   const descriptions = {

@@ -6,13 +6,7 @@ import "ag-grid-community/styles/ag-grid.css";
 import "ag-grid-community/styles/ag-theme-alpine.css";
 import { useTheme } from "../../store/useTheme";
 import { toast } from "react-toastify";
-// API calls commented out - using static data temporarily
-// import {
-//   teamMemberService,
-//   userService,
-//   rolesService,
-//   projectService,
-// } from "../../services";
+
 import { staticTeamMembersData, staticReferenceData } from "../../assets/data";
 import {
   exportToCSV,

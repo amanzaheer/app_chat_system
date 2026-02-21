@@ -18,6 +18,7 @@ import {
   Bell,
   Megaphone,
   Flag,
+  BarChart3,
 } from "lucide-react";
 export const menuConfig = [
   {
@@ -110,6 +111,12 @@ export const menuConfig = [
         permission: "tasks",
       },
       {
+        to: "/task-report",
+        label: "Task Report",
+        Icon: BarChart3,
+        permission: "tasks",
+      },
+      {
         to: "/task-status",
         label: "Task Status",
         Icon: Flag,
@@ -160,6 +167,7 @@ export const routePermissions = {
   "/team-members": "team_members",
   "/integrations": "integrations",
   "/tasks": "tasks",
+  "/task-report": "tasks",
   "/task-status": "view_all_task_statuses",
   "/task-assignments": "task_assignments",
   "/user-tasks": "user_tasks",

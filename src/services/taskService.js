@@ -1,7 +1,6 @@
 import api from "./api";
 
 export const taskService = {
-  // Get all tasks
   getAll: async () => {
     try {
       const response = await api.get("/task/getTasks");
@@ -11,7 +10,6 @@ export const taskService = {
     }
   },
 
-  // Get task by ID
   getById: async (id) => {
     try {
       const response = await api.get(`/task/${id}`);

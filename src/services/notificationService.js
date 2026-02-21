@@ -1,7 +1,6 @@
 import api from "./api";
 
 export const notificationService = {
-  // Get all notifications
   getNotifications: async (search = "") => {
     try {
       const params = {};
@@ -17,7 +16,6 @@ export const notificationService = {
     }
   },
 
-  // Update notification (mark as read/unread)
   updateNotification: async (notificationId, isRead = true) => {
     try {
       const response = await api.put(
@@ -29,7 +27,6 @@ export const notificationService = {
     }
   },
 
-  // Delete notification
   deleteNotification: async (notificationId) => {
     try {
       const response = await api.delete(`/notification/${notificationId}`);
@@ -39,7 +36,6 @@ export const notificationService = {
     }
   },
 
-  // Mark all notifications as read
   markAllAsRead: async () => {
     try {
       const response = await api.put("/notification/mark/AllAsRead");

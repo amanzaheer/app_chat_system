@@ -132,8 +132,6 @@ export default function Merchants() {
   const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
   const [selectedMerchant, setSelectedMerchant] = useState(null);
   const [selectedDomain, setSelectedDomain] = useState("");
-
-
   const fetchMerchants = useCallback(async (searchParam = null) => {
     try {
       setLoading(true);
@@ -198,12 +196,10 @@ export default function Merchants() {
     const columns = colDefs.filter((c) => c.field && c.headerName);
     exportGridToCSV(gridRef, columns, "merchants");
   };
-
   const openAdd = () => {
     toast.info("This functionality coming soon!");
     return; 
   };
-
   const openEdit = (merchant) => {
     setEditingId(merchant._id);
     const merchantData = merchant.originalData || merchant;
@@ -412,7 +408,6 @@ export default function Merchants() {
       });
     }
   };
-
   const handleDomainChange = (index, value) => {
     const newDomains = [...formData.domains];
     newDomains[index] = value;
@@ -421,14 +416,12 @@ export default function Merchants() {
       domains: newDomains,
     });
   };
-
   const addDomainField = () => {
     setFormData({
       ...formData,
       domains: [...formData.domains, ""],
     });
   };
-
   const removeDomainField = (index) => {
     const newDomains = [...formData.domains];
     newDomains.splice(index, 1);
@@ -437,7 +430,6 @@ export default function Merchants() {
       domains: newDomains.length > 0 ? newDomains : [""],
     });
   };
-
   const handleIpChange = (index, value) => {
     const newIps = [...formData.allowedIps];
     newIps[index] = value;
@@ -462,7 +454,6 @@ export default function Merchants() {
       allowedIps: newIps,
     });
   };
-
   const formatStatus = (status) => {
     return status === "active" ? (
       <span className="px-2 py-1 bg-green-100 text-green-800 rounded-full text-xs font-medium dark:bg-green-900/30 dark:text-green-400">
@@ -537,7 +528,6 @@ export default function Merchants() {
               </div>
             );
           }
-
           return (
             <div className="space-x-2">
               {hasPermission(subPermissionMap.merchants.editIcon) && (
@@ -679,7 +669,6 @@ export default function Merchants() {
   );
 
   const rowData = useMemo(() => merchants, [merchants]);
-
   return (
     <div className="p-4 h-screen px-10 sidebar-bg sidebar-text">
       <div className="flex flex-col md:flex-row md:items-center md:justify-between my-6">
@@ -1062,7 +1051,6 @@ export default function Merchants() {
                     className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md bg-white dark:bg-gray-700 text-gray-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500 appearance-none pr-10"
                   >
                     {(() => {
-                      // Get domains from merchant, with fallback to chatDomain
                       const domains =
                         selectedMerchant.domains &&
                         selectedMerchant.domains.length > 0
@@ -1104,7 +1092,6 @@ export default function Merchants() {
         </div>
       )}
 
-      {/* Reset Password Modal */}
       {isResetPasswordModalOpen && selectedMerchant && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div
@@ -1140,7 +1127,6 @@ export default function Merchants() {
         </div>
       )}
 
-      {/* Chat Approval Modal */}
       {isChatModalOpen && selectedMerchant && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div
@@ -1186,7 +1172,6 @@ export default function Merchants() {
         </div>
       )}
 
-      {/* Delete Merchant Modal */}
       {isDeleteModalOpen && selectedMerchant && (
         <div className="fixed inset-0 z-50 flex items-center justify-center">
           <div
